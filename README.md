@@ -18,6 +18,11 @@ chmod +x 5-nights-at-sose.x86_64
 ./5-nights-at-sose.x86_64
 ```
 
+## What's new in v0.0.4
+
+- New animated welcome screen with the Swamp Sim shark logo, the welcome sound and a "Made by Matko802" credit. Press any key or click to continue.
+- The game icon now uses the SOŠE app logo.
+
 ## What's new in v0.0.3
 
 - Mouse panning now starts only when the cursor reaches the outer 40 pixels of either side, and the camera turns at one fixed speed instead of speeding up toward the edge. The system mouse recenters when you return to the desk.
@@ -36,8 +41,8 @@ chmod +x 5-nights-at-sose.x86_64
 - **Window / Hall / Back** — 2D click areas. `Window` and `Hall` float toward the spot they lead to; clicking one walks the player there, turns the view onto the spot and holds it. While you are at a spot, the `Back` button stays fixed at the bottom centre of the screen and one click returns you to the desk. While walking the camera first turns toward the direction of travel, follows the route, and eases onto the spot's facing as it arrives, so walking back to the desk turns you around instead of sliding backwards.
 - **W / S** — `W` walks to the visible `Window` or `Hall` hotspot you are looking at; `S` returns to the desk.
 - **A / D or Left / Right arrows** — turn without the mouse.
-- **F or right mouse button (hold)** — raise the handheld flashlight and keep its beam on; release to lower it. The light turns on instantly, the model eases smoothly in and out, and the battery percentage next to the flashlight icon drains while lit
-- **Touch (Android)** — hold the left or right edge of the screen to turn, drag anywhere else to turn horizontally (the camera does not pitch), hold the on-screen `FLASHLIGHT` button to use the light, and `PAUSE` pauses. The edge zones, flashlight and pause are authored as `Button` nodes in `Scenes/touch_controls.tscn`
+- **F or right mouse button (hold)** — raise the handheld flashlight and keep its beam on; release to lower it. The light turns on instantly, the model eases smoothly in and out, and the battery percentage next to the flashlight icon drains while lit. Below 20% the beam stutters and buzzes, and at 0% the cell is dead: the model still draws, but the lamp never lights again until the next night.
+- **Touch (Android)** — the screen is split into three hitboxes: hold the left or right edge to turn, and tap the middle 30% to toggle the flashlight. Dragging no longer moves the camera. `PAUSE` pauses, and the floating `Window` / `Hall` / `Back` buttons sit above the hitboxes. Each zone shows its name when used and the label fades after one second.
 - **Performance overlay** — press `F3` to toggle a lightweight on-screen readout with FPS, frame time, 1%/0.1% lows, GPU/CPU time, draw calls, primitives and the GPU/screen info
 - **Esc** — pause menu (press again to resume)
 - **F11** — toggle borderless fullscreen (desktop only)
@@ -47,20 +52,22 @@ chmod +x 5-nights-at-sose.x86_64
 - `Scenes/main.tscn` — entry scene: night environment, map, player, vignette/hint UI, menu instance
 - `Scenes/Monsters/` — one dedicated scene per enemy: `watok.tscn`, `stefos.tscn`, `hall_figure.tscn`, `shade_figure.tscn`. Each instance owns exactly one spawn marker (`WindowSpawn`, `StefosSpawn`, `HallSpawn`, `ShadeSpawn`) in `main.tscn`
 - `Scenes/jumpscare.tscn` — screen-flash and scream overlay used by the in-scene jumpscare
-- `Scenes/touch_controls.tscn` — Android controls authored as scene nodes: left/right edge turn zones, `FLASHLIGHT` and `PAUSE`
-- `Scenes/battery_hud.tscn` — top-left battery icon and percentage, driven by the flashlight battery signal
-- `Scripts/touch_controls.gd` — connects the mobile scene buttons to the player and menu
+- `Scenes/touch_controls.tscn` — FNAF-style hitboxes: left/right edge turn zones, a middle `FLASHLIGHT` zone, their fade-out labels and `PAUSE`
+- `Scenes/battery_hud.tscn` — top-left six-segment battery gauge and percentage, driven by the flashlight battery signal
+- `Scripts/battery_gauge.gd` — draws the segmented battery case and fills one bar per sixth of the remaining charge
+- `Scripts/touch_controls.gd` — routes the edge/centre hitboxes to the player and menu, toggles the flashlight and fades the labels
 - `Scenes/menu.tscn` — main menu / pause menu scene (standard `Control`, `Panel`, `VBoxContainer`, `Button` nodes with a `Theme`)
 - `Scenes/player.tscn` — player head with camera and the keyframed `walk` / `breath` `AnimationPlayer`, uses `Scripts/player_look.gd`
-- `Scripts/player_look.gd` — FNAF 4-style camera: screen-edge pan at a fixed speed, walking to a spot, breathing sway
+- `Scripts/player_look.gd` — FNAF 4-style camera: desktop screen-edge pan, mobile hitbox turning, walking to a spot, breathing sway
 - `Scripts/view_hotspots.gd` — the `Window` / `Hall` / `Back` 2D click areas, placed from the `ViewSpots` markers
+- `Scripts/render_optimizer.gd` — one-time scene trim: stops the ceiling fixtures and large furniture from casting shadows, batches the exterior vegetation, and hides the exterior/hallway when they are behind the camera
 - `Scripts/menu.gd` — drives the menu scene: state changes, pausing, focus
 - `Scripts/quality_settings.gd` — `QualitySettings` autoload: quality presets, per-setting overrides, persistence and live application of renderer/shadow/sky options
 - `Scripts/debug_menu.gd` — `F3` performance overlay: FPS, frame time, 1%/0.1% lows, GPU/CPU time, draw calls, primitives, GPU name and screen info
 - `Assets/map.tscn` — classroom + hallway and the outside night scene, grouped by purpose: `Architecture` (`Classroom`, `Hallway`, `Windows` → `WindowA` / `WindowB`), `Props`, `Lights`, `Exterior` (`Ground`, `Fence`, `Forest` → `Shrubs` / `GroundCover` / `Debris`), `Audio`. Each window is one `Node3D` holding its frame, mullion, cross, glass, sill, rod and curtains, so moving that node moves the whole window. The left wall is a `CSGCombiner3D` (`Architecture/Classroom/WallLeft`) whose two window openings are `CSGBox3D` nodes with `operation = SUBTRACTION`, so the holes are cut out of one solid wall instead of being built from wall segments
 - `Assets/Props/locker.tscn` — hallway locker prop
 - `Assets/Props/iron_fence.tscn` — 2.4 m wrought-iron fence panel (instanced along the yard)
-- `Assets/Audio/` — looping night ambience (wind + crickets), played positionally at the windows, plus `Assets/Audio/Monsters/watok_appear.ogg` for Watok, `Assets/Audio/Lights/flashlight_toggle.ogg` for the handheld flashlight and `Assets/Audio/jumpscare.ogg` for the jumpscare scream
+- `Assets/Audio/` — looping night ambience (wind + crickets), played positionally at the windows, plus `Assets/Audio/Monsters/watok_appear.ogg` for Watok, `Assets/Audio/Lights/flashlight_toggle.ogg` and `Assets/Audio/Lights/battery_dying.ogg` for the handheld flashlight, and `Assets/Audio/jumpscare.ogg` for the jumpscare scream
 - `Assets/Models/` — CC0 Poly Haven furniture and vegetation remade as low-poly meshes in Blender, the CC0 classroom curtains (`Assets/Models/curtains/`, Polygonal Mind), plus the original Blender-made digital clock in `Assets/Models/digital_clock/`. The unused Poly Haven props have been deleted
 - `Assets/Props/grass_card.tscn` — crossed billboard grass card used to scatter the yard (`Assets/Textures/grass_card.png`, CC0 OpenGameArt)
 - `Assets/Textures/conifer_a.svg`, `conifer_b.svg`, `conifer_c.svg` — three layered conifer silhouettes used by the crossed-plane forest
@@ -78,7 +85,7 @@ chmod +x 5-nights-at-sose.x86_64
 
 ## Camera
 
-The camera sits on the player's head and never leaves it: the room is looked at by turning in place, FNAF 4-style. There is a wide dead zone through the middle of the screen where nothing happens; the sides are the only reactive part. Push the cursor into the left or right band and the camera turns that way, faster the further out it goes, until it hits the yaw limit; bring the cursor back to the middle and it stops. A second, wider dead zone keeps the vertical middle from tilting the view, so looking up or down only happens near the very top or bottom of the screen. Pan speed ramps in and out instead of snapping, and the cursor stays visible and unlocked.
+The camera sits on the player's head and never leaves it: the room is looked at by turning in place, FNAF-style. On desktop, the view keeps the old mouse-edge rule: push the cursor into the outer 40 pixels and the camera turns at a constant speed until you bring it back. On touch devices, the screen is split into three invisible hitboxes: the left and right 20% edges turn while held, and the middle 30% toggles the flashlight. Dragging no longer moves the camera on mobile. Keyboard `A` / `D` still turn on desktop.
 
 `ViewSpots` (under `Main`) holds three `Marker3D` nodes — `Desk`, `Window`, `Hall` — that define where the player stands and where they look. Each marker's position is the standing point; its `-Z` axis is the direction to face. Move or rotate a marker in the editor and both the walk and the on-screen `Window` / `Hall` / `Back` button follow it, so the spots can be retuned without touching the script.
 
@@ -92,10 +99,8 @@ The route is not a straight line: before walking, `ViewHotspots` builds a one-ti
 
 On the `Player` node:
 
-- `pan_speed_degrees` — turn speed at the screen edge
-- `pan_deadzone` — width of the still band in the middle; only beyond it do the sides react (fraction of the half-screen)
-- `pitch_deadzone` — same for looking up/down; keep it high so the middle of the screen does not tilt
-- `pan_response` — how fast the pan ramps up and stops
+- `pan_speed_degrees` — turn speed at the screen edge or mobile edge hitbox
+- `keyboard_turn_speed` — turn speed of the `A` / `D` desktop fallback
 - `yaw_limit_degrees` — how far left/right you can turn (set to 360 for free look)
 - `pitch_limit_degrees` — how far up/down you can look
 - `walk_speed` — metres per second used to time the walk to a clicked spot
@@ -143,7 +148,7 @@ Watok is the only auto-starting threat. After it is flashed away, `repeat_auto` 
 
 ## Flashlight
 
-`Scripts/flashlight.gd` keeps the beam instant on press while the handheld model eases up and lowers smoothly, with the recoil kick fading instead of snapping away. The battery starts at 100% each night and drains only while the beam is lit at `battery_drain_per_second`; when it reaches 0% the light can no longer be turned on. `Scenes/battery_hud.tscn` shows a transparent battery icon with the current percentage in the top-left corner, coloured green, amber or red as the charge drops.
+`Scripts/flashlight.gd` keeps the beam instant on press while the handheld model eases up and lowers smoothly, with the recoil kick fading instead of snapping away. The battery starts at 100% each night and drains only while the beam is lit at `battery_drain_per_second`. Below `flicker_threshold` (20%) the beam cuts in and out at random, with shorter dark gaps and an unstable buzz from `Assets/Audio/Lights/battery_dying.ogg` the emptier the cell gets. At 0% the cell dies for the rest of the night: the beam stays dark and the switch only gives a weak dead click, but the flashlight model still draws and lowers normally, so you can pull out a dead light. `Scenes/battery_hud.tscn` shows a transparent battery icon with the current percentage in the top-left corner, coloured green, amber or red as the charge drops and reading `0% DEAD` when the cell is spent.
 
 ## Stefos
 
@@ -209,6 +214,16 @@ only low-resolution directional shadows and the cheap sky, and turns glow off.
 Settings are written to `user://settings.cfg` whenever they change and read back at boot
 (`_load_settings`, `_save_settings`), so the preset, custom values, display mode, AA mode and
 MSAA sample count survive a restart.
+
+## Rendering
+
+`Scripts/render_optimizer.gd` trims the frame at startup. Godot already frustum-culls anything
+outside the camera, so the work it removes is the rest: the ceiling light housings and the large
+furniture no longer cast shadows, which stops them being drawn into every shadow map even when
+their shadows are not visible, and the `Exterior` and `Architecture/Hallway` groups are hidden
+entirely once they fall behind the player. The exterior vegetation is also batched into
+`MultiMeshInstance3D` nodes. Tune `shadowless_groups`, `view_cull_groups` and
+`view_cull_angle_degrees` on the `Main` node to change what is skipped.
 
 ## Night outside
 

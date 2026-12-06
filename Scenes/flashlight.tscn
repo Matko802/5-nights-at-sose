@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://ngwoiqpxre8i" path="res://Scripts/flashlight.gd" id="1_script"]
 [ext_resource type="PackedScene" uid="uid://dyu0n7lq6eck2" path="res://Assets/Models/flashlight/flashlight.glb" id="2_model"]
 [ext_resource type="AudioStream" path="res://Assets/Audio/Lights/flashlight_toggle.ogg" id="3_click"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/Lights/battery_dying.ogg" id="4_buzz"]
 
 [node name="Flashlight" type="Node3D" unique_id=308497215 groups=["flashlight"]]
 script = ExtResource("1_script")
@@ -21,3 +22,7 @@ spot_angle_attenuation = 0.65
 [node name="Click" type="AudioStreamPlayer" parent="." unique_id=1883535010]
 stream = ExtResource("3_click")
 volume_db = 0.0
+
+[node name="BatteryBuzz" type="AudioStreamPlayer" parent="." unique_id=713320451]
+stream = ExtResource("4_buzz")
+volume_db = -8.0

@@ -12,28 +12,46 @@ signal battery_changed(percent: int)
 @export_range(1.0, 20.0, 0.5) var kick_fade_speed: float = 8.0
 @export var idle_sway := Vector3(0.0018, 0.0014, 0.0)
 @export var idle_speed: float = 1.4
-@export_range(0.0, 5.0, 0.01) var battery_drain_per_second: float = 0.35
+@export_range(0.0, 5.0, 0.01) var battery_drain_per_second: float = 0.5
+@export_range(0.0, 1.0, 0.01) var flicker_threshold: float = 0.2
+@export_range(0.0, 1.0, 0.01) var flicker_min_interval: float = 0.04
+@export_range(0.0, 1.0, 0.01) var flicker_max_interval: float = 0.32
+@export_range(0.0, 1.0, 0.01) var flicker_min_energy: float = 0.18
+@export_range(-40.0, 6.0, 1.0) var flicker_volume_db: float = -8.0
 
 @onready var _model: Node3D = $Model
 @onready var _beam: SpotLight3D = $Beam
 @onready var _click: AudioStreamPlayer = $Click
+@onready var _buzz: AudioStreamPlayer = $BatteryBuzz
 
 var _on := false
+var _requested_on := false
+var _dead := false
 var _draw := 0.0
 var _kick := 0.0
 var _time := 0.0
 var _base_position := Vector3.ZERO
 var _base_rotation := Vector3.ZERO
+var _base_beam_energy := 0.0
 var _battery := 100.0
 var _last_battery_percent := 100
+var _flicker_left := 0.0
+var _flicker_energy := 1.0
+var _lens_materials: Array[BaseMaterial3D] = []
+var _lens_energy := 0.0
 
 
 func _ready() -> void:
 	_base_position = _model.position
 	_base_rotation = _model.rotation
+	_base_beam_energy = _beam.light_energy
 	_apply_materials(self)
+	for material in _lens_materials:
+		_lens_energy = material.emission_energy_multiplier
+		break
 	_model.position = _base_position + holster_offset
 	_model.rotation = _base_rotation + holster_rotation
+	_buzz.volume_db = flicker_volume_db
 	visible = false
 	_beam.visible = false
 
@@ -41,8 +59,8 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_time += delta
 	_update_battery(delta)
-	var target := 1.0 if _on else 0.0
-	var speed := draw_speed if _on else holster_speed
+	var target := 1.0 if _requested_on else 0.0
+	var speed := draw_speed if _requested_on else holster_speed
 	_draw = move_toward(_draw, target, delta * speed)
 	var raised := smoothstep(0.0, 1.0, _draw)
 	var kick_target := _draw_kick(_draw)
@@ -59,7 +77,7 @@ func _process(delta: float) -> void:
 	_model.rotation.z -= holster_rotation.z * _kick * kick_angle
 	_model.rotation.z += sin(_time * idle_speed * 0.8) * 0.006 * raised
 	visible = _draw > 0.001
-	_beam.visible = _on
+	_update_flicker(delta)
 
 
 func _update_battery(delta: float) -> void:
@@ -71,16 +89,74 @@ func _update_battery(delta: float) -> void:
 		_last_battery_percent = percent
 		battery_changed.emit(percent)
 	if _battery <= 0.0:
-		set_on(false)
+		_die()
+
+
+func _update_flicker(delta: float) -> void:
+	if not _on:
+		_flicker_energy = 1.0
+		_flicker_left = 0.0
+		_beam.light_energy = _base_beam_energy
+		_beam.visible = false
+		_set_lens(0.0)
+		if _buzz.playing:
+			_buzz.stop()
+		return
+	var ratio := _battery / 100.0
+	if ratio > flicker_threshold:
+		_flicker_energy = 1.0
+		_beam.light_energy = _base_beam_energy
+		_beam.visible = true
+		_set_lens(1.0)
+		if _buzz.playing:
+			_buzz.stop()
+		return
+	if not _buzz.playing:
+		_buzz.play()
+	_flicker_left -= delta
+	if _flicker_left <= 0.0:
+		var severity := clampf(1.0 - ratio / maxf(flicker_threshold, 0.001), 0.0, 1.0)
+		_flicker_left = randf_range(
+			lerpf(flicker_max_interval, flicker_min_interval, severity),
+			lerpf(flicker_max_interval, flicker_min_interval, severity) * 1.8
+		)
+		if randf() < lerpf(0.28, 0.62, severity):
+			_flicker_energy = 0.0
+		else:
+			_flicker_energy = randf_range(flicker_min_energy, 1.0)
+	_beam.light_energy = _base_beam_energy * _flicker_energy
+	_beam.visible = _flicker_energy > 0.001
+	_set_lens(_flicker_energy)
+
+
+func _set_lens(amount: float) -> void:
+	for material in _lens_materials:
+		material.emission_energy_multiplier = _lens_energy * amount
+
+
+func _die() -> void:
+	_dead = true
+	_set_on(false)
+	_requested_on = false
+	if _buzz.playing:
+		_buzz.stop()
+	battery_changed.emit(0)
 
 
 func battery_percent() -> int:
 	return int(ceilf(_battery))
 
 
+func is_dead() -> bool:
+	return _dead
+
+
 func refill_battery() -> void:
 	_battery = 100.0
+	_dead = false
 	_last_battery_percent = 100
+	_flicker_energy = 1.0
+	_flicker_left = 0.0
 	battery_changed.emit(100)
 
 
@@ -93,13 +169,25 @@ func _draw_kick(progress: float) -> float:
 
 
 func set_on(value: bool) -> void:
-	if value and _battery <= 0.0:
+	if value == _requested_on:
+		return
+	_requested_on = value
+	if value and (_dead or _battery <= 0.0):
+		_play_click(true)
+		_set_on(false)
 		return
 	if value == _on:
 		return
 	_set_on(value)
-	if _click != null:
-		_click.play()
+	_play_click(false)
+
+
+func _play_click(dead: bool) -> void:
+	if _click == null:
+		return
+	_click.pitch_scale = 0.82 if dead else 1.0
+	_click.volume_db = -7.0 if dead else 0.0
+	_click.play()
 
 
 func is_on() -> bool:
@@ -119,6 +207,12 @@ func _set_on(value: bool) -> void:
 
 func _apply_materials(node: Node) -> void:
 	if node is MeshInstance3D:
-		(node as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		var mesh_instance := node as MeshInstance3D
+		mesh_instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if mesh_instance.mesh != null:
+			for index in mesh_instance.mesh.get_surface_count():
+				var material := mesh_instance.mesh.surface_get_material(index)
+				if material is BaseMaterial3D and "Lens" in material.resource_name:
+					_lens_materials.append(material as BaseMaterial3D)
 	for child in node.get_children():
 		_apply_materials(child)

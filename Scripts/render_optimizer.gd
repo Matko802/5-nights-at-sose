@@ -2,7 +2,11 @@ extends Node
 
 const HALL_LAYER := 1 << 1
 
-@export var shadowless_groups: Array[NodePath] = [NodePath("SchoolMap/Exterior")]
+@export var shadowless_groups: Array[NodePath] = [
+	NodePath("SchoolMap/Exterior"),
+	NodePath("SchoolMap/Props/Fixtures"),
+	NodePath("SchoolMap/Props/Furniture"),
+]
 @export var hall_darkness_groups: Array[NodePath] = [
 	NodePath("SchoolMap/Architecture/Hallway"),
 	NodePath("SchoolMap/Props/Lockers"),
@@ -18,12 +22,21 @@ const HALL_LAYER := 1 << 1
 	NodePath("SchoolMap/Exterior/Forest/GroundCover"),
 	NodePath("SchoolMap/Exterior/Fence"),
 ]
+@export var view_cull_groups: Array[NodePath] = [
+	NodePath("SchoolMap/Exterior"),
+	NodePath("SchoolMap/Architecture/Hallway"),
+]
 @export_range(2, 64, 1) var min_batch_instances: int = 4
+@export_range(45.0, 179.0, 1.0) var view_cull_angle_degrees: float = 100.0
+@export_range(0.02, 0.5, 0.01) var view_cull_interval: float = 0.1
 
 var _batch_index: int = 0
+var _view_cull: Array[Dictionary] = []
+var _view_cull_clock: float = 0.0
 
 
 func _ready() -> void:
+	set_process(false)
 	call_deferred("_optimize")
 
 
@@ -33,11 +46,65 @@ func _optimize() -> void:
 		if group != null:
 			_disable_shadows(group)
 	_separate_hall_lighting()
+	_collect_view_cull()
 	for path in batch_groups:
 		var group := get_node_or_null(path)
 		if group != null:
 			_batch_group(group)
 	_aim_moonlight()
+	set_process(not _view_cull.is_empty())
+
+
+func _process(delta: float) -> void:
+	_view_cull_clock += delta
+	if _view_cull_clock < view_cull_interval:
+		return
+	_view_cull_clock = 0.0
+	_update_view_cull()
+
+
+func _collect_view_cull() -> void:
+	_view_cull.clear()
+	for path in view_cull_groups:
+		var group := get_node_or_null(path)
+		if group == null:
+			continue
+		var box := _node_box(group)
+		if box.size.length() > 0.0:
+			_view_cull.append({"node": group, "center": box.get_center()})
+
+
+func _update_view_cull() -> void:
+	var camera := get_viewport().get_camera_3d()
+	if camera == null:
+		return
+	var forward := -camera.global_transform.basis.z
+	var limit := cos(deg_to_rad(view_cull_angle_degrees))
+	for entry in _view_cull:
+		var offset: Vector3 = (entry["center"] as Vector3) - camera.global_position
+		var on_screen := true
+		if offset.length_squared() > 0.0001:
+			on_screen = forward.dot(offset.normalized()) >= limit
+		(entry["node"] as Node3D).visible = on_screen
+
+
+func _node_box(node: Node) -> AABB:
+	var box := AABB()
+	var has_box := false
+	for entry in node.find_children("*", "GeometryInstance3D", true, false):
+		var instance := entry as GeometryInstance3D
+		var mesh: Mesh = null
+		if instance is MeshInstance3D:
+			mesh = (instance as MeshInstance3D).mesh
+		elif instance is MultiMeshInstance3D:
+			var multi := instance as MultiMeshInstance3D
+			mesh = multi.multimesh.mesh if multi.multimesh != null else null
+		if mesh == null:
+			continue
+		var world_box := instance.global_transform * mesh.get_aabb()
+		box = world_box if not has_box else box.merge(world_box)
+		has_box = true
+	return box
 
 
 func _aim_moonlight() -> void:

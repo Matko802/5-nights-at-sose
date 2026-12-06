@@ -1,3 +1,12 @@
+# v0.0.4
+
+Welcome screen, battery and cleanup update.
+
+- New animated welcome screen with the Swamp Sim shark logo, the welcome sound and a "Made by Matko802" credit. Press any key or click to continue.
+- The flashlight now flickers and buzzes below 20% battery and dies permanently at 0%; the model can still be drawn, but the lamp stays dark. The battery HUD is a six-segment gauge and reads `0% DEAD` when the cell is spent.
+- The game icon now uses the SOŠE app logo.
+- Unused models, textures, scripts, probe scenes and backup files were removed.
+
 # v0.0.3
 
 Performance, controls and low-poly update.

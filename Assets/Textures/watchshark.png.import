@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c2mlnynf8p0eu"
-path="res://.godot/imported/battery_fill.svg-c1e15420fda83256e2d92bffa8adc78e.ctex"
+uid="uid://djcp7ll44er8k"
+path="res://.godot/imported/watchshark.png-f2cb524f642edd904c4c5ece7e8e8637.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Assets/Textures/battery_fill.svg"
-dest_files=["res://.godot/imported/battery_fill.svg-c1e15420fda83256e2d92bffa8adc78e.ctex"]
+source_file="res://Assets/Textures/watchshark.png"
+dest_files=["res://.godot/imported/watchshark.png-f2cb524f642edd904c4c5ece7e8e8637.ctex"]
 
 [params]
 
@@ -38,6 +38,3 @@ process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
 detect_3d/compress_to=1
-svg/scale=1.0
-editor/scale_with_editor_scale=false
-editor/convert_colors_with_editor_theme=false

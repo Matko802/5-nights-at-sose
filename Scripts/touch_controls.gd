@@ -2,41 +2,55 @@ extends CanvasLayer
 
 @export var player_path: NodePath = ^"../Player"
 @export var menu_path: NodePath = ^"../Menu/Root"
+@export_range(0.2, 10.0, 0.1) var label_seconds: float = 1.0
+@export_range(0.05, 2.0, 0.05) var fade_seconds: float = 0.3
 
-@onready var _look_left: Button = $LookLeft
-@onready var _look_right: Button = $LookRight
-@onready var _flashlight: Button = $Flashlight
+@onready var _turn_left: Button = $TurnLeft
+@onready var _turn_right: Button = $TurnRight
+@onready var _flashlight_zone: Button = $FlashlightZone
 @onready var _pause: Button = $Pause
+@onready var _left_hint: Control = $LeftHint
+@onready var _right_hint: Control = $RightHint
+@onready var _center_hint: Control = $CenterHint
 
 var _player: Node = null
 var _menu: Node = null
 var _active: bool = false
+var _left_held: bool = false
+var _right_held: bool = false
+var _left_linger: float = 0.0
+var _right_linger: float = 0.0
+var _center_linger: float = 0.0
 
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path)
 	_menu = get_node_or_null(menu_path)
-	_look_left.button_down.connect(_on_look_down.bind(1.0))
-	_look_right.button_down.connect(_on_look_down.bind(-1.0))
-	_look_left.button_up.connect(_on_look_up)
-	_look_right.button_up.connect(_on_look_up)
-	_flashlight.button_down.connect(_on_flashlight_down)
-	_flashlight.button_up.connect(_on_flashlight_up)
+	_turn_left.button_down.connect(_on_left_down)
+	_turn_left.button_up.connect(_on_left_up)
+	_turn_right.button_down.connect(_on_right_down)
+	_turn_right.button_up.connect(_on_right_up)
+	_flashlight_zone.button_down.connect(_on_flashlight_down)
 	_pause.pressed.connect(_on_pause)
 	_active = DisplayServer.is_touchscreen_available()
 	visible = false
 	set_process(_active)
+	_clear()
 
 
-func _process(_delta: float) -> void:
+func _process(delta: float) -> void:
 	if not _active:
 		return
 	var playing := _menu == null or bool(_menu.call("is_playing"))
-	if visible == playing:
-		return
-	visible = playing
+	if visible != playing:
+		visible = playing
+		if not playing:
+			_clear()
 	if not playing:
-		_clear()
+		return
+	_left_linger = _tick_hint(_left_hint, _left_held, _left_linger, delta)
+	_right_linger = _tick_hint(_right_hint, _right_held, _right_linger, delta)
+	_center_linger = _tick_hint(_center_hint, false, _center_linger, delta)
 
 
 func _notification(what: int) -> void:
@@ -44,24 +58,53 @@ func _notification(what: int) -> void:
 		_clear()
 
 
-func _on_look_down(direction: float) -> void:
-	if _player != null and _player.has_method("set_touch_turn"):
-		_player.call("set_touch_turn", direction)
+func _tick_hint(hint: Control, active: bool, linger: float, delta: float) -> float:
+	if active:
+		linger = label_seconds
+	else:
+		linger = maxf(0.0, linger - delta)
+	var alpha := 1.0 if active else clampf(linger / maxf(fade_seconds, 0.01), 0.0, 1.0)
+	hint.modulate.a = alpha
+	hint.visible = alpha > 0.001
+	return linger
 
 
-func _on_look_up() -> void:
+func _on_left_down() -> void:
+	_left_held = true
+	_apply_turn()
+
+
+func _on_left_up() -> void:
+	_left_held = false
+	_left_linger = label_seconds
+	_apply_turn()
+
+
+func _on_right_down() -> void:
+	_right_held = true
+	_apply_turn()
+
+
+func _on_right_up() -> void:
+	_right_held = false
+	_right_linger = label_seconds
+	_apply_turn()
+
+
+func _apply_turn() -> void:
+	var turn := 0.0
+	if _left_held:
+		turn += 1.0
+	if _right_held:
+		turn -= 1.0
 	if _player != null and _player.has_method("set_touch_turn"):
-		_player.call("set_touch_turn", 0.0)
+		_player.call("set_touch_turn", turn)
 
 
 func _on_flashlight_down() -> void:
-	if _player != null and _player.has_method("set_flashlight_held"):
-		_player.call("set_flashlight_held", true)
-
-
-func _on_flashlight_up() -> void:
-	if _player != null and _player.has_method("set_flashlight_held"):
-		_player.call("set_flashlight_held", false)
+	_center_linger = label_seconds
+	if _player != null and _player.has_method("toggle_flashlight"):
+		_player.call("toggle_flashlight")
 
 
 func _on_pause() -> void:
@@ -70,5 +113,18 @@ func _on_pause() -> void:
 
 
 func _clear() -> void:
-	_on_look_up()
-	_on_flashlight_up()
+	_left_held = false
+	_right_held = false
+	_left_linger = 0.0
+	_right_linger = 0.0
+	_center_linger = 0.0
+	_apply_turn()
+	if _player != null and _player.has_method("set_flashlight_toggled"):
+		_player.call("set_flashlight_toggled", false)
+	_clear_hints()
+
+
+func _clear_hints() -> void:
+	for hint in [_left_hint, _right_hint, _center_hint]:
+		hint.modulate.a = 0.0
+		hint.visible = false

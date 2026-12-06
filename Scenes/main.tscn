@@ -296,6 +296,7 @@ text = "Main Menu"
 
 [node name="ViewHotspots" type="CanvasLayer" parent="." unique_id=1905044173]
 process_mode = 3
+layer = 2
 script = ExtResource("8_views")
 
 [node name="Root" type="Control" parent="ViewHotspots" unique_id=1748259918]

@@ -3,7 +3,7 @@ extends HBoxContainer
 @export var flashlight_group: StringName = &"flashlight"
 @export var menu_path: NodePath = ^"../../Menu/Root"
 
-@onready var _icon: TextureProgressBar = $BatteryIcon
+@onready var _gauge: Control = $BatteryGauge
 @onready var _label: Label = $BatteryLabel
 
 var _flashlight: Node = null
@@ -39,12 +39,13 @@ func _on_battery_changed(percent: int) -> void:
 
 
 func _apply(percent: int) -> void:
-	_icon.value = percent
-	_label.text = "%d%%" % percent
+	_gauge.call("set_percent", float(percent))
+	_label.text = "0% DEAD" if percent <= 0 else "%d%%" % percent
 	var color := Color(0.55, 0.9, 0.45, 1.0)
-	if percent <= 20:
+	if percent <= 0:
+		color = Color(0.55, 0.12, 0.1, 1.0)
+	elif percent <= 20:
 		color = Color(0.95, 0.3, 0.25, 1.0)
 	elif percent <= 50:
 		color = Color(0.95, 0.75, 0.3, 1.0)
 	_label.add_theme_color_override("font_color", color)
-	_icon.tint_progress = color

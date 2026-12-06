@@ -1,75 +1,154 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3 uid="uid://tjb46vd4jp5m"]
 
-[ext_resource type="Script" path="res://Scripts/touch_controls.gd" id="1_touch"]
+[ext_resource type="Script" uid="uid://cf3wwvf8f43ay" path="res://Scripts/touch_controls.gd" id="1_touch"]
+[ext_resource type="StyleBox" uid="uid://bm6gv7vxtvx41" path="res://new_style_box_flat.tres" id="2_wjfjn"]
 
-[sub_resource type="StyleBoxFlat" id="SB_touch_normal"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.02, 0.025, 0.035, 0.62)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.62, 0.67, 0.75, 0.55)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[sub_resource type="StyleBoxFlat" id="SB_touch_pressed"]
-content_margin_left = 10.0
-content_margin_top = 8.0
-content_margin_right = 10.0
-content_margin_bottom = 8.0
-bg_color = Color(0.82, 0.86, 0.92, 0.9)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.95, 0.97, 1, 0.9)
-corner_radius_top_left = 10
-corner_radius_top_right = 10
-corner_radius_bottom_right = 10
-corner_radius_bottom_left = 10
-
-[node name="TouchControls" type="CanvasLayer"]
+[node name="TouchControls" type="CanvasLayer" unique_id=1393558803]
 process_mode = 3
-layer = 1
-visible = false
 script = ExtResource("1_touch")
 
-[node name="LookLeft" type="Button" parent="."]
-anchor_top = 0.16
+[node name="TurnLeft" type="Button" parent="." unique_id=334240159]
+anchors_preset = -1
 anchor_right = 0.2
-anchor_bottom = 0.74
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 focus_mode = 0
-mouse_default_cursor_shape = 0
-theme_override_colors/font_color = Color(0.85, 0.88, 0.92, 0.28)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 0.75)
-theme_override_font_sizes/font_size = 64
-text = "‹"
+mouse_default_cursor_shape = 2
 flat = true
 
-[node name="LookRight" type="Button" parent="."]
+[node name="TurnRight" type="Button" parent="." unique_id=604896696]
+anchors_preset = -1
 anchor_left = 0.8
-anchor_top = 0.16
 anchor_right = 1.0
-anchor_bottom = 0.74
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 focus_mode = 0
-mouse_default_cursor_shape = 0
-theme_override_colors/font_color = Color(0.85, 0.88, 0.92, 0.28)
-theme_override_colors/font_pressed_color = Color(1, 1, 1, 0.75)
-theme_override_font_sizes/font_size = 64
-text = "›"
+mouse_default_cursor_shape = 2
 flat = true
 
-[node name="Pause" type="Button" parent="."]
+[node name="FlashlightZone" type="Button" parent="." unique_id=686369510]
+anchors_preset = -1
+anchor_left = 0.35
+anchor_right = 0.65
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+flat = true
+
+[node name="LeftHint" type="Control" parent="." unique_id=1106822880]
+visible = false
+layout_mode = 3
+anchor_top = 0.5
+anchor_right = 0.18
+anchor_bottom = 0.5
+offset_left = 8.0
+offset_top = -130.0
+offset_right = -8.0
+offset_bottom = 130.0
+mouse_filter = 2
+
+[node name="Panel" type="Panel" parent="LeftHint" unique_id=387196383]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("2_wjfjn")
+
+[node name="Label" type="Label" parent="LeftHint" unique_id=1961910193]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 0.96)
+theme_override_font_sizes/font_size = 20
+text = "TURN LEFT"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="RightHint" type="Control" parent="." unique_id=295872221]
+visible = false
+layout_mode = 3
+anchor_left = 0.82
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = 8.0
+offset_top = -130.0
+offset_right = -8.0
+offset_bottom = 130.0
+mouse_filter = 2
+
+[node name="Panel" type="Panel" parent="RightHint" unique_id=1454111400]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("2_wjfjn")
+
+[node name="Label" type="Label" parent="RightHint" unique_id=1300121027]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 0.96)
+theme_override_font_sizes/font_size = 20
+text = "TURN RIGHT"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 2
+
+[node name="CenterHint" type="Control" parent="." unique_id=1882758617]
+layout_mode = 3
+anchor_left = 0.35
+anchor_top = 0.5
+anchor_right = 0.65
+anchor_bottom = 0.5
+offset_left = 12.0
+offset_top = -70.0
+offset_right = -12.0
+offset_bottom = 70.0
+mouse_filter = 2
+
+[node name="Panel" type="Panel" parent="CenterHint" unique_id=576197297]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("2_wjfjn")
+
+[node name="Label" type="Label" parent="CenterHint" unique_id=1945754874]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 0.96)
+theme_override_font_sizes/font_size = 20
+text = "FLASHLIGHT"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Pause" type="Button" parent="." unique_id=2114844136]
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -116.0
@@ -78,32 +157,6 @@ offset_right = -24.0
 offset_bottom = 76.0
 grow_horizontal = 0
 focus_mode = 0
-mouse_default_cursor_shape = 0
-theme_override_colors/font_color = Color(0.86, 0.89, 0.94, 0.95)
-theme_override_colors/font_pressed_color = Color(0.03, 0.035, 0.045, 1)
 theme_override_font_sizes/font_size = 15
-theme_override_styles/normal = SubResource("SB_touch_normal")
-theme_override_styles/hover = SubResource("SB_touch_normal")
-theme_override_styles/pressed = SubResource("SB_touch_pressed")
-text = "PAUSE"
-
-[node name="Flashlight" type="Button" parent="."]
-anchor_left = 1.0
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = -196.0
-offset_top = -152.0
-offset_right = -24.0
-offset_bottom = -40.0
-grow_horizontal = 0
-grow_vertical = 0
-focus_mode = 0
-mouse_default_cursor_shape = 0
-theme_override_colors/font_color = Color(0.86, 0.89, 0.94, 0.95)
-theme_override_colors/font_pressed_color = Color(0.03, 0.035, 0.045, 1)
-theme_override_font_sizes/font_size = 18
-theme_override_styles/normal = SubResource("SB_touch_normal")
-theme_override_styles/hover = SubResource("SB_touch_normal")
-theme_override_styles/pressed = SubResource("SB_touch_pressed")
-text = "FLASHLIGHT"
+theme_override_styles/normal = ExtResource("2_wjfjn")
+text = "Pause"

@@ -51,10 +51,12 @@ func _process(delta: float) -> void:
 
 func _on_night_started() -> void:
 	_ending.visible = false
+	if _player != null and _player.has_method("set_flashlight_toggled"):
+		_player.call("set_flashlight_toggled", false)
 	if _flashlight != null and _flashlight.has_method("refill_battery"):
 		_flashlight.call("refill_battery")
 	if DisplayServer.is_touchscreen_available():
-		_hint.text = "Hold the screen edges to turn  •  Drag to look  •  Hold FLASHLIGHT"
+		_hint.text = "Hold the left or right edge to turn  •  Tap the middle for the flashlight"
 	else:
 		_hint.text = "Screen edge or A/D to look  •  W enter  •  S back  •  F or right-click for the flashlight"
 	_hint.visible = true

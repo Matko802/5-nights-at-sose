@@ -1,13 +1,12 @@
 extends Node3D
 
-const PAN_UNLOCK_PIXELS := 4.0
-const PAN_EDGE_PIXELS := 40.0
 const WALK_HEADING_STEP := 0.12
 const WALK_HEADING_LOOK := 0.9
 const WALK_CORNER_RADIUS := 0.34
+const PAN_UNLOCK_PIXELS := 4.0
+const PAN_EDGE_PIXELS := 40.0
 const FOOTSTEP_FIRST := 0.22
 const FOOTSTEP_STRIDE := 1.15
-const TOUCH_LOOK_DEGREES := 0.22
 const CURSOR_HIDE_KEYS := [
 	KEY_A,
 	KEY_D,
@@ -58,9 +57,9 @@ var _base_fov: float = 75.0
 var _next_footstep: float = 0.0
 var _last_footstep: int = -1
 var _touch_look: bool = false
-var _touch_index: int = -1
 var _touch_turn: float = 0.0
 var _flashlight_held: bool = false
+var _flashlight_toggled: bool = false
 
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
@@ -124,25 +123,21 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 		return
 
-	if event is InputEventScreenTouch:
-		if look_enabled and not _walking and not _view_locked:
-			if event.pressed and _touch_index == -1:
-				_touch_index = event.index
-			elif not event.pressed and event.index == _touch_index:
-				_touch_index = -1
-		return
-
-	if event is InputEventScreenDrag:
-		if look_enabled and not _walking and not _view_locked and event.index == _touch_index:
-			_yaw -= deg_to_rad(event.relative.x * TOUCH_LOOK_DEGREES)
-			_clamp_rotation()
-			_apply_rotation()
-			get_viewport().set_input_as_handled()
-		return
-
 
 func set_flashlight_held(value: bool) -> void:
 	_flashlight_held = value
+
+
+func toggle_flashlight() -> void:
+	_flashlight_toggled = not _flashlight_toggled
+
+
+func set_flashlight_toggled(value: bool) -> void:
+	_flashlight_toggled = value
+
+
+func is_flashlight_toggled() -> bool:
+	return _flashlight_toggled
 
 
 func set_touch_turn(direction: float) -> void:
@@ -152,7 +147,7 @@ func set_touch_turn(direction: float) -> void:
 func _update_flashlight() -> void:
 	if _flashlight == null or not _flashlight.has_method("set_on"):
 		return
-	var held := _flashlight_held or Input.is_action_pressed("flashlight")
+	var held := _flashlight_held or _flashlight_toggled or Input.is_action_pressed("flashlight")
 	var active := held and look_enabled and not _walking
 	_flashlight.set_on(active)
 
@@ -169,6 +164,7 @@ func set_look_enabled(value: bool) -> void:
 			_play_breath()
 	else:
 		_flashlight_held = false
+		_flashlight_toggled = false
 		_camera.position = Vector3.ZERO
 		if _flashlight != null and _flashlight.has_method("set_on"):
 			_flashlight.set_on(false)
@@ -180,6 +176,7 @@ func walk_to(stand_position: Vector3, yaw_degrees: float, pitch_degrees: float, 
 
 func walk_path(points: PackedVector3Array, yaw_degrees: float, pitch_degrees: float, lock_after: bool) -> void:
 	_flashlight_held = false
+	_flashlight_toggled = false
 	_touch_turn = 0.0
 	if _flashlight != null and _flashlight.has_method("set_on"):
 		_flashlight.set_on(false)

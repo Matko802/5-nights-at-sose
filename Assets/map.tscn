@@ -34,7 +34,6 @@
 [ext_resource type="PackedScene" path="res://Assets/Props/Stationery/pen_fancy.tscn" id="m_stationery_pen_fancy"]
 [ext_resource type="PackedScene" path="res://Assets/Props/Stationery/pen_red.tscn" id="m_stationery_pen_red"]
 [ext_resource type="PackedScene" uid="uid://bmmd38dqo01jp" path="res://Assets/Models/metal_office_desk/metal_office_desk_1k.gltf" id="m_teacher_desk"]
-[ext_resource type="PackedScene" uid="uid://1krrhu3i3hjd" path="res://Assets/Models/metal_trash_can/metal_trash_can_1k.gltf" id="m_trash"]
 [ext_resource type="Script" uid="uid://fqbpsl51jvw4" path="res://Scripts/flicker_light.gd" id="s_flicker"]
 [ext_resource type="AudioStream" uid="uid://donkf5sp0l1xt" path="res://Assets/Audio/forest_night_a.ogg" id="s_night_a"]
 [ext_resource type="AudioStream" uid="uid://i6ll68p1se2u" path="res://Assets/Audio/forest_night_b.ogg" id="s_night_b"]
@@ -51,7 +50,7 @@
 [ext_resource type="Texture2D" uid="uid://bc4d8h3474mgj" path="res://Assets/Textures/white_plaster_02/white_plaster_02_nor_gl_2k.jpg" id="tex_wall_n"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_Floor"]
-size = Vector3(12, 0.2, 10)
+size = Vector3(12.217285, 0.2, 10)
 
 [sub_resource type="StandardMaterial3D" id="MatFloor"]
 albedo_color = Color(0.29, 0.3, 0.29, 1)
@@ -96,7 +95,7 @@ size = Vector3(12.6, 3.4, 0.3)
 size = Vector3(0.3, 3.4, 6.9)
 
 [sub_resource type="BoxMesh" id="BoxMesh_WallRightB"]
-size = Vector3(0.3, 3.4, 3.6000001)
+size = Vector3(0.3, 3.4, 3.9)
 
 [sub_resource type="BoxMesh" id="BoxMesh_WallRightLintel"]
 size = Vector3(0.3, 1.2, 1.2)
@@ -177,7 +176,7 @@ size = Vector3(0.06, 2.2, 0.08)
 size = Vector3(0.06, 0.08, 1.359967)
 
 [sub_resource type="BoxMesh" id="BoxMesh_HallFloor"]
-size = Vector3(11.95, 0.2, 3)
+size = Vector3(11.95, 0.2, 3.05)
 
 [sub_resource type="StandardMaterial3D" id="MatHallFloor"]
 albedo_color = Color(0.2, 0.21, 0.22, 1)
@@ -196,16 +195,16 @@ size = Vector3(12, 0.2, 3)
 size = Vector3(0.3, 3.4, 3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_HallWallA"]
-size = Vector3(6.9, 3.4, 0.3)
+size = Vector3(3.55, 3.4, 0.3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_HallWallB"]
 size = Vector3(12.3, 3.4, 0.3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_HallBaseboardA"]
-size = Vector3(6.2000003, 0.15, 0.04)
+size = Vector3(6.9, 0.15, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_HallBaseboardB"]
-size = Vector3(6.4, 0.15, 0.04)
+size = Vector3(12, 0.15, 0.04)
 
 [sub_resource type="BoxMesh" id="BoxMesh_WinFrameTopA"]
 size = Vector3(0.07, 0.07, 2)
@@ -287,7 +286,7 @@ uv1_scale = Vector3(2, 1, 1)
 [node name="Classroom" type="Node3D" parent="Architecture" unique_id=1978758867]
 
 [node name="Floor" type="MeshInstance3D" parent="Architecture/Classroom" unique_id=2070027335]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.1, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.10864258, -0.1, 0)
 mesh = SubResource("BoxMesh_Floor")
 surface_material_override/0 = SubResource("MatFloor")
 
@@ -329,7 +328,7 @@ mesh = SubResource("BoxMesh_WallRightA")
 surface_material_override/0 = SubResource("MatWall")
 
 [node name="WallRightB" type="MeshInstance3D" parent="Architecture/Classroom" unique_id=539772491]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 1.7, 4.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 1.7, 5.05)
 mesh = SubResource("BoxMesh_WallRightB")
 surface_material_override/0 = SubResource("MatWall")
 
@@ -422,7 +421,7 @@ surface_material_override/0 = SubResource("MatTrim")
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 5.2717776, 0, 10.345495)
 
 [node name="HallFloor" type="MeshInstance3D" parent="Architecture/Hallway" unique_id=2068897457]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.375, -0.1, 2.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.375, -0.1, 2.475)
 mesh = SubResource("BoxMesh_HallFloor")
 surface_material_override/0 = SubResource("MatHallFloor")
 
@@ -437,7 +436,7 @@ mesh = SubResource("BoxMesh_HallWallFar")
 surface_material_override/0 = SubResource("MatWall")
 
 [node name="HallWallA" type="MeshInstance3D" parent="Architecture/Hallway" unique_id=1251990760]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.899998, 1.7, 4.9000006)
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 3.1999922, 1.7, 2.5249991)
 mesh = SubResource("BoxMesh_HallWallA")
 surface_material_override/0 = SubResource("MatWall")
 
@@ -447,12 +446,12 @@ mesh = SubResource("BoxMesh_HallWallB")
 surface_material_override/0 = SubResource("MatWall")
 
 [node name="HallBaseboardA" type="MeshInstance3D" parent="Architecture/Hallway" unique_id=1615750912]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 0.075, 1.0300002)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.899998, 0.075, 1.0300002)
 mesh = SubResource("BoxMesh_HallBaseboardA")
 surface_material_override/0 = SubResource("MatTrim")
 
 [node name="HallBaseboardB" type="MeshInstance3D" parent="Architecture/Hallway" unique_id=1439402587]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 0.075, 3.9700003)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.349999, 0.075, 3.9700003)
 mesh = SubResource("BoxMesh_HallBaseboardB")
 surface_material_override/0 = SubResource("MatTrim")
 
@@ -720,9 +719,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, -4.72)
 
 [node name="Plant" parent="Props/Furniture" unique_id=1513764353 instance=ExtResource("m_plant")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 4.4)
-
-[node name="TrashCan" parent="Props/Furniture" unique_id=1795770811 instance=ExtResource("m_trash")]
-transform = Transform3D(-0.6427877, 0, 0.7660445, 0, 1, 0, -0.7660445, 0, -0.6427877, 8.479788, 0, -1.6649532)
 
 [node name="Decor" type="Node3D" parent="Props" unique_id=2021559222]
 
@@ -1077,7 +1073,7 @@ transform = Transform3D(0.63782, 0, 0.538675, 0, 0.834856, 0, -0.538675, 0, 0.63
 transform = Transform3D(0.283599, 0, 0.842818, 0, 0.889252, 0, -0.842818, 0, 0.283599, -14.649, 0, -8.5314)
 
 [node name="Bush006" parent="Exterior/Forest/Bushes" unique_id=1334062475 instance=ExtResource("m_bush_tree")]
-transform = Transform3D(0.566618, 0, 0.728631, 0, 0.923016, 0, -0.728631, 0, 0.566618, -14.5095, 0, -6.0721)
+transform = Transform3D(0.566618, 0, 0.728631, 0, 0.923016, 0, -0.728631, 0, 0.566618, -13.5095, 0, -5.1221004)
 
 [node name="Bush007" parent="Exterior/Forest/Bushes" unique_id=1806794980 instance=ExtResource("m_bush_tree")]
 transform = Transform3D(-0.717962, 0, 0.467985, 0, 0.857018, 0, -0.467985, 0, -0.717962, -14.8423, 0, -3.0293)
@@ -1099,12 +1095,6 @@ transform = Transform3D(-0.815953, 0, 0.337566, 0, 0.883024, 0, -0.337566, 0, -0
 
 [node name="Bush013" parent="Exterior/Forest/Bushes" unique_id=530300221 instance=ExtResource("m_bush_tree")]
 transform = Transform3D(0.873859, 0, 0.339858, 0, 0.937621, 0, -0.339858, 0, 0.873859, -14.6082, 0, 15.0728)
-
-[node name="Bush014" parent="Exterior/Forest/Bushes" unique_id=421606073 instance=ExtResource("m_bush_tree")]
-transform = Transform3D(0.029059, 0, 0.837734, 0, 0.838238, 0, -0.837734, 0, 0.029059, -14.7328, 0, 18.3543)
-
-[node name="Bush015" parent="Exterior/Forest/Bushes" unique_id=658944138 instance=ExtResource("m_bush_tree")]
-transform = Transform3D(-0.207341, 0, 0.88786, 0, 0.911749, 0, -0.88786, 0, -0.207341, -14.8843, 0, 21.3009)
 
 [node name="Bush016" parent="Exterior/Forest/Bushes" unique_id=1470505786 instance=ExtResource("m_bush_tree")]
 transform = Transform3D(-0.3089, 0, 1.011213, 0, 1.057341, 0, -1.011213, 0, -0.3089, -13.898851, 0, -20.349)
@@ -1136,9 +1126,6 @@ transform = Transform3D(0.262706, 0, 0.963818, 0, 0.998979, 0, -0.963818, 0, 0.2
 [node name="Bush025" parent="Exterior/Forest/Bushes" unique_id=1061867397 instance=ExtResource("m_bush_tree")]
 transform = Transform3D(0.973393, 0, 0.499521, 0, 1.094082, 0, -0.499521, 0, 0.973393, -14.15715, 0, 17.0074)
 
-[node name="Bush026" parent="Exterior/Forest/Bushes" unique_id=464642708 instance=ExtResource("m_bush_tree")]
-transform = Transform3D(0.046877, 0, 0.99156, 0, 0.992667, 0, -0.99156, 0, 0.046877, -14.248451, 0, 20.5856)
-
 [node name="Bush027" parent="Exterior/Forest/Bushes" unique_id=1443922959 instance=ExtResource("m_bush_tree")]
 transform = Transform3D(0.277249, 0, 1.065164, 0, 1.100655, 0, -1.065164, 0, 0.277249, -13.642977, 0, 1.3414412)
 
@@ -1155,7 +1142,7 @@ transform = Transform3D(-0.998226, 0, 0.735494, 0, 1.239922, 0, -0.735494, 0, -0
 transform = Transform3D(-0.457211, 0, 1.018665, 0, 1.116566, 0, -1.018665, 0, -0.457211, -13.483541, 0, -6.6095695)
 
 [node name="Bush032" parent="Exterior/Forest/Bushes" unique_id=438450256 instance=ExtResource("m_bush_tree")]
-transform = Transform3D(0.989231, 0, 0.553193, 0, 1.133402, 0, -0.553193, 0, 0.989231, -13.68164, 0, -1.5412693)
+transform = Transform3D(-0.8561454, 0, -0.74270844, 0, 1.1334021, 0, 0.74270844, 0, -0.8561454, -14.6316395, 0, -1.5412693)
 
 [node name="Bush033" parent="Exterior/Forest/Bushes" unique_id=462655907 instance=ExtResource("m_bush_tree")]
 transform = Transform3D(0.978148, 0, 0.503298, 0, 1.100037, 0, -0.503298, 0, 0.978148, -13.514939, 0, 3.8440306)
