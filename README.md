@@ -62,7 +62,7 @@ chmod +x 5-nights-at-sose.x86_64
 - `CREDITS.md` — asset sources and licences
 - `Scripts/flicker_light.gd` — occasional fluorescent flicker on one ceiling light
 - `Scripts/night_clock.gd` — runs the 0:00–6:00 night, moves the sky and moonlight, and drives the classroom digital clock
-- `Scripts/stefos_ai.gd` — self-managed Stefos threat: appears at one spot, closes in every second he is unseen, avoids furniture and walls, retreats from the flashlight and jumpscares at contact
+- `Scripts/stefos_ai.gd` — self-managed Stefos threat: appears at one spot, closes in every second he is unseen, accelerates the longer he stays unflashed, avoids furniture and walls, retreats from the flashlight and jumpscares at contact
 - `Scripts/jumpscare.gd` — white flash and scream overlay that frames the in-scene jumpscare
 - `Scripts/jumpscare_camera.gd` — moves a dedicated camera to the monster and zooms onto its head while it shakes
 - `Assets/Shaders/digital_clock.gdshader` — seven-segment display for the classroom digital clock
@@ -135,9 +135,9 @@ Every active threat gives the player a five-second window (`jumpscare_seconds` o
 
 `Stefos` (`Scenes/Monsters/stefos.tscn`) uses `Scripts/stefos_ai.gd` and the `Assets/Textures/stefos.png` sprite. It is a self-managed threat, not part of the scheduled encounter list. It has exactly one spawn marker, `StefosSpawn`, in front of the whiteboard. After a random 20–28 s delay it fades in there and gives chase.
 
-While Stefos is outside the player's camera frustum, he advances one step every real second (`step_seconds`, `step_distance`), each step landing with a loud footstep. The step follows an `AStar2D` grid built from the furniture and wall meshes, with each obstacle inflated by `body_radius`, so he routes around desks and cannot pass through scenery. As soon as the player looks at him the step timer resets and he holds still, so the way to survive is to keep him in view while you reposition.
+While Stefos is outside the player's camera frustum, he advances on a step timer that starts at one real second (`step_seconds`, `step_distance`), each step landing with a loud footstep. The timer gets shorter the longer he stays unflashed: every second of the encounter adds `speed_up_per_second` to his speed multiplier, up to `max_speed_multiplier`, and each new appearance resets him to base speed. The step follows an `AStar2D` grid built from the furniture and wall meshes, with each obstacle inflated by `body_radius`, so he routes around desks and cannot pass through scenery. As soon as the player looks at him the step timer resets and he holds still, so the way to survive is to flash him before the acceleration makes him impossible to outrun.
 
-When he gets within `stop_distance` of the camera he stops and the five-second `jumpscare_grace_seconds` window starts; flashing him with the held flashlight retreats him and sends him back to hiding for `retreat_cooldown_seconds`. If the window runs out, the jumpscare plays and ends the night. The delays, step size, stop distance, grace, retreat cooldown, fade speed, flash tolerance and navigation bounds are all exported on the `Stefos` node.
+When he gets within `stop_distance` of the camera he stops and the five-second `jumpscare_grace_seconds` window starts; flashing him with the held flashlight retreats him and sends him back to hiding for `retreat_cooldown_seconds`. If the window runs out, the jumpscare plays and ends the night. The delays, step size, acceleration rate and cap, stop distance, grace, retreat cooldown, fade speed, flash tolerance and navigation bounds are all exported on the `Stefos` node.
 
 ## Menu
 

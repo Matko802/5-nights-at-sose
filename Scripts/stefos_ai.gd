@@ -47,6 +47,10 @@ const FOOTSTEPS := [
 @export_range(0.0, 15.0, 0.5) var flash_angle_slack: float = 5.0
 @export_range(0.01, 2.0, 0.01) var flash_seconds: float = 0.3
 @export_range(0.5, 10.0, 0.1) var flash_fade_speed: float = 4.0
+@export_range(0.0, 1.0, 0.01) var speed_up_per_second: float = 0.15
+@export_range(1.0, 10.0, 0.1) var max_speed_multiplier: float = 4.0
+@export_range(0.05, 1.0, 0.01) var min_step_seconds: float = 0.2
+@export_range(0.03, 1.0, 0.01) var min_move_seconds: float = 0.1
 
 var _clock: Node = null
 var _player: Node = null
@@ -56,6 +60,7 @@ var _base_scale: Vector3 = Vector3.ONE
 var _state: State = State.DORMANT
 var _wait_timer: float = 0.0
 var _step_timer: float = 0.0
+var _roam_elapsed: float = 0.0
 var _grace_timer: float = -1.0
 var _fade: float = 0.0
 var _fade_target: float = 0.0
@@ -109,6 +114,7 @@ func _process(delta: float) -> void:
 			if _wait_timer <= 0.0:
 				_appear()
 		State.ROAMING:
+			_roam_elapsed += delta
 			_animate(delta)
 			_update_flash(delta)
 			_update_move(delta)
@@ -120,12 +126,13 @@ func _process(delta: float) -> void:
 					_begin_jumpscare()
 				return
 			_grace_timer = -1.0
+			var interval := _step_interval()
 			if _is_seen():
-				_step_timer = step_seconds
+				_step_timer = interval
 			else:
 				_step_timer -= delta
 			if not _moving and _step_timer <= 0.0:
-				_step_timer = step_seconds
+				_step_timer = interval
 				_advance_toward_player()
 		State.JUMPSCARE:
 			pass
@@ -142,6 +149,7 @@ func _on_night_started() -> void:
 	_phase = 0.0
 	_moving = false
 	_step_timer = step_seconds
+	_roam_elapsed = 0.0
 	_grace_timer = -1.0
 	_wait_timer = first_delay_seconds + randf_range(0.0, first_delay_jitter_seconds)
 	_apply_alpha()
@@ -166,6 +174,7 @@ func _appear() -> void:
 	_phase = 0.0
 	_moving = false
 	_step_timer = step_seconds
+	_roam_elapsed = 0.0
 	_grace_timer = -1.0
 	_play_footstep(footstep_volume_db)
 	if _appear_player != null:
@@ -180,6 +189,7 @@ func _retreat() -> void:
 	_fade_target = 0.0
 	_flash_exposure = 0.0
 	_moving = false
+	_roam_elapsed = 0.0
 	_grace_timer = -1.0
 	_wait_timer = retreat_cooldown_seconds
 	defeated.emit()
@@ -223,11 +233,20 @@ func _update_move(delta: float) -> void:
 	if not _moving:
 		return
 	_move_elapsed += delta
-	var ratio := clampf(_move_elapsed / maxf(move_seconds, 0.001), 0.0, 1.0)
+	var duration := maxf(move_seconds / _speed_multiplier(), min_move_seconds)
+	var ratio := clampf(_move_elapsed / duration, 0.0, 1.0)
 	global_position = _move_from.lerp(_move_to, smoothstep(0.0, 1.0, ratio))
 	if ratio >= 1.0:
 		global_position = _move_to
 		_moving = false
+
+
+func _speed_multiplier() -> float:
+	return minf(1.0 + _roam_elapsed * speed_up_per_second, max_speed_multiplier)
+
+
+func _step_interval() -> float:
+	return maxf(step_seconds / _speed_multiplier(), min_step_seconds)
 
 
 func _path_to_player() -> Array[Vector3]:
