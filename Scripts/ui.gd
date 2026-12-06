@@ -7,6 +7,7 @@ extends CanvasLayer
 @export_range(1.0, 30.0, 0.5) var hint_seconds: float = 7.0
 
 var _player: Node = null
+var _flashlight: Node = null
 var _clock: Node = null
 var _manager: Node = null
 var _menu: Node = null
@@ -21,6 +22,7 @@ var _hint_left: float = 0.0
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path)
+	_flashlight = get_tree().get_first_node_in_group("flashlight")
 	_clock = get_node_or_null(clock_path)
 	_manager = get_node_or_null(manager_path)
 	_menu = get_node_or_null(menu_path)
@@ -49,6 +51,8 @@ func _process(delta: float) -> void:
 
 func _on_night_started() -> void:
 	_ending.visible = false
+	if _flashlight != null and _flashlight.has_method("refill_battery"):
+		_flashlight.call("refill_battery")
 	if DisplayServer.is_touchscreen_available():
 		_hint.text = "Hold the screen edges to turn  •  Drag to look  •  Hold FLASHLIGHT"
 	else:

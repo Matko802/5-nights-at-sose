@@ -30,7 +30,7 @@ chmod +x 5-nights-at-sose.x86_64
 - **Mouse** — push the cursor into the left or right side of the screen to pan. The wide dead zone in the middle keeps the camera still, so only the sides react: the further out the cursor is, the faster the camera turns (joystick-style). The cursor is never captured or locked.
 - **Window / Hall / Back** — 2D click areas that float in the direction of a spot you can stand at. Clicking one walks the player there, turns the view onto the spot and holds it; only `Back` is shown while at the window or the hall, so one click returns you to the desk. The `Back` label is hidden until you look toward the desk. While walking the camera first turns toward the direction of travel, follows the route, and eases onto the spot's facing as it arrives, so walking back to the desk turns you around instead of sliding backwards.
 - **Left / Right arrows** (or A / D once mapped) — turn without the mouse
-- **F (hold)** — raise the handheld flashlight and keep its beam on; release to lower it. The model is always the one in the player's hand, so it draws up into view instead of toggling an invisible light
+- **F (hold)** — raise the handheld flashlight and keep its beam on; release to lower it. The light turns on instantly, the model eases smoothly in and out, and the battery percentage next to the flashlight icon drains while lit
 - **Touch (Android)** — hold the left or right edge of the screen to turn, drag anywhere else to look around, hold the on-screen `FLASHLIGHT` button to use the light, and `PAUSE` pauses. The edge zones, flashlight and pause are authored as `Button` nodes in `Scenes/touch_controls.tscn`
 - **Performance overlay** — press `F3` to toggle a lightweight on-screen readout with FPS, frame time, 1%/0.1% lows, GPU/CPU time, draw calls, primitives and the GPU/screen info
 - **Esc** — pause menu (press again to resume)
@@ -42,6 +42,7 @@ chmod +x 5-nights-at-sose.x86_64
 - `Scenes/Monsters/` — one dedicated scene per enemy: `watok.tscn`, `stefos.tscn`, `hall_figure.tscn`, `shade_figure.tscn`. Each instance owns exactly one spawn marker (`WindowSpawn`, `StefosSpawn`, `HallSpawn`, `ShadeSpawn`) in `main.tscn`
 - `Scenes/jumpscare.tscn` — screen-flash and scream overlay used by the in-scene jumpscare
 - `Scenes/touch_controls.tscn` — Android controls authored as scene nodes: left/right edge turn zones, `FLASHLIGHT` and `PAUSE`
+- `Scenes/battery_hud.tscn` — bottom-right battery icon and percentage, driven by the flashlight battery signal
 - `Scripts/touch_controls.gd` — connects the mobile scene buttons to the player and menu
 - `Scenes/menu.tscn` — main menu / pause menu scene (standard `Control`, `Panel`, `VBoxContainer`, `Button` nodes with a `Theme`)
 - `Scenes/player.tscn` — player head with camera and the keyframed `walk` / `breath` `AnimationPlayer`, uses `Scripts/player_look.gd`
@@ -130,6 +131,10 @@ Outside, the stars and Milky Way rotate 15° per in-game hour around the celesti
 ## Jumpscare
 
 Every active threat gives the player a five-second window (`jumpscare_seconds` on the simple threats, `jumpscare_grace_seconds` on Stefos) to hit it with the flashlight. If the window runs out, the jumpscare plays inside the 3D scene, not as a picture pasted over it: `Scripts/jumpscare_camera.gd` switches to the dedicated `JumpscareCamera`, flies it to where the monster is standing and zooms in on the monster's head with a narrow field of view and a short handheld shake. The monster never moves to the player; the player's view is pulled to the monster. `Scenes/jumpscare.tscn` adds the white flash and the scream on top. When the camera hold ends, the threat reports that it escaped, `GameManager` emits `lost`, and the existing game-over screen appears over the close-up. Flashing the threat during the window still ends the encounter normally.
+
+## Flashlight
+
+`Scripts/flashlight.gd` keeps the beam instant on press while the handheld model eases up and lowers smoothly, with the recoil kick fading instead of snapping away. The battery starts at 100% each night and drains only while the beam is lit at `battery_drain_per_second`; when it reaches 0% the light can no longer be turned on. `Scenes/battery_hud.tscn` shows a transparent battery icon with the current percentage in the bottom-right corner, coloured green, amber or red as the charge drops.
 
 ## Stefos
 
@@ -228,8 +233,8 @@ enables immersive fullscreen and exports to `build/5-nights-at-sose.apk`.
 
 On launch `QualitySettings` detects `OS.has_feature("mobile")` and starts on the `Mobile`
 preset (70% render scale, 30 fps cap, low shadows, no glow/volumetric fog, simple sky, mesh LOD
-2.0). Touch drag replaces the cursor-position pan, and the UI layer adds `Flashlight` and
-`Pause` buttons; Android's back gesture is routed through the menu's normal back handling. The
+2.0). Touch drag replaces the cursor-position pan, and the UI layer adds `FLASHLIGHT`, `PAUSE`
+and the battery readout; Android's back gesture is routed through the menu's normal back handling. The
 `Settings` menu remains reachable from the pause screen, so a device that can handle more can
 switch to `Laptop`, `PC` or `Custom` and the choice is remembered in `user://settings.cfg`.
 

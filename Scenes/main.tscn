@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" uid="uid://cnjrxp5208xpw" path="res://Scenes/Monsters/hall_figure.tscn" id="23_hall"]
 [ext_resource type="PackedScene" uid="uid://clofnamikqxya" path="res://Scenes/Monsters/shade_figure.tscn" id="24_shade"]
 [ext_resource type="PackedScene" path="res://Scenes/touch_controls.tscn" id="25_touch"]
+[ext_resource type="PackedScene" path="res://Scenes/battery_hud.tscn" id="26_battery"]
 
 [sub_resource type="ShaderMaterial" id="SkyMat_night"]
 shader = ExtResource("5_sky")
@@ -200,6 +201,8 @@ theme_override_font_sizes/font_size = 16
 text = "Aim with the mouse  •  Hold F for the flashlight  •  Flash any intruder"
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="BatteryHUD" parent="UI" instance=ExtResource("26_battery")]
 
 [node name="Ending" type="Control" parent="UI" unique_id=2100000015]
 visible = false

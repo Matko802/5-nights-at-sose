@@ -1,14 +1,18 @@
 extends Node3D
 
-@export_range(0.5, 20.0, 0.1) var draw_speed: float = 8.0
-@export_range(0.5, 20.0, 0.1) var holster_speed: float = 8.0
+signal battery_changed(percent: int)
+
+@export_range(0.5, 20.0, 0.1) var draw_speed: float = 4.0
+@export_range(0.5, 20.0, 0.1) var holster_speed: float = 1.8
 @export var holster_offset := Vector3(0.05, -0.24, 0.06)
 @export var holster_rotation := Vector3(-0.85, 0.0, 0.3)
 @export_range(0.0, 1.0, 0.01) var kick_from: float = 0.5
 @export_range(0.0, 1.0, 0.01) var kick_distance: float = 0.35
 @export_range(0.0, 2.0, 0.01) var kick_angle: float = 0.55
+@export_range(1.0, 20.0, 0.5) var kick_fade_speed: float = 8.0
 @export var idle_sway := Vector3(0.0018, 0.0014, 0.0)
 @export var idle_speed: float = 1.4
+@export_range(0.0, 5.0, 0.01) var battery_drain_per_second: float = 0.35
 
 @onready var _model: Node3D = $Model
 @onready var _beam: SpotLight3D = $Beam
@@ -16,9 +20,12 @@ extends Node3D
 
 var _on := false
 var _draw := 0.0
+var _kick := 0.0
 var _time := 0.0
 var _base_position := Vector3.ZERO
 var _base_rotation := Vector3.ZERO
+var _battery := 100.0
+var _last_battery_percent := 100
 
 
 func _ready() -> void:
@@ -33,24 +40,48 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_time += delta
+	_update_battery(delta)
 	var target := 1.0 if _on else 0.0
 	var speed := draw_speed if _on else holster_speed
 	_draw = move_toward(_draw, target, delta * speed)
 	var raised := smoothstep(0.0, 1.0, _draw)
-	var kick := _draw_kick(_draw)
+	var kick_target := _draw_kick(_draw)
+	_kick = move_toward(_kick, kick_target, delta * kick_fade_speed)
 	var sway := Vector3(
 		sin(_time * idle_speed) * idle_sway.x,
 		sin(_time * idle_speed * 1.7) * idle_sway.y,
 		0.0
 	) * raised
-	var holster_amount := 1.0 - raised - kick * kick_distance
+	var holster_amount := 1.0 - raised - _kick * kick_distance
 	_model.position = _base_position + holster_offset * holster_amount + sway
 	_model.rotation = _base_rotation + holster_rotation * (1.0 - raised)
-	_model.rotation.x -= holster_rotation.x * kick * kick_angle
-	_model.rotation.z -= holster_rotation.z * kick * kick_angle
+	_model.rotation.x -= holster_rotation.x * _kick * kick_angle
+	_model.rotation.z -= holster_rotation.z * _kick * kick_angle
 	_model.rotation.z += sin(_time * idle_speed * 0.8) * 0.006 * raised
 	visible = _draw > 0.001
 	_beam.visible = _on
+
+
+func _update_battery(delta: float) -> void:
+	if not _on:
+		return
+	_battery = maxf(0.0, _battery - battery_drain_per_second * delta)
+	var percent := battery_percent()
+	if percent != _last_battery_percent:
+		_last_battery_percent = percent
+		battery_changed.emit(percent)
+	if _battery <= 0.0:
+		set_on(false)
+
+
+func battery_percent() -> int:
+	return int(ceilf(_battery))
+
+
+func refill_battery() -> void:
+	_battery = 100.0
+	_last_battery_percent = 100
+	battery_changed.emit(100)
 
 
 func _draw_kick(progress: float) -> float:
@@ -62,6 +93,8 @@ func _draw_kick(progress: float) -> float:
 
 
 func set_on(value: bool) -> void:
+	if value and _battery <= 0.0:
+		return
 	if value == _on:
 		return
 	_set_on(value)
