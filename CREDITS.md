@@ -1,11 +1,16 @@
 # Asset Credits
 
-All third-party assets are **CC0 (public domain)**: 3D models and textures from
+Most third-party assets are **CC0 (public domain)**: 3D models and textures from
 [Poly Haven](https://polyhaven.com), classroom curtains from
 [Polygonal Mind](https://github.com/PolygonalMind/initiative-opensource-release), and
-the grass card texture from [OpenGameArt](https://opengameart.org).
+the grass card texture from [OpenGameArt](https://opengameart.org). The conifer
+silhouette textures and the forest backdrop are original or permissively licensed, as
+noted below.
 
 ## 3D models (`Assets/Models/`)
+
+The classroom furniture and plants started from these CC0 Poly Haven models and were
+remade as low-poly meshes in Blender. Models that the game no longer used were deleted.
 
 | Asset | Source |
 | --- | --- |
@@ -13,14 +18,11 @@ the grass card texture from [OpenGameArt](https://opengameart.org).
 | SchoolChair_01 | https://polyhaven.com/a/SchoolChair_01 |
 | metal_office_desk | https://polyhaven.com/a/metal_office_desk |
 | drawer_cabinet | https://polyhaven.com/a/drawer_cabinet |
-| standing_chalkboard_01 | https://polyhaven.com/a/standing_chalkboard_01 |
 | metal_trash_can | https://polyhaven.com/a/metal_trash_can |
-| mounted_fluorescent_lights | https://polyhaven.com/a/mounted_fluorescent_lights |
 | potted_plant_01 | https://polyhaven.com/a/potted_plant_01 |
-| fire_alarm | https://polyhaven.com/a/fire_alarm |
-| korean_fire_extinguisher_01 | https://polyhaven.com/a/korean_fire_extinguisher_01 |
-| stationery_supplies | https://polyhaven.com/a/stationery_supplies |
 | binder_notebook | https://polyhaven.com/a/binder_notebook |
+| mounted_fluorescent_lights | https://polyhaven.com/a/mounted_fluorescent_lights (textures only; the light fixtures are built from primitives in `Assets/Props/Lights/`) |
+| stationery_supplies | https://polyhaven.com/a/stationery_supplies (textures only; the pens and pencils are low-poly props in `Assets/Props/Stationery/`) |
 
 ## Curtains (`Assets/Models/curtains/`)
 
@@ -33,13 +35,8 @@ the grass card texture from [OpenGameArt](https://opengameart.org).
 
 | Asset | Source |
 | --- | --- |
-| jacaranda_tree | https://polyhaven.com/a/jacaranda_tree |
-| pine_sapling_small | https://polyhaven.com/a/pine_sapling_small |
 | shrub_03 | https://polyhaven.com/a/shrub_03 |
 | shrub_04 | https://polyhaven.com/a/shrub_04 |
-| tree_stump_01 | https://polyhaven.com/a/tree_stump_01 |
-| dead_tree_trunk_02 | https://polyhaven.com/a/dead_tree_trunk_02 |
-| large_iron_gate | https://polyhaven.com/a/large_iron_gate |
 
 ## Textures (`Assets/Textures/`)
 
@@ -52,6 +49,15 @@ the grass card texture from [OpenGameArt](https://opengameart.org).
 | blue_metal_plate | https://polyhaven.com/a/blue_metal_plate |
 | forrest_ground_03 | https://polyhaven.com/a/forrest_ground_03 |
 | grass_card | https://opengameart.org/content/grass-blades-alpha-card-texture-side-view (CC0) |
+| forest_backdrop | https://pixabay.com/vectors/silhouette-trees-forest-conifers-5559419/ (Pixabay Content License) |
+
+## Forest silhouettes
+
+`Assets/Textures/conifer_a.svg`, `conifer_b.svg` and `conifer_c.svg` are original layered
+conifer silhouettes drawn for this project. `Assets/Textures/forest_backdrop.png` is a
+horizontally mirrored and recoloured derivative of the free vector *Silhouette Trees
+Forest Conifers* from [Pixabay](https://pixabay.com/vectors/silhouette-trees-forest-conifers-5559419/),
+used under the [Pixabay Content License](https://pixabay.com/service/license-summary/).
 
 ## Night sky
 

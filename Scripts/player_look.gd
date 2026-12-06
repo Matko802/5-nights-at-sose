@@ -1,12 +1,23 @@
 extends Node3D
 
 const PAN_UNLOCK_PIXELS := 4.0
+const PAN_EDGE_PIXELS := 40.0
 const WALK_HEADING_STEP := 0.12
 const WALK_HEADING_LOOK := 0.9
 const WALK_CORNER_RADIUS := 0.34
 const FOOTSTEP_FIRST := 0.22
 const FOOTSTEP_STRIDE := 1.15
 const TOUCH_LOOK_DEGREES := 0.22
+const CURSOR_HIDE_KEYS := [
+	KEY_A,
+	KEY_D,
+	KEY_LEFT,
+	KEY_RIGHT,
+	KEY_W,
+	KEY_S,
+	KEY_F,
+	KEY_SPACE,
+]
 const FOOTSTEP_STONE := [
 	preload("res://Assets/Audio/Footsteps/footstep_stone_1.ogg"),
 	preload("res://Assets/Audio/Footsteps/footstep_stone_2.ogg"),
@@ -18,12 +29,8 @@ const FOOTSTEP_STONE := [
 @export_range(1.0, 360.0, 1.0) var yaw_limit_degrees: float = 115.0
 @export_range(1.0, 89.0, 1.0) var pitch_limit_degrees: float = 55.0
 @export_range(10.0, 400.0, 5.0) var pan_speed_degrees: float = 120.0
-@export_range(0.0, 0.9, 0.01) var pan_deadzone: float = 0.35
-@export_range(0.0, 0.95, 0.01) var pitch_deadzone: float = 0.6
-@export_range(1.0, 30.0, 0.5) var pan_response: float = 10.0
 @export_range(10.0, 360.0, 1.0) var keyboard_turn_speed: float = 95.0
 @export_range(0.5, 8.0, 0.1) var walk_speed: float = 3.4
-@export var invert_pan_y: bool = false
 @export var look_enabled: bool = true
 
 var walk_progress: float = 0.0:
@@ -36,12 +43,10 @@ var _yaw: float = 0.0
 var _pitch: float = 0.0
 var _yaw_limit: float = 0.0
 var _pitch_limit: float = 0.0
-var _velocity: Vector2 = Vector2.ZERO
 var _pan_locked: bool = true
 var _lock_mouse: Vector2 = Vector2.ZERO
 var _walking: bool = false
 var _view_locked: bool = false
-var _pitch_pan_enabled: bool = true
 var _walk_points: PackedVector3Array = PackedVector3Array()
 var _walk_heading_track: PackedFloat32Array = PackedFloat32Array()
 var _walk_total: float = 0.0
@@ -56,7 +61,6 @@ var _touch_look: bool = false
 var _touch_index: int = -1
 var _touch_turn: float = 0.0
 var _flashlight_held: bool = false
-var _recenter_frames: int = 0
 
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
@@ -80,53 +84,46 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	_update_flashlight()
 
-	if _recenter_frames > 0:
-		_recenter_frames -= 1
-		_velocity = Vector2.ZERO
-		return
-
 	if not look_enabled or _walking or _view_locked:
 		return
 
-	if _touch_look:
-		_velocity = Vector2.ZERO
-		var turn := _touch_turn
-		if Input.is_action_pressed("ui_left"):
-			turn += 1.0
-		if Input.is_action_pressed("ui_right"):
-			turn -= 1.0
-		if turn != 0.0:
-			_yaw += turn * deg_to_rad(pan_speed_degrees) * delta
-			_clamp_rotation()
-			_apply_rotation()
-		return
-
-	if _pan_locked:
-		if get_viewport().get_mouse_position().distance_to(_lock_mouse) <= PAN_UNLOCK_PIXELS:
-			return
-		_pan_locked = false
-
-	var axes := _cursor_axes()
-	if not _pitch_pan_enabled:
-		axes.y = 0.0
-	var target := axes * deg_to_rad(pan_speed_degrees)
-	if invert_pan_y:
-		target.y = -target.y
 	var turn := 0.0
-	if Input.is_action_pressed("ui_left"):
+	if Input.is_action_pressed("ui_left") or Input.is_physical_key_pressed(KEY_A):
 		turn += 1.0
-	if Input.is_action_pressed("ui_right"):
+	if Input.is_action_pressed("ui_right") or Input.is_physical_key_pressed(KEY_D):
 		turn -= 1.0
-	target.x += turn * deg_to_rad(keyboard_turn_speed)
-
-	_velocity = _velocity.lerp(target, 1.0 - exp(-pan_response * delta))
-	_yaw += _velocity.x * delta
-	_pitch += _velocity.y * delta
+	if _touch_look:
+		turn += _touch_turn
+	else:
+		if _pan_locked:
+			if get_viewport().get_mouse_position().distance_to(_lock_mouse) > PAN_UNLOCK_PIXELS:
+				_pan_locked = false
+		else:
+			turn += _edge_turn()
+	if turn == 0.0:
+		return
+	_yaw += turn * deg_to_rad(pan_speed_degrees) * delta
 	_clamp_rotation()
 	_apply_rotation()
 
 
+func _input(event: InputEvent) -> void:
+	if not look_enabled or get_tree().paused:
+		return
+	if event is InputEventMouseMotion:
+		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	elif event is InputEventKey and event.pressed and not event.echo:
+		if event.physical_keycode in CURSOR_HIDE_KEYS:
+			Input.mouse_mode = Input.MOUSE_MODE_HIDDEN
+
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+		if look_enabled and not _walking:
+			_flashlight_held = event.pressed
+			get_viewport().set_input_as_handled()
+		return
+
 	if event is InputEventScreenTouch:
 		if look_enabled and not _walking and not _view_locked:
 			if event.pressed and _touch_index == -1:
@@ -138,7 +135,6 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventScreenDrag:
 		if look_enabled and not _walking and not _view_locked and event.index == _touch_index:
 			_yaw -= deg_to_rad(event.relative.x * TOUCH_LOOK_DEGREES)
-			_pitch -= deg_to_rad(event.relative.y * TOUCH_LOOK_DEGREES)
 			_clamp_rotation()
 			_apply_rotation()
 			get_viewport().set_input_as_handled()
@@ -166,7 +162,6 @@ func set_look_enabled(value: bool) -> void:
 		_stop_walk()
 		_touch_turn = 0.0
 	look_enabled = value
-	_velocity = Vector2.ZERO
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if value:
 		_lock_pan()
@@ -210,7 +205,6 @@ func walk_path(points: PackedVector3Array, yaw_degrees: float, pitch_degrees: fl
 		clampf(deg_to_rad(pitch_degrees), -_pitch_limit, _pitch_limit)
 	)
 	_walk_lock_after = lock_after
-	_velocity = Vector2.ZERO
 	_lock_pan()
 	_next_footstep = FOOTSTEP_FIRST
 	_last_footstep = -1
@@ -228,7 +222,6 @@ func reset_view() -> void:
 	_yaw = 0.0
 	_pitch = 0.0
 	_view_locked = false
-	_velocity = Vector2.ZERO
 	_lock_pan()
 	_apply_rotation()
 	if look_enabled:
@@ -252,10 +245,6 @@ func is_walking() -> bool:
 
 func is_flashlight_on() -> bool:
 	return _flashlight != null and _flashlight.has_method("is_on") and _flashlight.is_on()
-
-
-func set_pitch_pan_enabled(value: bool) -> void:
-	_pitch_pan_enabled = value
 
 
 func _apply_walk_progress(value: float) -> void:
@@ -413,7 +402,6 @@ func _finish_walk() -> void:
 	_pitch = _walk_target_view.y
 	_apply_rotation()
 	_view_locked = _walk_lock_after
-	_velocity = Vector2.ZERO
 	_lock_pan()
 	_reset_head()
 	_play_breath()
@@ -448,52 +436,21 @@ func _lock_pan() -> void:
 	_lock_mouse = get_viewport().get_mouse_position()
 
 
-func center_mouse() -> void:
-	if _touch_look:
-		return
+func _edge_turn() -> float:
 	var size := get_viewport().get_visible_rect().size
-	if size.x <= 0.0 or size.y <= 0.0:
-		return
-	var point := size * 0.5
-	Input.warp_mouse(point)
-	_pan_locked = true
-	_lock_mouse = point
-	_velocity = Vector2.ZERO
-	_recenter_frames = 3
-
-
-func _cursor_axes() -> Vector2:
-	var size := get_viewport().get_visible_rect().size
-	if size.x <= 0.0 or size.y <= 0.0:
-		return Vector2.ZERO
-	var mouse := get_viewport().get_mouse_position()
-	var axes := Vector2(
-		-_deadzone((mouse.x / size.x) * 2.0 - 1.0, pan_deadzone),
-		-_deadzone((mouse.y / size.y) * 2.0 - 1.0, pitch_deadzone)
-	)
-	if axes.length() > 1.0:
-		axes = axes.normalized()
-	return axes
-
-
-func _deadzone(value: float, zone: float) -> float:
-	if zone <= 0.0:
-		return value
-	var magnitude := absf(value)
-	if magnitude <= zone:
+	if size.x <= 0.0:
 		return 0.0
-	return signf(value) * (magnitude - zone) / (1.0 - zone)
+	var mouse_x := get_viewport().get_mouse_position().x
+	if mouse_x <= PAN_EDGE_PIXELS:
+		return 1.0
+	if mouse_x >= size.x - PAN_EDGE_PIXELS:
+		return -1.0
+	return 0.0
 
 
 func _clamp_rotation() -> void:
-	var clamped_yaw := clampf(_yaw, -_yaw_limit, _yaw_limit)
-	if not is_equal_approx(clamped_yaw, _yaw):
-		_velocity.x = 0.0
-	_yaw = clamped_yaw
-	var clamped_pitch := clampf(_pitch, -_pitch_limit, _pitch_limit)
-	if not is_equal_approx(clamped_pitch, _pitch):
-		_velocity.y = 0.0
-	_pitch = clamped_pitch
+	_yaw = clampf(_yaw, -_yaw_limit, _yaw_limit)
+	_pitch = clampf(_pitch, -_pitch_limit, _pitch_limit)
 
 
 func _apply_rotation() -> void:

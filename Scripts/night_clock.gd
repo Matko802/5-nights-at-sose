@@ -9,12 +9,14 @@ const END_HOUR := 6.0
 const SKY_DEGREES_PER_HOUR := 15.0
 
 const MOON_START_AZIMUTH := 274.0
-const MOON_START_ALTITUDE := 2.2
+const MOON_START_ALTITUDE := 38.0
 const MOON_END_AZIMUTH := 267.0
-const MOON_END_ALTITUDE := 1.0
+const MOON_END_ALTITUDE := 30.0
 
 const DAWN_START_HOUR := 4.5
 const DAWN_MAX_STRENGTH := 0.08
+const HORIZON_GLOW := 0.0
+const HORIZON_GLOW_DAWN := 0.02
 
 @export var seconds_per_game_minute: float = 2.0
 @export var apply_interval: float = 0.05
@@ -35,7 +37,7 @@ var _apply_accum: float = 0.0
 var _base_ambient_energy: float = 0.09
 var _base_fog_color: Color = Color(0.014, 0.022, 0.04)
 var _base_fog_energy: float = 0.25
-var _dawn_fog_color: Color = Color(0.035, 0.05, 0.09)
+var _dawn_fog_color: Color = Color(0.02, 0.02, 0.022)
 
 
 func _ready() -> void:
@@ -113,7 +115,7 @@ func _apply() -> void:
 		_sky_material.set_shader_parameter("sky_rotation", deg_to_rad(SKY_DEGREES_PER_HOUR * elapsed))
 		_sky_material.set_shader_parameter("moon_direction", moon_direction)
 		_sky_material.set_shader_parameter("dawn_strength", dawn * DAWN_MAX_STRENGTH)
-		_sky_material.set_shader_parameter("horizon_glow", lerpf(0.06, 0.1, dawn))
+		_sky_material.set_shader_parameter("horizon_glow", lerpf(HORIZON_GLOW, HORIZON_GLOW_DAWN, dawn))
 
 	if _environment != null:
 		_environment.ambient_light_energy = lerpf(_base_ambient_energy, _base_ambient_energy * 1.35, dawn)

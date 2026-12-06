@@ -3,6 +3,12 @@
 [ext_resource type="Script" uid="uid://befssurpic27f" path="res://Scripts/threat.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://iafj0jnnm5hv" path="res://Assets/Textures/window_figure.png" id="2_texture"]
 [ext_resource type="AudioStream" uid="uid://f5k6n7acs8q4" path="res://Assets/Audio/Monsters/watok_appear.ogg" id="3_sound"]
+[ext_resource type="AudioStream" uid="uid://bmmpxjc4k2hxw" path="res://Assets/Audio/Footsteps/watok_outside_footsteps/Fantozzi-StoneL1.ogg" id="4_step_l1"]
+[ext_resource type="AudioStream" uid="uid://bxu7kfim32m8j" path="res://Assets/Audio/Footsteps/watok_outside_footsteps/Fantozzi-StoneR1.ogg" id="5_step_r1"]
+[ext_resource type="AudioStream" uid="uid://bwo26jsrfffah" path="res://Assets/Audio/Footsteps/watok_outside_footsteps/Fantozzi-StoneL2.ogg" id="6_step_l2"]
+[ext_resource type="AudioStream" uid="uid://do8hvxcy7pjnn" path="res://Assets/Audio/Footsteps/watok_outside_footsteps/Fantozzi-StoneR2.ogg" id="7_step_r2"]
+[ext_resource type="AudioStream" uid="uid://dm67nlpp73qcg" path="res://Assets/Audio/Footsteps/watok_outside_footsteps/Fantozzi-StoneL3.ogg" id="8_step_l3"]
+[ext_resource type="AudioStream" uid="uid://bixboysx4v2tn" path="res://Assets/Audio/Footsteps/watok_outside_footsteps/Fantozzi-StoneR3.ogg" id="9_step_r3"]
 
 [node name="Watok" type="Sprite3D" unique_id=1035703058]
 visible = false
@@ -15,6 +21,13 @@ script = ExtResource("1_script")
 spawn_spot_path = NodePath("../WindowSpawn")
 location_label = "The Window"
 appear_sound = ExtResource("3_sound")
+approach_footsteps = Array[AudioStream]([ExtResource("4_step_l1"), ExtResource("5_step_r1"), ExtResource("6_step_l2"), ExtResource("7_step_r2"), ExtResource("8_step_l3"), ExtResource("9_step_r3")])
+approach_lead_seconds = 5.0
 auto_start = true
+repeat_auto = true
+repeat_delay_hours_min = 0.55
+repeat_delay_hours_max = 1.35
+appear_hour = 0.25
+spawn_latest_hour = 0.25
 life_hours = 0.28
 fade_seconds = 0.8

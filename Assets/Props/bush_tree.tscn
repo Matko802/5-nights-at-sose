@@ -1,0 +1,30 @@
+[gd_scene format=3 uid="uid://dpfbryvgk3jia"]
+
+[ext_resource type="Texture2D" uid="uid://jjarb6m7hxgh" path="res://Assets/Textures/bush.png" id="tex_bush"]
+
+[sub_resource type="QuadMesh" id="QuadMesh_BushTree"]
+size = Vector2(2.4, 4.6)
+
+[sub_resource type="StandardMaterial3D" id="MatBushTree"]
+transparency = 2
+alpha_scissor_threshold = 0.35
+alpha_antialiasing_mode = 0
+cull_mode = 2
+shading_mode = 2
+albedo_texture = ExtResource("tex_bush")
+metallic_specular = 0.08
+roughness = 0.95
+
+[node name="BushTree" type="Node3D" unique_id=804097703]
+
+[node name="CardA" type="MeshInstance3D" parent="." unique_id=1390222502]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.3, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_BushTree")
+surface_material_override/0 = SubResource("MatBushTree")
+
+[node name="CardB" type="MeshInstance3D" parent="." unique_id=189796179]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 2.3, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_BushTree")
+surface_material_override/0 = SubResource("MatBushTree")

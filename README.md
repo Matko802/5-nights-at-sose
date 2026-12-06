@@ -18,20 +18,26 @@ chmod +x 5-nights-at-sose.x86_64
 ./5-nights-at-sose.x86_64
 ```
 
-## What's new in v0.0.1
+## What's new in v0.0.3
 
-- First public release.
-- The jumpscare now happens in the 3D scene: the camera flies to the monster and zooms onto its head instead of showing a flat picture over the game.
-- The scream is the new `Assets/Audio/jumpscare.ogg`.
-- Watok, Stefos, the hall figure and the shade each have exactly one spawn point, and Stefos walks, turns and attacks with the flashlight window.
+- Mouse panning now starts only when the cursor reaches the outer 40 pixels of either side, and the camera turns at one fixed speed instead of speeding up toward the edge. The system mouse recenters when you return to the desk.
+- The `Back` button sits statically at the bottom centre of the screen while you are at the window or the hall.
+- Press `W` to walk to the visible `Window` or `Hall` hotspot you are looking at, and `Space` to go back to the desk.
+- Mobile no longer pitches the camera up or down; dragging turns the view horizontally only.
+- The high-poly 3D forest is replaced by crossed-plane 2D conifers, with five staggered rows behind the fence and two forest-silhouette planes forming a continuous backdrop forest. This removes millions of triangles and fixes the mobile frame rate.
+- The unused prop models were deleted, and the desks, chairs, storage, plant and shrubs were remade as low-poly meshes in Blender. `Assets/Models/` shrank from 47 MB to 19 MB, and the classroom lost roughly 500,000 instanced triangles.
+- The moonlight now comes from nearly straight above, and the night is neutral dark grey instead of blue. The main menu starts with the same moonlight direction as the classroom, so its brightness no longer changes after opening and closing Settings.
+- The jumpscare happens in the 3D scene: the camera flies to the monster and zooms onto its head instead of showing a flat picture over the game.
+- Watok, Stefos, the hall figure and the shade each have exactly one spawn point. Stefos walks, turns and attacks with the flashlight window, is fully opaque, and can return after a randomized cooldown.
 
 ## Controls
 
-- **Mouse** — push the cursor into the left or right side of the screen to pan. The wide dead zone in the middle keeps the camera still, so only the sides react: the further out the cursor is, the faster the camera turns (joystick-style). The cursor is never captured or locked. Whenever you return to the desk — or a night starts or resumes — the system cursor is recentred so the camera starts from the neutral dead zone.
-- **Window / Hall / Back** — 2D click areas that float in the direction of a spot you can stand at. Clicking one walks the player there, turns the view onto the spot and holds it; only `Back` is shown while at the window or the hall, so one click returns you to the desk. The `Back` label is hidden until you look toward the desk. While walking the camera first turns toward the direction of travel, follows the route, and eases onto the spot's facing as it arrives, so walking back to the desk turns you around instead of sliding backwards.
-- **Left / Right arrows** (or A / D once mapped) — turn without the mouse
-- **F (hold)** — raise the handheld flashlight and keep its beam on; release to lower it. The light turns on instantly, the model eases smoothly in and out, and the battery percentage next to the flashlight icon drains while lit
-- **Touch (Android)** — hold the left or right edge of the screen to turn, drag anywhere else to look around, hold the on-screen `FLASHLIGHT` button to use the light, and `PAUSE` pauses. The edge zones, flashlight and pause are authored as `Button` nodes in `Scenes/touch_controls.tscn`
+- **Mouse** — the camera stays still until the cursor reaches the outer 40 pixels of the screen. Holding it in that edge zone turns the view at one constant speed, or right-click to use the flashlight. The cursor is never captured or moved, and it hides while you use the keyboard but comes back as soon as you move the mouse.
+- **Window / Hall / Back** — 2D click areas. `Window` and `Hall` float toward the spot they lead to; clicking one walks the player there, turns the view onto the spot and holds it. While you are at a spot, the `Back` button stays fixed at the bottom centre of the screen and one click returns you to the desk. While walking the camera first turns toward the direction of travel, follows the route, and eases onto the spot's facing as it arrives, so walking back to the desk turns you around instead of sliding backwards.
+- **W / S** — `W` walks to the visible `Window` or `Hall` hotspot you are looking at; `S` returns to the desk.
+- **A / D or Left / Right arrows** — turn without the mouse.
+- **F or right mouse button (hold)** — raise the handheld flashlight and keep its beam on; release to lower it. The light turns on instantly, the model eases smoothly in and out, and the battery percentage next to the flashlight icon drains while lit
+- **Touch (Android)** — hold the left or right edge of the screen to turn, drag anywhere else to turn horizontally (the camera does not pitch), hold the on-screen `FLASHLIGHT` button to use the light, and `PAUSE` pauses. The edge zones, flashlight and pause are authored as `Button` nodes in `Scenes/touch_controls.tscn`
 - **Performance overlay** — press `F3` to toggle a lightweight on-screen readout with FPS, frame time, 1%/0.1% lows, GPU/CPU time, draw calls, primitives and the GPU/screen info
 - **Esc** — pause menu (press again to resume)
 - **F11** — toggle borderless fullscreen (desktop only)
@@ -42,22 +48,23 @@ chmod +x 5-nights-at-sose.x86_64
 - `Scenes/Monsters/` — one dedicated scene per enemy: `watok.tscn`, `stefos.tscn`, `hall_figure.tscn`, `shade_figure.tscn`. Each instance owns exactly one spawn marker (`WindowSpawn`, `StefosSpawn`, `HallSpawn`, `ShadeSpawn`) in `main.tscn`
 - `Scenes/jumpscare.tscn` — screen-flash and scream overlay used by the in-scene jumpscare
 - `Scenes/touch_controls.tscn` — Android controls authored as scene nodes: left/right edge turn zones, `FLASHLIGHT` and `PAUSE`
-- `Scenes/battery_hud.tscn` — bottom-right battery icon and percentage, driven by the flashlight battery signal
+- `Scenes/battery_hud.tscn` — top-left battery icon and percentage, driven by the flashlight battery signal
 - `Scripts/touch_controls.gd` — connects the mobile scene buttons to the player and menu
 - `Scenes/menu.tscn` — main menu / pause menu scene (standard `Control`, `Panel`, `VBoxContainer`, `Button` nodes with a `Theme`)
 - `Scenes/player.tscn` — player head with camera and the keyframed `walk` / `breath` `AnimationPlayer`, uses `Scripts/player_look.gd`
-- `Scripts/player_look.gd` — FNAF 4-style camera: cursor-position joystick pan, walking to a spot, breathing sway
+- `Scripts/player_look.gd` — FNAF 4-style camera: screen-edge pan at a fixed speed, walking to a spot, breathing sway
 - `Scripts/view_hotspots.gd` — the `Window` / `Hall` / `Back` 2D click areas, placed from the `ViewSpots` markers
 - `Scripts/menu.gd` — drives the menu scene: state changes, pausing, focus
 - `Scripts/quality_settings.gd` — `QualitySettings` autoload: quality presets, per-setting overrides, persistence and live application of renderer/shadow/sky options
 - `Scripts/debug_menu.gd` — `F3` performance overlay: FPS, frame time, 1%/0.1% lows, GPU/CPU time, draw calls, primitives, GPU name and screen info
-- `Assets/map.tscn` — classroom + hallway and the outside night scene, grouped by purpose: `Architecture` (`Classroom`, `Hallway`, `Windows` → `WindowA` / `WindowB`), `Props`, `Lights`, `Exterior` (`Ground`, `Fence`, `Forest` → `Trees` / `Pines` / `Shrubs` / `GroundCover` / `Debris`), `Audio`. Each window is one `Node3D` holding its frame, mullion, cross, glass, sill, rod and curtains, so moving that node moves the whole window. The left wall is a `CSGCombiner3D` (`Architecture/Classroom/WallLeft`) whose two window openings are `CSGBox3D` nodes with `operation = SUBTRACTION`, so the holes are cut out of one solid wall instead of being built from wall segments
+- `Assets/map.tscn` — classroom + hallway and the outside night scene, grouped by purpose: `Architecture` (`Classroom`, `Hallway`, `Windows` → `WindowA` / `WindowB`), `Props`, `Lights`, `Exterior` (`Ground`, `Fence`, `Forest` → `Shrubs` / `GroundCover` / `Debris`), `Audio`. Each window is one `Node3D` holding its frame, mullion, cross, glass, sill, rod and curtains, so moving that node moves the whole window. The left wall is a `CSGCombiner3D` (`Architecture/Classroom/WallLeft`) whose two window openings are `CSGBox3D` nodes with `operation = SUBTRACTION`, so the holes are cut out of one solid wall instead of being built from wall segments
 - `Assets/Props/locker.tscn` — hallway locker prop
 - `Assets/Props/iron_fence.tscn` — 2.4 m wrought-iron fence panel (instanced along the yard)
 - `Assets/Audio/` — looping night ambience (wind + crickets), played positionally at the windows, plus `Assets/Audio/Monsters/watok_appear.ogg` for Watok, `Assets/Audio/Lights/flashlight_toggle.ogg` for the handheld flashlight and `Assets/Audio/jumpscare.ogg` for the jumpscare scream
-- `Assets/Models/` — CC0 furniture/props (Poly Haven glTF), the CC0 classroom curtains (`Assets/Models/curtains/`, Polygonal Mind), pine saplings (`Assets/Models/pine_sapling_small/`), plus the original Blender-made digital clock in `Assets/Models/digital_clock/`
+- `Assets/Models/` — CC0 Poly Haven furniture and vegetation remade as low-poly meshes in Blender, the CC0 classroom curtains (`Assets/Models/curtains/`, Polygonal Mind), plus the original Blender-made digital clock in `Assets/Models/digital_clock/`. The unused Poly Haven props have been deleted
 - `Assets/Props/grass_card.tscn` — crossed billboard grass card used to scatter the yard (`Assets/Textures/grass_card.png`, CC0 OpenGameArt)
-- `Assets/Props/pine_tree_a.tscn`, `pine_tree_b.tscn`, `pine_tree_c.tscn` — three single-tree variants cut from the Poly Haven pine sapling, used for the pine grove behind the fence
+- `Assets/Textures/conifer_a.svg`, `conifer_b.svg`, `conifer_c.svg` — three layered conifer silhouettes used by the crossed-plane forest
+- `Assets/Textures/forest_backdrop.png` — seamless mirrored conifer-forest silhouette used for the two backdrop planes behind the tree rows
 - `Assets/Props/digital_clock.tscn` — desk clock prop: the Blender model, the seven-segment screen quad and its green glow light
 - `Assets/Textures/` — CC0 PBR surface textures (Poly Haven), the lunar photograph used by the sky shader, plus the enemy PNGs (`window_figure.png`, `stefos.png`, `threat_placeholder.png`)
 - `CREDITS.md` — asset sources and licences
@@ -130,19 +137,21 @@ Outside, the stars and Milky Way rotate 15° per in-game hour around the celesti
 
 ## Jumpscare
 
-Every active threat gives the player a five-second window (`jumpscare_seconds` on the simple threats, `jumpscare_grace_seconds` on Stefos) to hit it with the flashlight. If the window runs out, the jumpscare plays inside the 3D scene, not as a picture pasted over it: `Scripts/jumpscare_camera.gd` switches to the dedicated `JumpscareCamera`, flies it to where the monster is standing and zooms in on the monster's head with a narrow field of view and a short handheld shake. The monster never moves to the player; the player's view is pulled to the monster. `Scenes/jumpscare.tscn` adds the white flash and the scream on top. When the camera hold ends, the threat reports that it escaped, `GameManager` emits `lost`, and the existing game-over screen appears over the close-up. Flashing the threat during the window still ends the encounter normally.
+Every active threat except Stefos gives the player a five-second window (`jumpscare_seconds`) to hit it with the flashlight. Stefos attacks the moment he reaches you, with no window. If the window runs out, the jumpscare plays inside the 3D scene, not as a picture pasted over it: `Scripts/jumpscare_camera.gd` switches to the dedicated `JumpscareCamera`, flies it to where the monster is standing and zooms in on the monster's head with a narrow field of view and a short handheld shake. The monster never moves to the player; the player's view is pulled to the monster. `Scenes/jumpscare.tscn` adds the white flash and the scream on top. When the camera hold ends, the threat reports that it escaped, `GameManager` emits `lost`, and the existing game-over screen appears over the close-up. Flashing the threat during the window still ends the encounter normally.
+
+Watok is the only auto-starting threat. After it is flashed away, `repeat_auto` schedules another appearance 0.55–1.35 in-game hours later, so it can show up several times during one night. Five seconds before each appearance it plays a sequence of outdoor footsteps from the window spawn, using the six clips in `Assets/Audio/Footsteps/watok_outside_footsteps/` (`approach_footsteps`).
 
 ## Flashlight
 
-`Scripts/flashlight.gd` keeps the beam instant on press while the handheld model eases up and lowers smoothly, with the recoil kick fading instead of snapping away. The battery starts at 100% each night and drains only while the beam is lit at `battery_drain_per_second`; when it reaches 0% the light can no longer be turned on. `Scenes/battery_hud.tscn` shows a transparent battery icon with the current percentage in the bottom-right corner, coloured green, amber or red as the charge drops.
+`Scripts/flashlight.gd` keeps the beam instant on press while the handheld model eases up and lowers smoothly, with the recoil kick fading instead of snapping away. The battery starts at 100% each night and drains only while the beam is lit at `battery_drain_per_second`; when it reaches 0% the light can no longer be turned on. `Scenes/battery_hud.tscn` shows a transparent battery icon with the current percentage in the top-left corner, coloured green, amber or red as the charge drops.
 
 ## Stefos
 
-`Stefos` (`Scenes/Monsters/stefos.tscn`) uses `Scripts/stefos_ai.gd` and the `Assets/Textures/stefos.png` sprite. It is a self-managed threat, not part of the scheduled encounter list. It has exactly one spawn marker, `StefosSpawn`, in front of the whiteboard. After a random 20–28 s delay it fades in there and gives chase.
+`Stefos` (`Scenes/Monsters/stefos.tscn`) uses `Scripts/stefos_ai.gd` and the `Assets/Textures/stefos.png` sprite. It is a self-managed threat, not part of the scheduled encounter list. It has exactly one spawn marker, `StefosSpawn`, in front of the whiteboard. After a random 20–75 s delay it fades in there and gives chase.
 
 While Stefos is outside the player's camera frustum, he advances on a step timer that starts at one real second (`step_seconds`, `step_distance`), each step landing with a loud footstep. The timer gets shorter the longer he stays unflashed: every second of the encounter adds `speed_up_per_second` to his speed multiplier, up to `max_speed_multiplier`, and each new appearance resets him to base speed. The step follows an `AStar2D` grid built from the furniture and wall meshes, with each obstacle inflated by `body_radius`, so he routes around desks and cannot pass through scenery. As soon as the player looks at him the step timer resets and he holds still, so the way to survive is to flash him before the acceleration makes him impossible to outrun.
 
-When he gets within `stop_distance` of the camera he stops and the five-second `jumpscare_grace_seconds` window starts; flashing him with the held flashlight retreats him and sends him back to hiding for `retreat_cooldown_seconds`. If the window runs out, the jumpscare plays and ends the night. The delays, step size, acceleration rate and cap, stop distance, grace, retreat cooldown, fade speed, flash tolerance and navigation bounds are all exported on the `Stefos` node.
+When he gets within `stop_distance` of the camera he stops and attacks immediately, with no grace window; flashing him before that with the held flashlight retreats him and sends him back to hiding for a randomized `retreat_cooldown_seconds` plus up to `retreat_cooldown_jitter_seconds`. On contact the jumpscare plays and ends the night. The delays, step size, acceleration rate and cap, stop distance, retreat cooldown, fade speed, flash tolerance and navigation bounds are all exported on the `Stefos` node.
 
 ## Menu
 
@@ -151,7 +160,9 @@ standard nodes: a `Panel` with a `StyleBoxFlat` on the left and a `VBoxContainer
 title labels, two button groups (`MainButtons` for the main menu, `PauseButtons` for pause), a
 settings block and a confirmation block. Buttons are plain `Button` nodes styled by one `Theme`
 sub-resource: 1 px border, no corner radius, left-aligned text, and a solid off-white fill on
-hover.
+hover. Behind the panel, a full-screen `RedOverlay` uses `Assets/Shaders/menu_red.gdshader` to
+tint the menu camera view red and push its contrast up, so both the main menu and the pause menu
+share the same look.
 
 `Scripts/menu.gd` only switches state: it shows/hides the button groups, retitles the panel,
 toggles `get_tree().paused`, and enables/disables the player's look. Signals are wired in the
@@ -161,8 +172,10 @@ The tree is paused from the first frame, so the world does not run and the camer
 moved until `Play` is pressed. The menu has its own camera: `MenuCamera` in `Scenes/main.tscn`
 is the current `Camera3D` while the menu is up. The `Player` instance starts hidden and with
 `process_mode = DISABLED`, and its `Camera3D` is not current, so the player is not loaded into
-the game until `Play`. Audio players are switched to `PROCESS_MODE_ALWAYS` by the menu so the
-night ambience keeps playing behind the menu.
+the game until `Play`. Audio players are switched to `PROCESS_MODE_ALWAYS` so menu music can
+keep playing while the tree is paused. The main menu and pause menu mute the `Game` bus and set
+`stream_paused` on every gameplay stream, so all in-game sound freezes while either menu is open
+and resumes with `Play` or `Resume`.
 
 `Play` unpauses the tree, makes the player's camera current and hands control to the player.
 `Esc` pauses and shows `Resume` / `Settings` / `Main Menu`, but it does **not** touch the camera:
@@ -179,7 +192,7 @@ either the main menu or the pause menu, and `Back` returns to whichever one open
 - **Quality** — `Mobile` / `Laptop` / `PC` / `Custom`. On Android the default is `Mobile`; on
   desktop it is `PC`. Picking a preset applies the whole bundle immediately and updates every
   option row below it. The individual rows are always shown: render scale, frame-rate cap,
-  shadows, glow, volumetric fog, fog, mesh detail, sky detail and debanding. Changing any
+  shadows, glow, fog, mesh detail, sky detail and debanding. Changing any
   individual option switches the preset to `Custom` while keeping the other values.
 - **Display** — `Windowed` / `Borderless`, also toggled by `F11` at any time (the
   `toggle_fullscreen` input action in `project.godot`); the dropdown follows the key. Hidden on
@@ -189,9 +202,9 @@ either the main menu or the pause menu, and `Back` returns to whichever one open
   disabled on Android.
 
 Presets bundle viewport 3D scaling, `Engine.max_fps`, directional/omni/flashlight shadows and
-shadow-atlas size, glow, fog and volumetric fog, mesh LOD, sky radiance plus the sky shader's
+shadow-atlas size, glow and fog, mesh LOD, sky radiance plus the sky shader's
 `simple_sky` fast path, and debanding. `Mobile` runs at 70% render scale, caps at 30 fps, keeps
-only low-resolution directional shadows and the cheap sky, and turns glow and volumetric fog off.
+only low-resolution directional shadows and the cheap sky, and turns glow off.
 
 Settings are written to `user://settings.cfg` whenever they change and read back at boot
 (`_load_settings`, `_save_settings`), so the preset, custom values, display mode, AA mode and
@@ -202,20 +215,23 @@ MSAA sample count survive a restart.
 The two classroom windows are real openings in the left wall with frames, mullions,
 transparent glass, and light CC0 curtain panels hanging from rods on both sides
 (`Assets/Models/curtains/`, from the Polygonal Mind CA World pack). Outside there is a
-moonlit forest ground, a wrought-iron fence with a cast-iron gate, broadleaf trees, a
-stand of pines behind the fence (`Exterior/Forest/Pines`) and about 120 crossed grass
-cards scattered across the yard (`Exterior/Forest/GroundCover`). The grass cards are two
-quads crossed in an X with an alpha-scissored CC0 photograph, so they stay cheap and read
-from every angle. The
+moonlit forest ground, a wrought-iron fence with a cast-iron gate, crossed-plane conifers
+behind the fence (`Exterior/Forest/ConifersR*`) and about 120 crossed grass cards scattered across the yard
+(`Exterior/Forest/GroundCover`). The grass cards and the conifers are two quads crossed in
+an X with an alpha-scissored texture, so they stay cheap and read from every angle.
+`Assets/map.tscn` holds four staggered rows of those conifers as `MultiMeshInstance3D`
+nodes behind the fence plus two long forest-silhouette planes behind them, so the whole
+horizon is a continuous forest and no 3D tree models are used anywhere. The
 night sky is a procedural star field drawn by `Assets/Shaders/night_sky.gdshader` (gradient,
 faint Milky Way band, thousands of stars and the moon, all tweakable through its uniforms on
 the `Sky` material). The moon disc is sampled from a real lunar photograph
 (`Assets/Textures/moon.jpg`) through the `moon_texture` uniform instead of being drawn as a
-flat disc, so it shows actual maria and craters. It sits low over the yard (about 2° at
-midnight, descending toward the fence) and is visible through the windows when you look
-toward it (`moon_direction` on the material, `MOON_START_AZIMUTH` / `MOON_START_ALTITUDE`
-in `Scripts/night_clock.gd`). A dim blue
-`DirectionalLight3D` (`Lights/Moonlight`) provides the moonlight.
+flat disc, so it shows actual maria and craters. It hangs high above the tree line (about
+38° at midnight, descending toward the fence) and is visible through the top of the
+windows (`moon_direction` on the material, `MOON_START_AZIMUTH` / `MOON_START_ALTITUDE`
+in `Scripts/night_clock.gd`). A faint neutral-white
+`DirectionalLight3D` (`Lights/Moonlight`) provides the top-down moonlight, while the night
+environment itself stays almost black instead of blue.
 
 The glass panes are colourless and almost fully transparent (`MatGlass`, alpha 0.06), so the
 windows read as open holes rather than a blue film.
@@ -232,7 +248,7 @@ Forward+ feature set. The `Android` preset in `export_presets.cfg` targets `arm6
 enables immersive fullscreen and exports to `build/5-nights-at-sose.apk`.
 
 On launch `QualitySettings` detects `OS.has_feature("mobile")` and starts on the `Mobile`
-preset (70% render scale, 30 fps cap, low shadows, no glow/volumetric fog, simple sky, mesh LOD
+preset (70% render scale, 30 fps cap, low shadows, no glow, simple sky, mesh LOD
 2.0). Touch drag replaces the cursor-position pan, and the UI layer adds `FLASHLIGHT`, `PAUSE`
 and the battery readout; Android's back gesture is routed through the menu's normal back handling. The
 `Settings` menu remains reachable from the pause screen, so a device that can handle more can

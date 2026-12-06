@@ -19,7 +19,6 @@ const CUSTOM_KEYS := [
 	"max_fps",
 	"shadows",
 	"glow",
-	"volumetric_fog",
 	"fog",
 	"mesh_lod",
 	"sky_detail",
@@ -44,11 +43,6 @@ const OPTIONS := {
 	},
 	"glow": {
 		"label": "Glow",
-		"names": ["Off", "On"],
-		"values": [false, true],
-	},
-	"volumetric_fog": {
-		"label": "Volumetric Fog",
 		"names": ["Off", "On"],
 		"values": [false, true],
 	},
@@ -80,7 +74,6 @@ const PRESETS := {
 		"max_fps": 30,
 		"shadows": ShadowQuality.LOW,
 		"glow": false,
-		"volumetric_fog": false,
 		"fog": true,
 		"mesh_lod": 2.0,
 		"sky_detail": 0,
@@ -93,7 +86,6 @@ const PRESETS := {
 		"max_fps": 60,
 		"shadows": ShadowQuality.MEDIUM,
 		"glow": true,
-		"volumetric_fog": false,
 		"fog": true,
 		"mesh_lod": 1.0,
 		"sky_detail": 1,
@@ -106,7 +98,6 @@ const PRESETS := {
 		"max_fps": 0,
 		"shadows": ShadowQuality.HIGH,
 		"glow": true,
-		"volumetric_fog": true,
 		"fog": true,
 		"mesh_lod": 0.5,
 		"sky_detail": 1,
@@ -243,7 +234,6 @@ func _sanitize() -> void:
 	values["max_fps"] = int(_closest_option("max_fps", float(values.get("max_fps", 60))))
 	values["shadows"] = clampi(int(values.get("shadows", ShadowQuality.HIGH)), ShadowQuality.OFF, ShadowQuality.HIGH)
 	values["glow"] = bool(values.get("glow", true))
-	values["volumetric_fog"] = bool(values.get("volumetric_fog", true))
 	values["fog"] = bool(values.get("fog", true))
 	values["mesh_lod"] = _closest_option("mesh_lod", float(values.get("mesh_lod", 1.0)))
 	values["sky_detail"] = clampi(int(values.get("sky_detail", 1)), 0, 1)
@@ -299,7 +289,6 @@ func _apply_environment(scene: Node) -> void:
 		return
 	var environment := world.environment
 	environment.glow_enabled = bool(values["glow"])
-	environment.volumetric_fog_enabled = bool(values["volumetric_fog"])
 	environment.fog_enabled = bool(values["fog"])
 	environment.ssao_enabled = false
 	environment.ssil_enabled = false
@@ -340,7 +329,6 @@ func _apply_lights(scene: Node) -> void:
 		var beam := flashlight.get_beam() as SpotLight3D
 		if beam != null:
 			beam.shadow_enabled = quality >= ShadowQuality.MEDIUM
-			beam.light_volumetric_fog_energy = 1.2 if bool(values["volumetric_fog"]) else 0.0
 
 
 func _apply_clock(scene: Node) -> void:

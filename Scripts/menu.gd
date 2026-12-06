@@ -191,6 +191,24 @@ func _set_game_audio_muted(muted: bool) -> void:
 		AudioServer.set_bus_mute(_game_bus_index, muted)
 
 
+func _set_game_audio_paused(paused: bool) -> void:
+	_set_game_audio_muted(paused)
+	_apply_audio_pause(get_tree().root, paused)
+
+
+func _apply_audio_pause(node: Node, paused: bool) -> void:
+	if node is AudioStreamPlayer:
+		var player := node as AudioStreamPlayer
+		if player.bus == GAME_BUS:
+			player.stream_paused = paused
+	elif node is AudioStreamPlayer3D:
+		var player := node as AudioStreamPlayer3D
+		if player.bus == GAME_BUS:
+			player.stream_paused = paused
+	for child in node.get_children():
+		_apply_audio_pause(child, paused)
+
+
 func _set_menu_music(enabled: bool) -> void:
 	if _music == null:
 		return
@@ -292,6 +310,7 @@ func _show_main() -> void:
 	state = State.MAIN
 	visible = true
 	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_set_header("5 Nights", true)
 	_main_buttons.visible = true
 	_pause_buttons.visible = false
@@ -302,7 +321,7 @@ func _show_main() -> void:
 		_player.reset_view()
 	_reset_night()
 	_reset_menu_view()
-	_set_game_audio_muted(true)
+	_set_game_audio_paused(true)
 	_set_menu_music(true)
 	_focus(_main_buttons.get_child(0))
 
@@ -311,6 +330,8 @@ func _show_pause() -> void:
 	state = State.PAUSED
 	visible = true
 	get_tree().paused = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_set_game_audio_paused(true)
 	_set_header("Paused", false)
 	_main_buttons.visible = false
 	_pause_buttons.visible = true
@@ -325,6 +346,8 @@ func _show_settings() -> void:
 	_return_state = state
 	state = State.SETTINGS
 	visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_set_game_audio_paused(true)
 	_set_header("Settings", false)
 	_main_buttons.visible = false
 	_pause_buttons.visible = false
@@ -337,6 +360,8 @@ func _show_settings() -> void:
 func _show_confirm() -> void:
 	state = State.CONFIRM
 	visible = true
+	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
+	_set_game_audio_paused(true)
 	_set_header("Main Menu", false)
 	_main_buttons.visible = false
 	_pause_buttons.visible = false
@@ -409,12 +434,10 @@ func _enter_game(start_new_night: bool) -> void:
 	state = State.PLAYING
 	visible = false
 	get_tree().paused = false
-	_set_game_audio_muted(false)
+	_set_game_audio_paused(false)
 	_set_menu_music(false)
 	_reset_menu_view()
 	_load_player(true)
-	if _player != null and _player.has_method("center_mouse"):
-		_player.call("center_mouse")
 	if start_new_night:
 		_start_night()
 

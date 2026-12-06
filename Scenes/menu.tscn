@@ -1,7 +1,8 @@
-[gd_scene load_steps=8 format=3 uid="uid://cedsgasrd4a36"]
+[gd_scene load_steps=11 format=3 uid="uid://cedsgasrd4a36"]
 
 [ext_resource type="Script" uid="uid://uvce1yvryjuj" path="res://Scripts/menu.gd" id="1_script"]
 [ext_resource type="AudioStream" uid="uid://0u6i3bv7ig30" path="res://Assets/Audio/Music/main_menu.ogg" id="2_music"]
+[ext_resource type="Shader" path="res://Assets/Shaders/menu_red.gdshader" id="3_red"]
 
 [sub_resource type="StyleBoxFlat" id="SB_button_focus"]
 content_margin_left = 18.0
@@ -78,6 +79,9 @@ PopupMenu/styles/panel = SubResource("SB_popup")
 [sub_resource type="StyleBoxFlat" id="SB_panel"]
 bg_color = Color(0.02745098, 0.03137255, 0.03529412, 0.84313726)
 
+[sub_resource type="ShaderMaterial" id="MenuRed"]
+shader = ExtResource("3_red")
+
 [node name="Menu" type="CanvasLayer"]
 process_mode = 3
 layer = 2
@@ -91,6 +95,19 @@ grow_horizontal = 2
 grow_vertical = 2
 theme = SubResource("Theme_menu")
 script = ExtResource("1_script")
+
+[node name="BackBuffer" type="BackBufferCopy" parent="Root"]
+copy_mode = 2
+
+[node name="RedOverlay" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+material = SubResource("MenuRed")
 
 [node name="Panel" type="Panel" parent="Root"]
 layout_mode = 1

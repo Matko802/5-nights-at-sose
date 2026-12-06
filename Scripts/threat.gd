@@ -10,7 +10,14 @@ signal escaped
 @export var spawn_spot_path: NodePath = ^""
 @export var location_label: String = "The Room"
 @export var appear_sound: AudioStream
+@export var approach_footsteps: Array[AudioStream] = []
+@export_range(0.0, 30.0, 0.1) var approach_lead_seconds: float = 5.0
+@export_range(0.1, 2.0, 0.01) var approach_step_seconds: float = 0.5
+@export_range(-40.0, 12.0, 0.5) var approach_volume_db: float = -4.0
 @export var auto_start: bool = false
+@export var repeat_auto: bool = false
+@export_range(0.0, 6.0, 0.01) var repeat_delay_hours_min: float = 0.6
+@export_range(0.0, 6.0, 0.01) var repeat_delay_hours_max: float = 1.6
 @export_range(0.0, 6.0, 0.01) var appear_hour: float = 1.0
 @export_range(0.0, 6.0, 0.01) var spawn_latest_hour: float = 1.46
 @export_range(0.01, 1.0, 0.01) var life_hours: float = 0.22
@@ -43,6 +50,10 @@ var _resolved: bool = false
 var _jumpscaring: bool = false
 var _jumpscare_timer: float = 0.0
 var _appear_player: AudioStreamPlayer3D = null
+var _approach_player: AudioStreamPlayer3D = null
+var _approach_started: bool = false
+var _approach_timer: float = 0.0
+var _approach_step: int = 0
 
 
 func _ready() -> void:
@@ -56,6 +67,13 @@ func _ready() -> void:
 		_appear_player.stream = appear_sound
 		_appear_player.max_distance = 30.0
 		add_child(_appear_player)
+	if not approach_footsteps.is_empty():
+		_approach_player = AudioStreamPlayer3D.new()
+		_approach_player.name = "ApproachSound"
+		_approach_player.max_distance = 40.0
+		_approach_player.unit_size = 8.0
+		_approach_player.volume_db = approach_volume_db
+		add_child(_approach_player)
 	if _clock != null and _clock.has_signal("night_started"):
 		_clock.night_started.connect(_on_night_started)
 	_on_night_started()
@@ -66,6 +84,7 @@ func _process(delta: float) -> void:
 		return
 	var hours := float(_clock.get("time_hours"))
 	if not _started:
+		_update_approach(delta)
 		if auto_start and not _resolved and bool(_clock.get("running")) and hours >= _spawn_hour:
 			begin_encounter()
 		return
@@ -74,7 +93,9 @@ func _process(delta: float) -> void:
 		_apply_amount(_flash_fade)
 		if _flash_fade <= 0.001:
 			_started = false
+			_defeated = false
 			_hide()
+			_schedule_repeat()
 		return
 	if hours >= _deadline_hour:
 		_begin_jumpscare()
@@ -93,6 +114,7 @@ func _process(delta: float) -> void:
 func begin_encounter() -> void:
 	if _started or _resolved:
 		return
+	_stop_approach()
 	_place_at_spawn()
 	_started = true
 	_defeated = false
@@ -119,6 +141,7 @@ func cancel() -> void:
 	_started = false
 	_resolved = true
 	_defeated = false
+	_stop_approach()
 	_hide()
 
 
@@ -132,6 +155,7 @@ func _on_night_started() -> void:
 	_flash_exposure = 0.0
 	_flash_fade = 1.0
 	_phase = 0.0
+	_stop_approach()
 	_place_at_spawn()
 	_roll_spawn()
 	_hide()
@@ -140,6 +164,57 @@ func _on_night_started() -> void:
 func _roll_spawn() -> void:
 	var latest := maxf(appear_hour, spawn_latest_hour)
 	_spawn_hour = randf_range(appear_hour, latest)
+
+
+func _schedule_repeat() -> void:
+	if not repeat_auto or _clock == null:
+		return
+	_resolved = false
+	var hours := float(_clock.get("time_hours"))
+	_spawn_hour = hours + randf_range(repeat_delay_hours_min, repeat_delay_hours_max)
+
+
+func _update_approach(delta: float) -> void:
+	if _approach_player == null or _clock == null or _resolved or not auto_start:
+		return
+	if _approach_started:
+		_approach_timer -= delta
+		if _approach_timer <= 0.0:
+			_approach_timer += maxf(approach_step_seconds, 0.05)
+			_play_approach_step()
+		return
+	if not bool(_clock.get("running")):
+		return
+	var hours := float(_clock.get("time_hours"))
+	if hours < _spawn_hour - _approach_lead_hours() or hours >= _spawn_hour:
+		return
+	_approach_started = true
+	_approach_timer = maxf(approach_step_seconds, 0.05)
+	_play_approach_step()
+
+
+func _approach_lead_hours() -> float:
+	var seconds_per_hour := float(_clock.get("seconds_per_game_minute")) * 60.0
+	if seconds_per_hour <= 0.0:
+		return 0.0
+	return approach_lead_seconds / seconds_per_hour
+
+
+func _play_approach_step() -> void:
+	if _approach_player == null or approach_footsteps.is_empty():
+		return
+	_approach_player.stream = approach_footsteps[_approach_step % approach_footsteps.size()]
+	_approach_step += 1
+	_approach_player.pitch_scale = randf_range(0.92, 1.04)
+	_approach_player.play()
+
+
+func _stop_approach() -> void:
+	_approach_started = false
+	_approach_timer = 0.0
+	_approach_step = 0
+	if _approach_player != null:
+		_approach_player.stop()
 
 
 func _place_at_spawn() -> void:

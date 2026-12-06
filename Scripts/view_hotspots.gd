@@ -32,8 +32,6 @@ var _placed: Array[Rect2] = []
 var _big_labels: bool = false
 var _astar: AStar2D = null
 var _obstacles: Array[Rect2] = []
-var _returning_to_desk: bool = false
-var _was_walking: bool = false
 
 
 func _ready() -> void:
@@ -63,11 +61,6 @@ func _process(_delta: float) -> void:
 		and _player.has_method("is_walking")
 		and bool(_player.is_walking())
 	)
-	if _was_walking and not walking and _returning_to_desk:
-		_returning_to_desk = false
-		if _player != null and _player.has_method("center_mouse"):
-			_player.call("center_mouse")
-	_was_walking = walking
 	_root.visible = enabled and not walking
 	if not enabled or walking:
 		return
@@ -76,12 +69,26 @@ func _process(_delta: float) -> void:
 	var at_window := origin.distance_to(_window_spot.global_position) <= hide_within_meters
 	var at_hall := origin.distance_to(_hall_spot.global_position) <= hide_within_meters
 	_apply_font(at_desk)
-	if _player.has_method("set_pitch_pan_enabled"):
-		_player.set_pitch_pan_enabled(not at_desk)
 	_placed.clear()
-	_place(_desk_hotspot, _desk_spot, false, true)
+	if at_desk:
+		_desk_hotspot.visible = false
+	else:
+		_place_back()
 	_place(_window_hotspot, _window_spot, at_hall, false)
 	_place(_hall_hotspot, _hall_spot, at_window, false)
+
+
+func _place_back() -> void:
+	var screen := _root.size
+	if screen.x <= 0.0 or screen.y <= 0.0:
+		return
+	var point := Vector2(
+		(screen.x - _desk_hotspot.size.x) * 0.5,
+		screen.y - _desk_hotspot.size.y - edge_margin
+	)
+	_desk_hotspot.visible = true
+	_desk_hotspot.position = point
+	_placed.append(Rect2(point, _desk_hotspot.size))
 
 
 func _apply_font(at_desk: bool) -> void:
@@ -173,10 +180,7 @@ func _spot_angles(spot: Node3D) -> Vector2:
 
 
 func _on_desk_hotspot_pressed() -> void:
-	_returning_to_desk = true
 	_walk_to(_desk_spot, false)
-	if _player != null and _player.has_method("is_walking") and not bool(_player.call("is_walking")):
-		_returning_to_desk = false
 
 
 func _on_window_hotspot_pressed() -> void:
@@ -185,6 +189,38 @@ func _on_window_hotspot_pressed() -> void:
 
 func _on_hall_hotspot_pressed() -> void:
 	_walk_to(_hall_spot, lock_look_at_hall)
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not _root.visible:
+		return
+	if not (event is InputEventKey) or not event.pressed or event.echo:
+		return
+	if event.physical_keycode == KEY_W:
+		_enter_looked_at_spot()
+		get_viewport().set_input_as_handled()
+	elif event.physical_keycode == KEY_S and _desk_hotspot.visible:
+		_on_desk_hotspot_pressed()
+		get_viewport().set_input_as_handled()
+
+
+func _enter_looked_at_spot() -> void:
+	var center := _root.size * 0.5
+	var best: Button = null
+	var best_distance := INF
+	for pair in [[_window_hotspot, _window_spot], [_hall_hotspot, _hall_spot]]:
+		var hotspot: Button = pair[0]
+		var spot: Node3D = pair[1]
+		if not hotspot.visible or spot == null:
+			continue
+		var distance := (hotspot.position + hotspot.size * 0.5).distance_to(center)
+		if distance < best_distance:
+			best_distance = distance
+			best = hotspot
+	if best == _window_hotspot:
+		_on_window_hotspot_pressed()
+	elif best == _hall_hotspot:
+		_on_hall_hotspot_pressed()
 
 
 func _walk_to(spot: Node3D, lock_after: bool) -> void:

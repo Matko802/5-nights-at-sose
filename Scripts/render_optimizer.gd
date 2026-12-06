@@ -14,6 +14,7 @@ const HALL_LAYER := 1 << 1
 	NodePath("SchoolMap/Lights/Moonlight"),
 ]
 @export var batch_groups: Array[NodePath] = [
+	NodePath("SchoolMap/Exterior/Forest/Bushes"),
 	NodePath("SchoolMap/Exterior/Forest/GroundCover"),
 	NodePath("SchoolMap/Exterior/Fence"),
 ]
@@ -36,6 +37,15 @@ func _optimize() -> void:
 		var group := get_node_or_null(path)
 		if group != null:
 			_batch_group(group)
+	_aim_moonlight()
+
+
+func _aim_moonlight() -> void:
+	var moon := get_node_or_null("SchoolMap/Lights/Moonlight") as DirectionalLight3D
+	if moon == null:
+		return
+	moon.light_color = Color(0.68, 0.71, 0.76)
+	moon.light_energy = 0.28
 
 
 func _separate_hall_lighting() -> void:

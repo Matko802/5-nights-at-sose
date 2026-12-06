@@ -26,16 +26,17 @@ const FOOTSTEPS := [
 ]
 @export var appear_sound: AudioStream
 @export_range(2.0, 120.0, 0.5) var first_delay_seconds: float = 20.0
-@export_range(0.0, 60.0, 0.5) var first_delay_jitter_seconds: float = 8.0
+@export_range(0.0, 120.0, 0.5) var first_delay_jitter_seconds: float = 55.0
 @export_range(0.25, 5.0, 0.05) var step_seconds: float = 1.0
 @export_range(0.2, 3.0, 0.05) var step_distance: float = 0.9
 @export_range(0.05, 1.0, 0.01) var move_seconds: float = 0.28
 @export_range(-40.0, 12.0, 0.5) var footstep_volume_db: float = 0.0
 @export_range(0.5, 5.0, 0.05) var stop_distance: float = 1.5
-@export_range(0.0, 15.0, 0.5) var jumpscare_grace_seconds: float = 5.0
+@export_range(0.0, 15.0, 0.5) var jumpscare_grace_seconds: float = 0.0
 @export_range(1.0, 60.0, 0.5) var retreat_cooldown_seconds: float = 15.0
+@export_range(0.0, 120.0, 0.5) var retreat_cooldown_jitter_seconds: float = 30.0
 @export_range(0.05, 2.0, 0.01) var fade_seconds: float = 0.35
-@export_range(0.0, 1.0, 0.01) var peak_alpha: float = 0.95
+@export_range(0.0, 1.0, 0.01) var peak_alpha: float = 1.0
 @export_range(0.0, 0.2, 0.001) var sway_height: float = 0.014
 @export_range(0.1, 4.0, 0.05) var sway_speed: float = 0.8
 @export_range(0.0, 0.2, 0.001) var breathe_scale: float = 0.006
@@ -191,7 +192,7 @@ func _retreat() -> void:
 	_moving = false
 	_roam_elapsed = 0.0
 	_grace_timer = -1.0
-	_wait_timer = retreat_cooldown_seconds
+	_wait_timer = retreat_cooldown_seconds + randf_range(0.0, retreat_cooldown_jitter_seconds)
 	defeated.emit()
 
 

@@ -15,9 +15,9 @@ var _hint_left: float = 0.0
 
 @onready var _hint: Label = $Hint
 @onready var _ending: Control = $Ending
-@onready var _ending_title: Label = $Ending/Center/Title
-@onready var _ending_note: Label = $Ending/Center/Note
-@onready var _ending_button: Button = $Ending/Center/Return
+@onready var _ending_title: Label = $Ending/Frame/Center/Title
+@onready var _ending_note: Label = $Ending/Frame/Center/Note
+@onready var _ending_button: Button = $Ending/Frame/Center/Return
 
 
 func _ready() -> void:
@@ -56,7 +56,7 @@ func _on_night_started() -> void:
 	if DisplayServer.is_touchscreen_available():
 		_hint.text = "Hold the screen edges to turn  •  Drag to look  •  Hold FLASHLIGHT"
 	else:
-		_hint.text = "Aim with the mouse  •  Hold F for the flashlight  •  Flash any intruder"
+		_hint.text = "Screen edge or A/D to look  •  W enter  •  S back  •  F or right-click for the flashlight"
 	_hint.visible = true
 	_hint.modulate.a = 1.0
 	_hint_left = hint_seconds

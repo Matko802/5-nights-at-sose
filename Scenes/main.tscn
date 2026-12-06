@@ -22,19 +22,19 @@
 
 [sub_resource type="ShaderMaterial" id="SkyMat_night"]
 shader = ExtResource("5_sky")
-shader_parameter/zenith_color = Color(0.014389588, 0.012786101, 0.05843334, 1)
-shader_parameter/horizon_color = Color(0.0045534982, 0.0054652807, 0.010049594, 1)
-shader_parameter/ground_color = Color(0.002, 0.003, 0.006, 1)
+shader_parameter/zenith_color = Color(0.003, 0.0032, 0.0035, 1)
+shader_parameter/horizon_color = Color(0.006, 0.0062, 0.0065, 1)
+shader_parameter/ground_color = Color(0.0015, 0.0015, 0.0016, 1)
 shader_parameter/star_scale = 150.0
 shader_parameter/star_density = 0.98
 shader_parameter/star_brightness = 3.2
 shader_parameter/star_size = 0.1
 shader_parameter/band_strength = 0.04
-shader_parameter/horizon_glow = 0.06
-shader_parameter/moon_direction = Vector3(-0.99682, 0.03839, -0.06971)
-shader_parameter/moon_color = Color(0.93, 0.95, 0.88, 1)
+shader_parameter/horizon_glow = 0.015
+shader_parameter/moon_direction = Vector3(-0.38, 0.9, -0.18)
+shader_parameter/moon_color = Color(0.9, 0.9, 0.88, 1)
 shader_parameter/moon_radius = 0.028
-shader_parameter/moon_brightness = 2.6
+shader_parameter/moon_brightness = 3.0
 shader_parameter/moon_texture = ExtResource("9_moon")
 shader_parameter/moon_texture_fill = 1.0
 shader_parameter/pole_axis = Vector3(0, 0.745, -0.667)
@@ -48,9 +48,9 @@ sky_material = SubResource("SkyMat_night")
 
 [sub_resource type="Environment" id="Environment_night"]
 background_mode = 2
-background_color = Color(0.01, 0.015, 0.03, 1)
+background_color = Color(0.004, 0.004, 0.0045, 1)
 sky = SubResource("Sky_night")
-ambient_light_energy = 0.09
+ambient_light_energy = 0.035
 reflected_light_source = 2
 tonemap_mode = 3
 tonemap_agx_contrast = 1.35
@@ -59,14 +59,12 @@ glow_intensity = 0.85
 glow_bloom = 0.12
 fog_enabled = true
 fog_light_color = Color(0, 0, 0, 1)
-fog_light_energy = 0.25
+fog_light_energy = 0.12
 fog_sun_scatter = 0.05
-fog_sky_affect = 0.5
-volumetric_fog_enabled = true
-volumetric_fog_density = 0.0135
+fog_sky_affect = 0.25
 adjustment_enabled = true
 adjustment_contrast = 1.1
-adjustment_saturation = 0.82
+adjustment_saturation = 0.68
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
 shader = ExtResource("3_vignette")
@@ -84,6 +82,16 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.42, 0.43, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_view_focus"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.88, 0.89, 0.9, 1)
 
 [sub_resource type="StyleBoxFlat" id="SB_view_hover"]
 content_margin_left = 16.0
@@ -105,13 +113,25 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.42, 0.43, 0.45, 1)
 
+[sub_resource type="StyleBoxFlat" id="SB_ending_panel"]
+content_margin_left = 56.0
+content_margin_top = 36.0
+content_margin_right = 56.0
+content_margin_bottom = 36.0
+bg_color = Color(0.02745098, 0.03137255, 0.03529412, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.43, 0.45, 1)
+
 [sub_resource type="Theme" id="Theme_view"]
 Button/colors/font_color = Color(0.88, 0.89, 0.9, 1)
 Button/colors/font_focus_color = Color(0.88, 0.89, 0.9, 1)
 Button/colors/font_hover_color = Color(0.03, 0.031, 0.035, 1)
 Button/colors/font_pressed_color = Color(0.03, 0.031, 0.035, 1)
 Button/font_sizes/font_size = 15
-Button/styles/focus = SubResource("SB_view_normal")
+Button/styles/focus = SubResource("SB_view_focus")
 Button/styles/hover = SubResource("SB_view_hover")
 Button/styles/normal = SubResource("SB_view_normal")
 Button/styles/pressed = SubResource("SB_view_pressed")
@@ -198,7 +218,7 @@ grow_horizontal = 2
 grow_vertical = 0
 theme_override_colors/font_color = Color(0.82, 0.85, 0.9, 1)
 theme_override_font_sizes/font_size = 16
-text = "Aim with the mouse  •  Hold F for the flashlight  •  Flash any intruder"
+text = "Screen edge or A/D to look  •  W enter  •  S back  •  F or right-click for the flashlight"
 horizontal_alignment = 1
 vertical_alignment = 1
 
@@ -212,6 +232,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = SubResource("Theme_view")
 
 [node name="Backdrop" type="ColorRect" parent="UI/Ending" unique_id=2100000016]
 layout_mode = 1
@@ -223,35 +244,45 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.004, 0.005, 0.007, 0.96)
 
-[node name="Center" type="VBoxContainer" parent="UI/Ending" unique_id=2100000017]
+[node name="Frame" type="PanelContainer" parent="UI/Ending" unique_id=2100000032]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -180.0
+offset_right = 320.0
+offset_bottom = 180.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_styles/panel = SubResource("SB_ending_panel")
+
+[node name="Center" type="VBoxContainer" parent="UI/Ending/Frame" unique_id=2100000017]
+layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="Title" type="Label" parent="UI/Ending/Center" unique_id=2100000018]
+[node name="Title" type="Label" parent="UI/Ending/Frame/Center" unique_id=2100000018]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.86, 0.88, 0.8, 1)
 theme_override_font_sizes/font_size = 64
 text = "6:00 AM"
 horizontal_alignment = 1
 
-[node name="Note" type="Label" parent="UI/Ending/Center" unique_id=2100000019]
+[node name="Note" type="Label" parent="UI/Ending/Frame/Center" unique_id=2100000019]
 layout_mode = 2
 theme_override_colors/font_color = Color(0.55, 0.57, 0.6, 1)
 theme_override_font_sizes/font_size = 20
 text = "You survived the night"
 horizontal_alignment = 1
 
-[node name="Spacer" type="Control" parent="UI/Ending/Center" unique_id=2100000020]
+[node name="Spacer" type="Control" parent="UI/Ending/Frame/Center" unique_id=2100000020]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 
-[node name="Return" type="Button" parent="UI/Ending/Center" unique_id=2100000021]
+[node name="Return" type="Button" parent="UI/Ending/Frame/Center" unique_id=2100000021]
 custom_minimum_size = Vector2(240, 46)
 layout_mode = 2
 size_flags_horizontal = 4

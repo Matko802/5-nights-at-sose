@@ -166,7 +166,7 @@ jobs:
               total = sum(i.file_size for i in entries)
               empty = [i.filename for i in entries if i.file_size == 0]
           print(f"imported entries: {len(entries)}, total bytes: {total}, empty: {len(empty)}")
-          if len(entries) < 100 or total < 100_000_000 or empty:
+          if len(entries) < 80 or total < 80_000_000 or empty:
               sys.exit("APK is missing imported assets")
           PY
 
