@@ -32,6 +32,8 @@ var _placed: Array[Rect2] = []
 var _big_labels: bool = false
 var _astar: AStar2D = null
 var _obstacles: Array[Rect2] = []
+var _returning_to_desk: bool = false
+var _was_walking: bool = false
 
 
 func _ready() -> void:
@@ -56,7 +58,16 @@ func _process(_delta: float) -> void:
 		and bool(_player.get("look_enabled"))
 		and not get_tree().paused
 	)
-	var walking := enabled and _player.has_method("is_walking") and bool(_player.is_walking())
+	var walking := (
+		_player != null
+		and _player.has_method("is_walking")
+		and bool(_player.is_walking())
+	)
+	if _was_walking and not walking and _returning_to_desk:
+		_returning_to_desk = false
+		if _player != null and _player.has_method("center_mouse"):
+			_player.call("center_mouse")
+	_was_walking = walking
 	_root.visible = enabled and not walking
 	if not enabled or walking:
 		return
@@ -162,7 +173,10 @@ func _spot_angles(spot: Node3D) -> Vector2:
 
 
 func _on_desk_hotspot_pressed() -> void:
+	_returning_to_desk = true
 	_walk_to(_desk_spot, false)
+	if _player != null and _player.has_method("is_walking") and not bool(_player.call("is_walking")):
+		_returning_to_desk = false
 
 
 func _on_window_hotspot_pressed() -> void:

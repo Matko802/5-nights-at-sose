@@ -27,7 +27,7 @@ chmod +x 5-nights-at-sose.x86_64
 
 ## Controls
 
-- **Mouse** — push the cursor into the left or right side of the screen to pan. The wide dead zone in the middle keeps the camera still, so only the sides react: the further out the cursor is, the faster the camera turns (joystick-style). The cursor is never captured or locked.
+- **Mouse** — push the cursor into the left or right side of the screen to pan. The wide dead zone in the middle keeps the camera still, so only the sides react: the further out the cursor is, the faster the camera turns (joystick-style). The cursor is never captured or locked. Whenever you return to the desk — or a night starts or resumes — the system cursor is recentred so the camera starts from the neutral dead zone.
 - **Window / Hall / Back** — 2D click areas that float in the direction of a spot you can stand at. Clicking one walks the player there, turns the view onto the spot and holds it; only `Back` is shown while at the window or the hall, so one click returns you to the desk. The `Back` label is hidden until you look toward the desk. While walking the camera first turns toward the direction of travel, follows the route, and eases onto the spot's facing as it arrives, so walking back to the desk turns you around instead of sliding backwards.
 - **Left / Right arrows** (or A / D once mapped) — turn without the mouse
 - **F (hold)** — raise the handheld flashlight and keep its beam on; release to lower it. The light turns on instantly, the model eases smoothly in and out, and the battery percentage next to the flashlight icon drains while lit

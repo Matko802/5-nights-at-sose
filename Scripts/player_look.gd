@@ -56,6 +56,7 @@ var _touch_look: bool = false
 var _touch_index: int = -1
 var _touch_turn: float = 0.0
 var _flashlight_held: bool = false
+var _recenter_frames: int = 0
 
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
@@ -78,6 +79,11 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	_update_flashlight()
+
+	if _recenter_frames > 0:
+		_recenter_frames -= 1
+		_velocity = Vector2.ZERO
+		return
 
 	if not look_enabled or _walking or _view_locked:
 		return
@@ -440,6 +446,20 @@ func _reset_head() -> void:
 func _lock_pan() -> void:
 	_pan_locked = true
 	_lock_mouse = get_viewport().get_mouse_position()
+
+
+func center_mouse() -> void:
+	if _touch_look:
+		return
+	var size := get_viewport().get_visible_rect().size
+	if size.x <= 0.0 or size.y <= 0.0:
+		return
+	var point := size * 0.5
+	Input.warp_mouse(point)
+	_pan_locked = true
+	_lock_mouse = point
+	_velocity = Vector2.ZERO
+	_recenter_frames = 3
 
 
 func _cursor_axes() -> Vector2:

@@ -413,6 +413,8 @@ func _enter_game(start_new_night: bool) -> void:
 	_set_menu_music(false)
 	_reset_menu_view()
 	_load_player(true)
+	if _player != null and _player.has_method("center_mouse"):
+		_player.call("center_mouse")
 	if start_new_night:
 		_start_night()
 
