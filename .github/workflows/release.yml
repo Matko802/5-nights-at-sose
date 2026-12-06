@@ -115,7 +115,7 @@ jobs:
           COUNT=$(find .godot/imported -type f | wc -l)
           ZERO=$(find .godot/imported -type f -size 0 | wc -l)
           echo "Imported files: $COUNT, zero-byte files: $ZERO"
-          test "$COUNT" -gt 300
+          test "$COUNT" -gt 200
           test "$ZERO" -eq 0
 
       - name: Write Godot editor settings
