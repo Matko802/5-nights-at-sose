@@ -1,7 +1,7 @@
 extends Node3D
 
-@export_range(0.5, 20.0, 0.1) var draw_speed: float = 2.2
-@export_range(0.5, 20.0, 0.1) var holster_speed: float = 1.8
+@export_range(0.5, 20.0, 0.1) var draw_speed: float = 8.0
+@export_range(0.5, 20.0, 0.1) var holster_speed: float = 8.0
 @export var holster_offset := Vector3(0.05, -0.24, 0.06)
 @export var holster_rotation := Vector3(-0.85, 0.0, 0.3)
 @export_range(0.0, 1.0, 0.01) var kick_from: float = 0.5
@@ -50,7 +50,7 @@ func _process(delta: float) -> void:
 	_model.rotation.z -= holster_rotation.z * kick * kick_angle
 	_model.rotation.z += sin(_time * idle_speed * 0.8) * 0.006 * raised
 	visible = _draw > 0.001
-	_beam.visible = _on and _draw > 0.3
+	_beam.visible = _on
 
 
 func _draw_kick(progress: float) -> float:
@@ -79,10 +79,9 @@ func get_beam() -> SpotLight3D:
 
 func _set_on(value: bool) -> void:
 	_on = value
-	if not _on:
-		_beam.visible = false
-	elif _draw > 0.3:
-		_beam.visible = true
+	_beam.visible = _on
+	if _on:
+		visible = true
 
 
 func _apply_materials(node: Node) -> void:
