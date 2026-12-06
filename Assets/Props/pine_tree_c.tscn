@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://Assets/Models/pine_sapling_small/pine_sapling_small_1k.gltf" id="pine_model"]
+
+[node name="PineTreeC" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("pine_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2, 0, 0)
+
+[node name="pine_sapling_small_a" parent="Model" index="0"]
+visible = false
+
+[node name="pine_sapling_small_b" parent="Model" index="1"]
+visible = false

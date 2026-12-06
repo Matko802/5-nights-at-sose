@@ -1,0 +1,316 @@
+[gd_scene format=3 uid="uid://b6gnrkdhr3m4t"]
+
+[ext_resource type="PackedScene" uid="uid://cs01tequf2joi" path="res://Assets/map.tscn" id="1_map"]
+[ext_resource type="PackedScene" uid="uid://b2xkb27hfsvbo" path="res://Scenes/player.tscn" id="2_player"]
+[ext_resource type="Shader" uid="uid://bg53t2t7kc4el" path="res://Assets/Shaders/vignette.gdshader" id="3_vignette"]
+[ext_resource type="Script" uid="uid://tvfhn38c0yxm" path="res://Scripts/ui.gd" id="4_ui"]
+[ext_resource type="Shader" uid="uid://k0eqclm8wt30" path="res://Assets/Shaders/night_sky.gdshader" id="5_sky"]
+[ext_resource type="PackedScene" uid="uid://cedsgasrd4a36" path="res://Scenes/menu.tscn" id="6_menu"]
+[ext_resource type="Script" uid="uid://bn0hqevm6k63s" path="res://Scripts/night_clock.gd" id="7_clock"]
+[ext_resource type="Script" uid="uid://osqhhmwqkm1t" path="res://Scripts/view_hotspots.gd" id="8_views"]
+[ext_resource type="Texture2D" uid="uid://7op4o6lwo5dy" path="res://Assets/Textures/moon.jpg" id="9_moon"]
+[ext_resource type="Script" uid="uid://cxlnfsswlcg5x" path="res://Scripts/render_optimizer.gd" id="12_optimizer"]
+[ext_resource type="Script" uid="uid://bqqwsn25yqriy" path="res://Scripts/game_manager.gd" id="15_manager"]
+[ext_resource type="PackedScene" path="res://Scenes/debug_menu.tscn" id="17_debug"]
+[ext_resource type="PackedScene" path="res://Scenes/jumpscare.tscn" id="20_jumpscare"]
+[ext_resource type="PackedScene" path="res://Scenes/Monsters/watok.tscn" id="21_watok"]
+[ext_resource type="PackedScene" path="res://Scenes/Monsters/stefos.tscn" id="22_stefos"]
+[ext_resource type="PackedScene" path="res://Scenes/Monsters/hall_figure.tscn" id="23_hall"]
+[ext_resource type="PackedScene" path="res://Scenes/Monsters/shade_figure.tscn" id="24_shade"]
+
+[sub_resource type="ShaderMaterial" id="SkyMat_night"]
+shader = ExtResource("5_sky")
+shader_parameter/zenith_color = Color(0.014389588, 0.012786101, 0.05843334, 1)
+shader_parameter/horizon_color = Color(0.0045534982, 0.0054652807, 0.010049594, 1)
+shader_parameter/ground_color = Color(0.002, 0.003, 0.006, 1)
+shader_parameter/star_scale = 150.0
+shader_parameter/star_density = 0.98
+shader_parameter/star_brightness = 3.2
+shader_parameter/star_size = 0.1
+shader_parameter/band_strength = 0.04
+shader_parameter/horizon_glow = 0.06
+shader_parameter/moon_direction = Vector3(-0.99682, 0.03839, -0.06971)
+shader_parameter/moon_color = Color(0.93, 0.95, 0.88, 1)
+shader_parameter/moon_radius = 0.028
+shader_parameter/moon_brightness = 2.6
+shader_parameter/moon_texture = ExtResource("9_moon")
+shader_parameter/moon_texture_fill = 1.0
+shader_parameter/pole_axis = Vector3(0, 0.745, -0.667)
+shader_parameter/sky_rotation = 0.0
+shader_parameter/dawn_color = Color(0.12, 0.17, 0.3, 1)
+shader_parameter/dawn_strength = 0.0
+shader_parameter/simple_sky = false
+
+[sub_resource type="Sky" id="Sky_night"]
+sky_material = SubResource("SkyMat_night")
+
+[sub_resource type="Environment" id="Environment_night"]
+background_mode = 2
+background_color = Color(0.01, 0.015, 0.03, 1)
+sky = SubResource("Sky_night")
+ambient_light_energy = 0.09
+reflected_light_source = 2
+tonemap_mode = 3
+tonemap_agx_contrast = 1.35
+glow_enabled = true
+glow_intensity = 0.85
+glow_bloom = 0.12
+fog_enabled = true
+fog_light_color = Color(0, 0, 0, 1)
+fog_light_energy = 0.25
+fog_sun_scatter = 0.05
+fog_sky_affect = 0.5
+volumetric_fog_enabled = true
+volumetric_fog_density = 0.0135
+adjustment_enabled = true
+adjustment_contrast = 1.1
+adjustment_saturation = 0.82
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vignette"]
+shader = ExtResource("3_vignette")
+shader_parameter/strength = 0.6
+shader_parameter/radius = 0.4
+shader_parameter/softness = 0.5
+shader_parameter/tint = Color(0, 0, 0, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_view_normal"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+bg_color = Color(0.02745098, 0.03137255, 0.03529412, 0.55)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.43, 0.45, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_view_hover"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+bg_color = Color(0.9, 0.91, 0.92, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.9, 0.91, 0.92, 1)
+
+[sub_resource type="StyleBoxFlat" id="SB_view_pressed"]
+content_margin_left = 16.0
+content_margin_right = 16.0
+bg_color = Color(0.42, 0.43, 0.45, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.42, 0.43, 0.45, 1)
+
+[sub_resource type="Theme" id="Theme_view"]
+Button/colors/font_color = Color(0.88, 0.89, 0.9, 1)
+Button/colors/font_focus_color = Color(0.88, 0.89, 0.9, 1)
+Button/colors/font_hover_color = Color(0.03, 0.031, 0.035, 1)
+Button/colors/font_pressed_color = Color(0.03, 0.031, 0.035, 1)
+Button/font_sizes/font_size = 15
+Button/styles/focus = SubResource("SB_view_normal")
+Button/styles/hover = SubResource("SB_view_hover")
+Button/styles/normal = SubResource("SB_view_normal")
+Button/styles/pressed = SubResource("SB_view_pressed")
+
+[node name="Main" type="Node3D" unique_id=303505835]
+script = ExtResource("12_optimizer")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=413561014]
+environment = SubResource("Environment_night")
+
+[node name="SchoolMap" parent="." unique_id=1709211487 instance=ExtResource("1_map")]
+
+[node name="WindowSpawn" type="Marker3D" parent="." unique_id=1037529184]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 1.1, -2)
+
+[node name="StefosSpawn" type="Marker3D" parent="." unique_id=2100000001]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.94, -4.1)
+
+[node name="HallSpawn" type="Marker3D" parent="." unique_id=2100000003]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 1.05, 2)
+
+[node name="ShadeSpawn" type="Marker3D" parent="." unique_id=2100000006]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.02, -4.1)
+
+[node name="Watok" parent="." unique_id=1493375126 instance=ExtResource("21_watok")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 1.1, -2)
+
+[node name="Stefos" parent="." unique_id=2100000010 instance=ExtResource("22_stefos")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.94, -4.1)
+
+[node name="HallFigure" parent="." unique_id=2100000011 instance=ExtResource("23_hall")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 1.05, 2)
+
+[node name="ShadeFigure" parent="." unique_id=2100000012 instance=ExtResource("24_shade")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.02, -4.1)
+
+[node name="Player" parent="." unique_id=1321565116 instance=ExtResource("2_player")]
+process_mode = 4
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 1.38, 1.6199999)
+look_enabled = false
+
+[node name="ViewSpots" type="Node3D" parent="." unique_id=1447250931]
+
+[node name="Desk" type="Marker3D" parent="ViewSpots" unique_id=2010431738]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 1.38, 1.62)
+
+[node name="Window" type="Marker3D" parent="ViewSpots" unique_id=1087400124]
+transform = Transform3D(0.18714562, -0.06469755, 0.9801994, 0.050145514, 0.997157, 0.05624275, -0.98105145, 0.038627017, 0.18985784, -5.3235087, 1.38, -1.5428578)
+
+[node name="Hall" type="Marker3D" parent="ViewSpots" unique_id=1642358108]
+transform = Transform3D(0.8660254, -0.030419743, -0.49907377, 0, 0.99814755, -0.060839485, 0.5, 0.05268854, 0.8644211, 6.348835, 1.38, 2.1)
+
+[node name="MenuCamera" type="Camera3D" parent="." unique_id=1889904413]
+transform = Transform3D(0.6155079, 0, -0.7881307, 0, 1, 0, 0.78813076, 0, 0.6155079, -13.049383, 1.22, 4.750998)
+current = true
+fov = 40.0
+size = 0.001
+
+[node name="JumpscareCamera" type="Camera3D" parent="." unique_id=2100000031 groups=["jumpscare_camera"]]
+current = false
+fov = 70.0
+
+[node name="UI" type="CanvasLayer" parent="." unique_id=563690830]
+process_mode = 3
+script = ExtResource("4_ui")
+
+[node name="Vignette" type="ColorRect" parent="UI" unique_id=495947959]
+material = SubResource("ShaderMaterial_vignette")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Hint" type="Label" parent="UI" unique_id=2100000013]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -84.0
+offset_bottom = -46.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.82, 0.85, 0.9, 1)
+theme_override_font_sizes/font_size = 16
+text = "Aim with the mouse  •  Hold F for the flashlight  •  Flash any intruder"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Ending" type="Control" parent="UI" unique_id=2100000015]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="ColorRect" parent="UI/Ending" unique_id=2100000016]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.004, 0.005, 0.007, 0.96)
+
+[node name="Center" type="VBoxContainer" parent="UI/Ending" unique_id=2100000017]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="UI/Ending/Center" unique_id=2100000018]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.86, 0.88, 0.8, 1)
+theme_override_font_sizes/font_size = 64
+text = "6:00 AM"
+horizontal_alignment = 1
+
+[node name="Note" type="Label" parent="UI/Ending/Center" unique_id=2100000019]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.57, 0.6, 1)
+theme_override_font_sizes/font_size = 20
+text = "You survived the night"
+horizontal_alignment = 1
+
+[node name="Spacer" type="Control" parent="UI/Ending/Center" unique_id=2100000020]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+
+[node name="Return" type="Button" parent="UI/Ending/Center" unique_id=2100000021]
+custom_minimum_size = Vector2(240, 46)
+layout_mode = 2
+size_flags_horizontal = 4
+theme_override_colors/font_color = Color(0.88, 0.89, 0.9, 1)
+theme_override_colors/font_focus_color = Color(0.88, 0.89, 0.9, 1)
+theme_override_colors/font_hover_color = Color(0.03, 0.031, 0.035, 1)
+theme_override_font_sizes/font_size = 17
+text = "Main Menu"
+
+[node name="ViewHotspots" type="CanvasLayer" parent="." unique_id=1905044173]
+process_mode = 3
+script = ExtResource("8_views")
+
+[node name="Root" type="Control" parent="ViewHotspots" unique_id=1748259918]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme = SubResource("Theme_view")
+
+[node name="DeskHotspot" type="Button" parent="ViewHotspots/Root" unique_id=1204553817]
+custom_minimum_size = Vector2(188, 44)
+layout_mode = 0
+offset_right = 188.0
+offset_bottom = 44.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "Back"
+
+[node name="WindowHotspot" type="Button" parent="ViewHotspots/Root" unique_id=1389902951]
+custom_minimum_size = Vector2(188, 44)
+layout_mode = 0
+offset_right = 188.0
+offset_bottom = 44.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "Window"
+
+[node name="HallHotspot" type="Button" parent="ViewHotspots/Root" unique_id=708047441]
+custom_minimum_size = Vector2(188, 44)
+layout_mode = 0
+offset_right = 188.0
+offset_bottom = 44.0
+focus_mode = 0
+mouse_default_cursor_shape = 2
+text = "Hall"
+
+[node name="NightClock" type="Node" parent="." unique_id=1962007428]
+script = ExtResource("7_clock")
+
+[node name="GameManager" type="Node" parent="." unique_id=2100000022]
+script = ExtResource("15_manager")
+
+[node name="Menu" parent="." unique_id=1379055063 instance=ExtResource("6_menu")]
+
+[node name="DebugMenu" parent="." unique_id=229077935 instance=ExtResource("17_debug")]
+
+[node name="Jumpscare" parent="." unique_id=2100000028 instance=ExtResource("20_jumpscare")]
+
+[connection signal="pressed" from="ViewHotspots/Root/DeskHotspot" to="ViewHotspots" method="_on_desk_hotspot_pressed"]
+[connection signal="pressed" from="ViewHotspots/Root/WindowHotspot" to="ViewHotspots" method="_on_window_hotspot_pressed"]
+[connection signal="pressed" from="ViewHotspots/Root/HallHotspot" to="ViewHotspots" method="_on_hall_hotspot_pressed"]

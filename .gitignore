@@ -1,0 +1,10 @@
+.godot/
+build/
+builds/
+*.tmp
+/tmp/
+/thumbs.db
+.DS_Store
+export_credentials.cfg
+*.keystore
+*.jks

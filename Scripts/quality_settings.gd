@@ -1,0 +1,349 @@
+extends Node
+
+signal changed
+
+enum Preset { MOBILE, LAPTOP, PC, CUSTOM }
+enum ShadowQuality { OFF, LOW, MEDIUM, HIGH }
+
+const AA_OFF := 0
+const AA_FXAA := 1
+const AA_SMAA := 2
+const AA_MSAA := 3
+const AA_TAA := 4
+
+const MSAA_VALUES := [Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_8X]
+const PRESET_NAMES := ["Mobile", "Laptop", "PC", "Custom"]
+const SHADOW_NAMES := ["Off", "Low", "Medium", "High"]
+const CUSTOM_KEYS := [
+	"render_scale",
+	"max_fps",
+	"shadows",
+	"glow",
+	"volumetric_fog",
+	"fog",
+	"mesh_lod",
+	"sky_detail",
+	"debanding",
+]
+
+const OPTIONS := {
+	"render_scale": {
+		"label": "Render Scale",
+		"names": ["50%", "60%", "70%", "80%", "90%", "100%"],
+		"values": [0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+	},
+	"max_fps": {
+		"label": "Frame Rate",
+		"names": ["30", "45", "60", "Unlimited"],
+		"values": [30, 45, 60, 0],
+	},
+	"shadows": {
+		"label": "Shadows",
+		"names": ["Off", "Low", "Medium", "High"],
+		"values": [ShadowQuality.OFF, ShadowQuality.LOW, ShadowQuality.MEDIUM, ShadowQuality.HIGH],
+	},
+	"glow": {
+		"label": "Glow",
+		"names": ["Off", "On"],
+		"values": [false, true],
+	},
+	"volumetric_fog": {
+		"label": "Volumetric Fog",
+		"names": ["Off", "On"],
+		"values": [false, true],
+	},
+	"fog": {
+		"label": "Fog",
+		"names": ["Off", "On"],
+		"values": [false, true],
+	},
+	"mesh_lod": {
+		"label": "Mesh Detail",
+		"names": ["Low", "Medium", "High"],
+		"values": [2.0, 1.0, 0.5],
+	},
+	"sky_detail": {
+		"label": "Sky Detail",
+		"names": ["Low", "High"],
+		"values": [0, 1],
+	},
+	"debanding": {
+		"label": "Debanding",
+		"names": ["Off", "On"],
+		"values": [false, true],
+	},
+}
+
+const PRESETS := {
+	Preset.MOBILE: {
+		"render_scale": 0.7,
+		"max_fps": 30,
+		"shadows": ShadowQuality.LOW,
+		"glow": false,
+		"volumetric_fog": false,
+		"fog": true,
+		"mesh_lod": 2.0,
+		"sky_detail": 0,
+		"debanding": false,
+		"aa_mode": AA_OFF,
+		"msaa": 1,
+	},
+	Preset.LAPTOP: {
+		"render_scale": 0.85,
+		"max_fps": 60,
+		"shadows": ShadowQuality.MEDIUM,
+		"glow": true,
+		"volumetric_fog": false,
+		"fog": true,
+		"mesh_lod": 1.0,
+		"sky_detail": 1,
+		"debanding": true,
+		"aa_mode": AA_FXAA,
+		"msaa": 1,
+	},
+	Preset.PC: {
+		"render_scale": 1.0,
+		"max_fps": 0,
+		"shadows": ShadowQuality.HIGH,
+		"glow": true,
+		"volumetric_fog": true,
+		"fog": true,
+		"mesh_lod": 0.5,
+		"sky_detail": 1,
+		"debanding": true,
+		"aa_mode": AA_MSAA,
+		"msaa": 1,
+	},
+}
+
+var preset: int = Preset.PC
+var values: Dictionary = {}
+
+
+func _ready() -> void:
+	reset_to_default()
+
+
+func is_mobile() -> bool:
+	return OS.has_feature("mobile")
+
+
+func default_preset() -> int:
+	return Preset.MOBILE if is_mobile() else Preset.PC
+
+
+func reset_to_default() -> void:
+	preset = default_preset()
+	values = PRESETS[preset].duplicate(true)
+	_sanitize()
+
+
+func select_preset(index: int) -> void:
+	preset = clampi(index, Preset.MOBILE, Preset.CUSTOM)
+	if preset != Preset.CUSTOM:
+		values = PRESETS[preset].duplicate(true)
+	_sanitize()
+	apply()
+	changed.emit()
+
+
+func set_value(key: String, value: Variant) -> void:
+	values[key] = value
+	preset = Preset.CUSTOM
+	_sanitize()
+	apply()
+	changed.emit()
+
+
+func set_option_index(key: String, index: int) -> void:
+	var option: Dictionary = OPTIONS[key]
+	var option_values: Array = option["values"]
+	set_value(key, option_values[clampi(index, 0, option_values.size() - 1)])
+
+
+func option_index(key: String) -> int:
+	var option: Dictionary = OPTIONS[key]
+	var option_values: Array = option["values"]
+	var current: Variant = values.get(key)
+	for index in option_values.size():
+		if _same(option_values[index], current):
+			return index
+	return 0
+
+
+func apply() -> void:
+	if not is_inside_tree():
+		return
+	var viewport := get_viewport()
+	if viewport != null:
+		viewport.scaling_3d_scale = float(values["render_scale"])
+		viewport.mesh_lod_threshold = float(values["mesh_lod"])
+		viewport.use_debanding = bool(values["debanding"])
+		var aa_mode: int = int(values["aa_mode"])
+		match aa_mode:
+			AA_FXAA:
+				viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_FXAA
+			AA_SMAA:
+				viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_SMAA
+			_:
+				viewport.screen_space_aa = Viewport.SCREEN_SPACE_AA_DISABLED
+		viewport.msaa_3d = (
+			MSAA_VALUES[int(values["msaa"])]
+			if aa_mode == AA_MSAA
+			else Viewport.MSAA_DISABLED
+		)
+		viewport.use_taa = aa_mode == AA_TAA
+		if "positional_shadow_atlas_size" in viewport:
+			viewport.positional_shadow_atlas_size = _shadow_atlas_size()
+		if "positional_shadow_atlas_16_bits" in viewport:
+			viewport.positional_shadow_atlas_16_bits = int(values["shadows"]) <= ShadowQuality.MEDIUM
+	Engine.max_fps = int(values["max_fps"])
+	_apply_shadow_atlas()
+	var tree := get_tree()
+	if tree == null:
+		return
+	var scene := tree.current_scene
+	if scene == null:
+		return
+	_apply_environment(scene)
+	_apply_lights(scene)
+	_apply_clock(scene)
+
+
+func load_from_config(config: ConfigFile) -> void:
+	if config.has_section("quality"):
+		preset = clampi(int(config.get_value("quality", "preset", default_preset())), Preset.MOBILE, Preset.CUSTOM)
+		var base_preset: int = preset if preset != Preset.CUSTOM else Preset.PC
+		values = PRESETS[base_preset].duplicate(true)
+		for key in values.keys():
+			if config.has_section_key("quality", str(key)):
+				values[key] = config.get_value("quality", key)
+		_sanitize()
+	elif config.has_section("aa"):
+		reset_to_default()
+		values["aa_mode"] = int(config.get_value("aa", "mode", values["aa_mode"]))
+		values["msaa"] = int(config.get_value("aa", "samples", values["msaa"]))
+		preset = Preset.CUSTOM
+		_sanitize()
+	else:
+		reset_to_default()
+	apply()
+
+
+func save_to_config(config: ConfigFile) -> void:
+	config.set_value("quality", "preset", preset)
+	for key in values.keys():
+		config.set_value("quality", str(key), values[key])
+
+
+func _sanitize() -> void:
+	if values.is_empty():
+		values = PRESETS[Preset.PC].duplicate(true)
+	values["render_scale"] = _closest_option("render_scale", float(values.get("render_scale", 0.7)))
+	values["max_fps"] = int(_closest_option("max_fps", float(values.get("max_fps", 60))))
+	values["shadows"] = clampi(int(values.get("shadows", ShadowQuality.HIGH)), ShadowQuality.OFF, ShadowQuality.HIGH)
+	values["glow"] = bool(values.get("glow", true))
+	values["volumetric_fog"] = bool(values.get("volumetric_fog", true))
+	values["fog"] = bool(values.get("fog", true))
+	values["mesh_lod"] = _closest_option("mesh_lod", float(values.get("mesh_lod", 1.0)))
+	values["sky_detail"] = clampi(int(values.get("sky_detail", 1)), 0, 1)
+	values["debanding"] = bool(values.get("debanding", true))
+	values["aa_mode"] = clampi(int(values.get("aa_mode", AA_OFF)), AA_OFF, AA_TAA)
+	values["msaa"] = clampi(int(values.get("msaa", 0)), 0, MSAA_VALUES.size() - 1)
+	if is_mobile():
+		if int(values["aa_mode"]) == AA_TAA:
+			values["aa_mode"] = AA_OFF
+		if int(values["msaa"]) > 1:
+			values["msaa"] = 1
+
+
+func _closest_option(key: String, value: float) -> float:
+	var option: Dictionary = OPTIONS[key]
+	var best: float = float(option["values"][0])
+	var best_distance := INF
+	for candidate in option["values"]:
+		var distance := absf(float(candidate) - value)
+		if distance < best_distance:
+			best_distance = distance
+			best = float(candidate)
+	return best
+
+
+func _same(a: Variant, b: Variant) -> bool:
+	if typeof(a) == TYPE_FLOAT or typeof(b) == TYPE_FLOAT:
+		return is_equal_approx(float(a), float(b))
+	return a == b
+
+
+func _shadow_atlas_size() -> int:
+	match int(values["shadows"]):
+		ShadowQuality.OFF:
+			return 1024
+		ShadowQuality.LOW:
+			return 1024
+		ShadowQuality.MEDIUM:
+			return 2048
+		_:
+			return 4096
+
+
+func _apply_shadow_atlas() -> void:
+	var size := _shadow_atlas_size()
+	if RenderingServer.has_method("directional_shadow_atlas_set_size"):
+		RenderingServer.directional_shadow_atlas_set_size(size, true)
+
+
+func _apply_environment(scene: Node) -> void:
+	var world := scene.get_node_or_null("WorldEnvironment") as WorldEnvironment
+	if world == null or world.environment == null:
+		return
+	var environment := world.environment
+	environment.glow_enabled = bool(values["glow"])
+	environment.volumetric_fog_enabled = bool(values["volumetric_fog"])
+	environment.fog_enabled = bool(values["fog"])
+	environment.ssao_enabled = false
+	environment.ssil_enabled = false
+	environment.sdfgi_enabled = false
+	var sky := environment.sky
+	if sky != null:
+		var high_sky: bool = int(values["sky_detail"]) > 0
+		sky.radiance_size = Sky.RADIANCE_SIZE_256 if high_sky else Sky.RADIANCE_SIZE_64
+		sky.process_mode = Sky.PROCESS_MODE_AUTOMATIC if high_sky else Sky.PROCESS_MODE_INCREMENTAL
+		if sky.sky_material is ShaderMaterial:
+			(sky.sky_material as ShaderMaterial).set_shader_parameter("simple_sky", not high_sky)
+
+
+func _apply_lights(scene: Node) -> void:
+	var quality: int = int(values["shadows"])
+	var directional := scene.get_node_or_null("SchoolMap/Lights/Moonlight") as DirectionalLight3D
+	if directional != null:
+		directional.shadow_enabled = quality >= ShadowQuality.LOW
+		directional.directional_shadow_max_distance = [0.0, 30.0, 45.0, 60.0][quality]
+		directional.directional_shadow_mode = (
+			DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			if quality <= ShadowQuality.MEDIUM
+			else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
+		)
+	var lights := scene.get_node_or_null("SchoolMap/Lights")
+	if lights != null:
+		for child in lights.get_children():
+			if child is OmniLight3D:
+				var omni := child as OmniLight3D
+				omni.shadow_enabled = quality >= ShadowQuality.HIGH
+				omni.omni_shadow_mode = (
+					OmniLight3D.SHADOW_DUAL_PARABOLOID
+					if quality < ShadowQuality.HIGH
+					else OmniLight3D.SHADOW_CUBE
+				)
+	var flashlight := get_tree().get_first_node_in_group("flashlight")
+	if flashlight != null and flashlight.has_method("get_beam"):
+		var beam := flashlight.get_beam() as SpotLight3D
+		if beam != null:
+			beam.shadow_enabled = quality >= ShadowQuality.MEDIUM
+			beam.light_volumetric_fog_energy = 1.2 if bool(values["volumetric_fog"]) else 0.0
+
+
+func _apply_clock(scene: Node) -> void:
+	var clock := scene.get_node_or_null("NightClock")
+	if clock != null and "apply_interval" in clock:
+		clock.set("apply_interval", 0.25 if int(values["sky_detail"]) == 0 else 0.05)

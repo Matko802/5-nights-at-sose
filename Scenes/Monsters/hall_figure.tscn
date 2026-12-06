@@ -1,0 +1,17 @@
+[gd_scene format=3 uid="uid://cnjrxp5208xpw"]
+
+[ext_resource type="Script" uid="uid://befssurpic27f" path="res://Scripts/threat.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://iafj0jnnm5hv" path="res://Assets/Textures/window_figure.png" id="2_texture"]
+
+[node name="HallFigure" type="Sprite3D" unique_id=1501909958]
+cast_shadow = 0
+modulate = Color(0.5, 0.54, 0.62, 1)
+pixel_size = 0.0011
+billboard = 2
+texture = ExtResource("2_texture")
+script = ExtResource("1_script")
+spawn_spot_path = NodePath("../HallSpawn")
+location_label = "The Hallway"
+life_hours = 0.24
+fade_seconds = 0.5
+flash_max_distance = 8.0

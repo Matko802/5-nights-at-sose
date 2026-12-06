@@ -1,0 +1,100 @@
+[gd_scene format=3 uid="uid://b2xkb27hfsvbo"]
+
+[ext_resource type="Script" uid="uid://b8y84gl61ds6a" path="res://Scripts/player_look.gd" id="1_look"]
+[ext_resource type="PackedScene" uid="uid://ciu3qg3r1te62" path="res://Scenes/flashlight.tscn" id="2_flashlight"]
+
+[sub_resource type="Animation" id="Animation_walk"]
+resource_name = "walk"
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:walk_progress")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.28, 0.5, 0.72, 0.9, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [0.0, 0.03, 0.24, 0.5, 0.76, 0.97, 1.0]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Head:rotation")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.18, 0.35, 0.5, 0.65, 0.82, 1),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(-0.06, 0, 0), Vector3(-0.06, 0.01, 0.014), Vector3(-0.06, 0, 0), Vector3(-0.06, -0.01, -0.014), Vector3(-0.06, 0, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_walk"]
+_data = {
+&"walk": SubResource("Animation_walk")
+}
+
+[sub_resource type="Animation" id="Animation_breath"]
+resource_name = "breath"
+length = 3.7
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Head:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.925, 1.85, 2.775, 3.7),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0, 0.006, 0), Vector3(0, 0, 0), Vector3(0, -0.006, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_run"]
+resource_name = "run"
+length = 0.72
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Head:position")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.09, 0.18, 0.27, 0.36, 0.45, 0.54, 0.63, 0.72),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Vector3(0, 0, 0), Vector3(0.005, 0.009, 0), Vector3(0.007, 0.018, 0), Vector3(0.005, 0.009, 0), Vector3(0, 0, 0), Vector3(-0.005, 0.009, 0), Vector3(-0.007, 0.018, 0), Vector3(-0.005, 0.009, 0), Vector3(0, 0, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_motion"]
+_data = {
+&"breath": SubResource("Animation_breath"),
+&"run": SubResource("Animation_run")
+}
+
+[node name="Player" type="Node3D" unique_id=377191553]
+script = ExtResource("1_look")
+
+[node name="Head" type="Node3D" parent="." unique_id=2044040076]
+
+[node name="Camera3D" type="Camera3D" parent="Head" unique_id=760339569]
+fov = 70.0
+
+[node name="Flashlight" parent="Head/Camera3D" unique_id=676193969 instance=ExtResource("2_flashlight")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4505806e-06, 5.9604645e-08, -0.0008574724)
+
+[node name="WalkPlayer" type="AnimationPlayer" parent="." unique_id=1269780345]
+libraries/ = SubResource("AnimationLibrary_walk")
+
+[node name="MotionPlayer" type="AnimationPlayer" parent="." unique_id=1479883905]
+libraries/ = SubResource("AnimationLibrary_motion")
+
+[node name="Footsteps" type="AudioStreamPlayer3D" parent="." unique_id=780583492]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -1.25, 0)
+unit_size = 4.0
+max_distance = 20.0
+
+[connection signal="animation_finished" from="WalkPlayer" to="." method="_on_animation_finished"]

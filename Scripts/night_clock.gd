@@ -1,0 +1,142 @@
+extends Node
+
+signal hour_changed(hour: int)
+signal night_finished
+signal night_started
+
+const START_HOUR := 0.0
+const END_HOUR := 6.0
+const SKY_DEGREES_PER_HOUR := 15.0
+
+const MOON_START_AZIMUTH := 274.0
+const MOON_START_ALTITUDE := 2.2
+const MOON_END_AZIMUTH := 267.0
+const MOON_END_ALTITUDE := 1.0
+
+const DAWN_START_HOUR := 4.5
+const DAWN_MAX_STRENGTH := 0.08
+
+@export var seconds_per_game_minute: float = 2.0
+@export var apply_interval: float = 0.05
+@export var world_environment_path: NodePath = ^"../WorldEnvironment"
+@export var moonlight_path: NodePath = ^"../SchoolMap/Lights/Moonlight"
+@export var digital_clock_path: NodePath = ^"../SchoolMap/Props/Decor/DigitalClock"
+
+var time_hours: float = START_HOUR
+var running: bool = false
+
+var _environment: Environment = null
+var _sky_material: ShaderMaterial = null
+var _moonlight: DirectionalLight3D = null
+var _clock_screen_material: ShaderMaterial = null
+var _last_hour: int = -1
+var _apply_accum: float = 0.0
+
+var _base_ambient_energy: float = 0.09
+var _base_fog_color: Color = Color(0.014, 0.022, 0.04)
+var _base_fog_energy: float = 0.25
+var _dawn_fog_color: Color = Color(0.035, 0.05, 0.09)
+
+
+func _ready() -> void:
+	_resolve_nodes()
+	if _environment != null:
+		_base_ambient_energy = _environment.ambient_light_energy
+		_base_fog_color = _environment.fog_light_color
+		_base_fog_energy = _environment.fog_light_energy
+	_apply()
+
+
+func _process(delta: float) -> void:
+	if not running:
+		return
+	var game_minutes := (END_HOUR - START_HOUR) * 60.0
+	var night_length_seconds := game_minutes * maxf(seconds_per_game_minute, 0.001)
+	var hours_per_second := (END_HOUR - START_HOUR) / night_length_seconds
+	time_hours = minf(time_hours + delta * hours_per_second, END_HOUR)
+	_apply_accum += delta
+	if _apply_accum >= apply_interval:
+		_apply_accum = 0.0
+		_apply()
+	if time_hours >= END_HOUR - 0.0001:
+		running = false
+		_apply()
+		night_finished.emit()
+
+
+func start_night() -> void:
+	time_hours = START_HOUR
+	_last_hour = -1
+	_apply_accum = 0.0
+	running = true
+	_apply()
+	night_started.emit()
+
+
+func reset_night() -> void:
+	running = false
+	time_hours = START_HOUR
+	_last_hour = -1
+	_apply_accum = 0.0
+	_apply()
+	night_started.emit()
+
+
+func set_time(hours: float) -> void:
+	time_hours = clampf(hours, START_HOUR, END_HOUR)
+	_apply_accum = 0.0
+	_apply()
+
+
+func _resolve_nodes() -> void:
+	var world_environment := get_node_or_null(world_environment_path) as WorldEnvironment
+	if world_environment != null and world_environment.environment != null:
+		_environment = world_environment.environment
+		var sky := _environment.sky
+		if sky != null:
+			_sky_material = sky.sky_material as ShaderMaterial
+	_moonlight = get_node_or_null(moonlight_path) as DirectionalLight3D
+	var digital_clock := get_node_or_null(digital_clock_path)
+	if digital_clock != null:
+		var screen := digital_clock.get_node_or_null("Screen") as MeshInstance3D
+		if screen != null:
+			_clock_screen_material = screen.material_override as ShaderMaterial
+
+
+func _apply() -> void:
+	var t := clampf(time_hours, START_HOUR, END_HOUR)
+	var dawn := smoothstep(DAWN_START_HOUR, END_HOUR, t)
+	var moon_direction := _moon_direction(t)
+	var elapsed := t - START_HOUR
+
+	if _sky_material != null:
+		_sky_material.set_shader_parameter("sky_rotation", deg_to_rad(SKY_DEGREES_PER_HOUR * elapsed))
+		_sky_material.set_shader_parameter("moon_direction", moon_direction)
+		_sky_material.set_shader_parameter("dawn_strength", dawn * DAWN_MAX_STRENGTH)
+		_sky_material.set_shader_parameter("horizon_glow", lerpf(0.06, 0.1, dawn))
+
+	if _environment != null:
+		_environment.ambient_light_energy = lerpf(_base_ambient_energy, _base_ambient_energy * 1.35, dawn)
+		_environment.fog_light_color = _base_fog_color.lerp(_dawn_fog_color, dawn)
+		_environment.fog_light_energy = lerpf(_base_fog_energy, _base_fog_energy * 1.3, dawn)
+
+	if _moonlight != null:
+		var light_direction := -moon_direction
+		var basis := Basis.looking_at(light_direction, Vector3.UP)
+		_moonlight.global_transform = Transform3D(basis, _moonlight.global_position)
+
+	if _clock_screen_material != null:
+		_clock_screen_material.set_shader_parameter("time_minutes", t * 60.0)
+
+	var whole_hour := int(floor(t))
+	if whole_hour != _last_hour:
+		_last_hour = whole_hour
+		hour_changed.emit(whole_hour)
+
+
+func _moon_direction(t: float) -> Vector3:
+	var progress := (t - START_HOUR) / (END_HOUR - START_HOUR)
+	var azimuth := deg_to_rad(lerpf(MOON_START_AZIMUTH, MOON_END_AZIMUTH, progress))
+	var altitude := deg_to_rad(lerpf(MOON_START_ALTITUDE, MOON_END_ALTITUDE, progress))
+	var horizontal := cos(altitude)
+	return Vector3(sin(azimuth) * horizontal, sin(altitude), -cos(azimuth) * horizontal).normalized()

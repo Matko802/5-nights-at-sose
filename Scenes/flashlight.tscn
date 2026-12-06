@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://ciu3qg3r1te62"]
+
+[ext_resource type="Script" uid="uid://ngwoiqpxre8i" path="res://Scripts/flashlight.gd" id="1_script"]
+[ext_resource type="PackedScene" uid="uid://dyu0n7lq6eck2" path="res://Assets/Models/flashlight/flashlight.glb" id="2_model"]
+[ext_resource type="AudioStream" path="res://Assets/Audio/Lights/flashlight_toggle.ogg" id="3_click"]
+
+[node name="Flashlight" type="Node3D" unique_id=308497215 groups=["flashlight"]]
+script = ExtResource("1_script")
+
+[node name="Model" parent="." unique_id=577074331 instance=ExtResource("2_model")]
+transform = Transform3D(0.98130685, 0.13908833, -0.1330089, -0.13300888, 0.98966485, 0.053592682, 0.13908835, -0.034899503, 0.98966485, 0.22, -0.15, -0.21)
+
+[node name="Beam" type="SpotLight3D" parent="." unique_id=1616724843]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.294, -0.193, -0.46800002)
+light_color = Color(1, 0.94, 0.82, 1)
+light_energy = 5.0
+light_volumetric_fog_energy = 1.2
+shadow_enabled = true
+spot_range = 30.0
+spot_angle_attenuation = 0.65
+
+[node name="Click" type="AudioStreamPlayer" parent="." unique_id=1883535010]
+stream = ExtResource("3_click")
+volume_db = 0.0

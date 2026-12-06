@@ -1,0 +1,252 @@
+# 5 Nights at SOŠE
+
+FNAF-style night game set in a school. Current build: look-only prototype (you sit at a desk in a classroom and can only look around).
+
+## Download
+
+| Platform | File | Requirements |
+| --- | --- | --- |
+| Android | [5-Nights-at-SOSE-Android-arm64.apk](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Android-arm64.apk) | Android 8+, arm64 |
+| Windows | [5-Nights-at-SOSE-Windows-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Windows-x86_64.zip) | Windows 10/11, x64 |
+| Linux | [5-Nights-at-SOSE-Linux-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Linux-x86_64.zip) | x86_64 Linux |
+
+On Linux, unpack the zip and make the game executable:
+
+```bash
+unzip 5-Nights-at-SOSE-Linux-x86_64.zip
+chmod +x 5-nights-at-sose.x86_64
+./5-nights-at-sose.x86_64
+```
+
+## What's new in v0.0.1
+
+- First public release.
+- The jumpscare now happens in the 3D scene: the camera flies to the monster and zooms onto its head instead of showing a flat picture over the game.
+- The scream is the new `Assets/Audio/jumpscare.ogg`.
+- Watok, Stefos, the hall figure and the shade each have exactly one spawn point, and Stefos walks, turns and attacks with the flashlight window.
+
+## Controls
+
+- **Mouse** — push the cursor into the left or right side of the screen to pan. The wide dead zone in the middle keeps the camera still, so only the sides react: the further out the cursor is, the faster the camera turns (joystick-style). The cursor is never captured or locked.
+- **Window / Hall / Back** — 2D click areas that float in the direction of a spot you can stand at. Clicking one walks the player there, turns the view onto the spot and holds it; only `Back` is shown while at the window or the hall, so one click returns you to the desk. The `Back` label is hidden until you look toward the desk. While walking the camera first turns toward the direction of travel, follows the route, and eases onto the spot's facing as it arrives, so walking back to the desk turns you around instead of sliding backwards.
+- **Left / Right arrows** (or A / D once mapped) — turn without the mouse
+- **F (hold)** — raise the handheld flashlight and keep its beam on; release to lower it. The model is always the one in the player's hand, so it draws up into view instead of toggling an invisible light
+- **Touch (Android)** — drag anywhere to look around; hold the on-screen `Flashlight` button to use the light and `Pause` pauses
+- **Performance overlay** — press `F3` to toggle a lightweight on-screen readout with FPS, frame time, 1%/0.1% lows, GPU/CPU time, draw calls, primitives and the GPU/screen info
+- **Esc** — pause menu (press again to resume)
+- **F11** — toggle borderless fullscreen (desktop only)
+
+## Structure
+
+- `Scenes/main.tscn` — entry scene: night environment, map, player, vignette/hint UI, menu instance
+- `Scenes/Monsters/` — one dedicated scene per enemy: `watok.tscn`, `stefos.tscn`, `hall_figure.tscn`, `shade_figure.tscn`. Each instance owns exactly one spawn marker (`WindowSpawn`, `StefosSpawn`, `HallSpawn`, `ShadeSpawn`) in `main.tscn`
+- `Scenes/jumpscare.tscn` — screen-flash and scream overlay used by the in-scene jumpscare
+- `Scenes/menu.tscn` — main menu / pause menu scene (standard `Control`, `Panel`, `VBoxContainer`, `Button` nodes with a `Theme`)
+- `Scenes/player.tscn` — player head with camera and the keyframed `walk` / `breath` `AnimationPlayer`, uses `Scripts/player_look.gd`
+- `Scripts/player_look.gd` — FNAF 4-style camera: cursor-position joystick pan, walking to a spot, breathing sway
+- `Scripts/view_hotspots.gd` — the `Window` / `Hall` / `Back` 2D click areas, placed from the `ViewSpots` markers
+- `Scripts/menu.gd` — drives the menu scene: state changes, pausing, focus
+- `Scripts/quality_settings.gd` — `QualitySettings` autoload: quality presets, per-setting overrides, persistence and live application of renderer/shadow/sky options
+- `Scripts/debug_menu.gd` — `F3` performance overlay: FPS, frame time, 1%/0.1% lows, GPU/CPU time, draw calls, primitives, GPU name and screen info
+- `Assets/map.tscn` — classroom + hallway and the outside night scene, grouped by purpose: `Architecture` (`Classroom`, `Hallway`, `Windows` → `WindowA` / `WindowB`), `Props`, `Lights`, `Exterior` (`Ground`, `Fence`, `Forest` → `Trees` / `Pines` / `Shrubs` / `GroundCover` / `Debris`), `Audio`. Each window is one `Node3D` holding its frame, mullion, cross, glass, sill, rod and curtains, so moving that node moves the whole window. The left wall is a `CSGCombiner3D` (`Architecture/Classroom/WallLeft`) whose two window openings are `CSGBox3D` nodes with `operation = SUBTRACTION`, so the holes are cut out of one solid wall instead of being built from wall segments
+- `Assets/Props/locker.tscn` — hallway locker prop
+- `Assets/Props/iron_fence.tscn` — 2.4 m wrought-iron fence panel (instanced along the yard)
+- `Assets/Audio/` — looping night ambience (wind + crickets), played positionally at the windows, plus `Assets/Audio/Monsters/watok_appear.ogg` for Watok, `Assets/Audio/Lights/flashlight_toggle.ogg` for the handheld flashlight and `Assets/Audio/jumpscare.ogg` for the jumpscare scream
+- `Assets/Models/` — CC0 furniture/props (Poly Haven glTF), the CC0 classroom curtains (`Assets/Models/curtains/`, Polygonal Mind), pine saplings (`Assets/Models/pine_sapling_small/`), plus the original Blender-made digital clock in `Assets/Models/digital_clock/`
+- `Assets/Props/grass_card.tscn` — crossed billboard grass card used to scatter the yard (`Assets/Textures/grass_card.png`, CC0 OpenGameArt)
+- `Assets/Props/pine_tree_a.tscn`, `pine_tree_b.tscn`, `pine_tree_c.tscn` — three single-tree variants cut from the Poly Haven pine sapling, used for the pine grove behind the fence
+- `Assets/Props/digital_clock.tscn` — desk clock prop: the Blender model, the seven-segment screen quad and its green glow light
+- `Assets/Textures/` — CC0 PBR surface textures (Poly Haven), the lunar photograph used by the sky shader, plus the enemy PNGs (`window_figure.png`, `stefos.png`, `threat_placeholder.png`)
+- `CREDITS.md` — asset sources and licences
+- `Scripts/flicker_light.gd` — occasional fluorescent flicker on one ceiling light
+- `Scripts/night_clock.gd` — runs the 0:00–6:00 night, moves the sky and moonlight, and drives the classroom digital clock
+- `Scripts/stefos_ai.gd` — self-managed Stefos threat: appears at one spot, closes in every second he is unseen, avoids furniture and walls, retreats from the flashlight and jumpscares at contact
+- `Scripts/jumpscare.gd` — white flash and scream overlay that frames the in-scene jumpscare
+- `Scripts/jumpscare_camera.gd` — moves a dedicated camera to the monster and zooms onto its head while it shakes
+- `Assets/Shaders/digital_clock.gdshader` — seven-segment display for the classroom digital clock
+- `Scripts/ui.gd` — shows the "push the cursor to the edges" hint for a few seconds after the night starts, then fades it out
+
+## Camera
+
+The camera sits on the player's head and never leaves it: the room is looked at by turning in place, FNAF 4-style. There is a wide dead zone through the middle of the screen where nothing happens; the sides are the only reactive part. Push the cursor into the left or right band and the camera turns that way, faster the further out it goes, until it hits the yaw limit; bring the cursor back to the middle and it stops. A second, wider dead zone keeps the vertical middle from tilting the view, so looking up or down only happens near the very top or bottom of the screen. Pan speed ramps in and out instead of snapping, and the cursor stays visible and unlocked.
+
+`ViewSpots` (under `Main`) holds three `Marker3D` nodes — `Desk`, `Window`, `Hall` — that define where the player stands and where they look. Each marker's position is the standing point; its `-Z` axis is the direction to face. Move or rotate a marker in the editor and both the walk and the on-screen `Window` / `Hall` / `Back` button follow it, so the spots can be retuned without touching the script.
+
+`ViewHotspots` is the 2D GUI layer. Each frame it projects each marker's world position into the current view, so a button sits exactly on the point it stands for (pinhole projection with the camera FOV). A marker whose direction is in view gets its button placed on it, and a marker just off-screen pins its button to the nearest screen edge. The whole layer hides while the player is walking, then reappears with `Back` when the walk ends. Clicking `Window` or `Hall` walks the player to that marker over a distance-based duration, tilts the view onto the marker's facing, and locks the camera there; `Back` walks to the desk and unlocks the look. Only the button for the spot you are already at stays visible (renamed `Back` at the window and hall), and it is itself hidden until you face the desk.
+
+The route is not a straight line: before walking, `ViewHotspots` builds a one-time navigation grid over the classroom floor from the desks' and furniture's mesh bounds, inflates each outline by `walk_clearance`, and runs `AStar2D` between the current position and the marker. The resulting cells are then simplified into a short polyline, and `Player.walk_path()` walks that polyline at constant speed. So the camera goes around the desk clusters instead of through them, while the `ViewSpots` markers stay the only authored points. The grid covers `room_min` to `room_max`; widen those if you push a marker outside the room.
+
+`walk_path()` rounds the polyline corners into short arcs and pre-samples a smoothed heading curve along the route. The camera turns toward that heading while walking and only eases onto the marker's authored facing near the end, which keeps the turn-around to the desk continuous instead of snapping at each corner. `WALK_CORNER_RADIUS`, `WALK_HEADING_STEP`, `WALK_HEADING_LOOK` and the two blend ranges in `_apply_walk_progress()` control how tight the arcs and the look-around are.
+
+## Tuning
+
+On the `Player` node:
+
+- `pan_speed_degrees` — turn speed at the screen edge
+- `pan_deadzone` — width of the still band in the middle; only beyond it do the sides react (fraction of the half-screen)
+- `pitch_deadzone` — same for looking up/down; keep it high so the middle of the screen does not tilt
+- `pan_response` — how fast the pan ramps up and stops
+- `yaw_limit_degrees` — how far left/right you can turn (set to 360 for free look)
+- `pitch_limit_degrees` — how far up/down you can look
+- `walk_speed` — metres per second used to time the walk to a clicked spot
+
+On the `AnimationPlayer` in `Scenes/player.tscn` (there are two: `WalkPlayer` and `MotionPlayer`):
+
+- `walk` (`WalkPlayer`) — the walk itself, one second long in the editor. `walk_progress` from 0 to 1 is keyframed with easing so the walk starts and stops smoothly; the script maps that to distance along the routed polyline. The same animation keyframes `Head:rotation`: a slight look down at the floor (about 3°) that eases in and out with the walk, plus a gentle roll/yaw sway, so the camera reads as a person holding a phone while jogging
+- `run` (`MotionPlayer`) — looping step bob, keyed on `Head:position`; two soft steps per loop with small amplitude. Keep the first and last keys equal so the loop has no seam
+- `breath` (`MotionPlayer`) — looping idle sway, keyed on `Head:position`
+- `speed_scale` of `walk` is set from `walk_speed` and the route length, so `walk` stays one second long in the editor but plays over the real walking time
+- `Head` is the node the sway and bob animate; `Camera3D` stays a child of it and only carries the player's look pitch, so the two never fight over the same property
+
+Keep the gait subtle: amplitudes around 0.01–0.02 m for position and a few hundredths of a radian for rotation read as smooth head bob. Anything much larger starts to feel like a shaking camera rather than walking.
+
+On the `ViewSpots` markers (`Desk`, `Window`, `Hall`):
+
+- position — where the player stands after clicking that spot
+- rotation — the direction to look (the marker's `-Z` axis)
+
+On the `ViewHotspots` node:
+
+- `lock_look_at_window` / `lock_look_at_hall` — freeze the view on arrival at that spot
+- `hide_within_meters` — how close counts as "already at this spot"
+- `start_font_size` / `move_font_size` — label size at the desk and while moving
+- `label_drop_degrees` — how far below the target the 2D label hangs
+- `edge_margin` — distance the labels keep from the screen edges
+- `walk_clearance` — how far the route keeps from every desk/furniture outline
+- `path_step` — navigation grid resolution; smaller finds tighter routes but builds slower
+- `room_min` / `room_max` — the floor rectangle the grid covers
+- `spot_clear_radius` — free circle around each `ViewSpots` marker, so a stand point can sit near a desk edge and still be reachable
+
+## Night clock
+
+The night runs from **0:00 to 6:00**. Each in-game minute lasts **2 real seconds**, so a full night is 12 real minutes. It starts when `Play` is pressed, freezes with the pause menu, and resets to 0:00 when you return to the main menu.
+
+The time is shown on a desk-standing digital clock on the teacher's desk (`SchoolMap/Props/Decor/DigitalClock`), angled toward the player's seat. The body is an original model built in Blender (`Assets/Models/digital_clock/`, generator script `make_digital_clock.py`); the seven-segment display is drawn by `Assets/Shaders/digital_clock.gdshader` from a single `time_minutes` uniform, so it reads `0:00` through `6:00` and the colon blinks at one in-game second per real second. There is no HUD clock.
+
+Outside, the stars and Milky Way rotate 15° per in-game hour around the celestial pole at Slovakia's latitude (about 49°N), and the moon slowly descends in the west with the `DirectionalLight3D` moonlight following it. This is a Slovak winter night in local time (CET, UTC+1), so 0:00–6:00 stays dark; a faint pre-dawn glow starts after 4:30, but at 6:00 the sun is still about 18° below the horizon (sunrise in late December is around 7:40), so there is no sunrise during the night.
+
+## Jumpscare
+
+Every active threat gives the player a five-second window (`jumpscare_seconds` on the simple threats, `jumpscare_grace_seconds` on Stefos) to hit it with the flashlight. If the window runs out, the jumpscare plays inside the 3D scene, not as a picture pasted over it: `Scripts/jumpscare_camera.gd` switches to the dedicated `JumpscareCamera`, flies it to where the monster is standing and zooms in on the monster's head with a narrow field of view and a short handheld shake. The monster never moves to the player; the player's view is pulled to the monster. `Scenes/jumpscare.tscn` adds the white flash and the scream on top. When the camera hold ends, the threat reports that it escaped, `GameManager` emits `lost`, and the existing game-over screen appears over the close-up. Flashing the threat during the window still ends the encounter normally.
+
+## Stefos
+
+`Stefos` (`Scenes/Monsters/stefos.tscn`) uses `Scripts/stefos_ai.gd` and the `Assets/Textures/stefos.png` sprite. It is a self-managed threat, not part of the scheduled encounter list. It has exactly one spawn marker, `StefosSpawn`, in front of the whiteboard. After a random 20–28 s delay it fades in there and gives chase.
+
+While Stefos is outside the player's camera frustum, he advances one step every real second (`step_seconds`, `step_distance`), each step landing with a loud footstep. The step follows an `AStar2D` grid built from the furniture and wall meshes, with each obstacle inflated by `body_radius`, so he routes around desks and cannot pass through scenery. As soon as the player looks at him the step timer resets and he holds still, so the way to survive is to keep him in view while you reposition.
+
+When he gets within `stop_distance` of the camera he stops and the five-second `jumpscare_grace_seconds` window starts; flashing him with the held flashlight retreats him and sends him back to hiding for `retreat_cooldown_seconds`. If the window runs out, the jumpscare plays and ends the night. The delays, step size, stop distance, grace, retreat cooldown, fade speed, flash tolerance and navigation bounds are all exported on the `Stefos` node.
+
+## Menu
+
+`Scenes/menu.tscn` is a standalone scene (`CanvasLayer` → `Root` Control) built entirely from
+standard nodes: a `Panel` with a `StyleBoxFlat` on the left and a `VBoxContainer` holding the
+title labels, two button groups (`MainButtons` for the main menu, `PauseButtons` for pause), a
+settings block and a confirmation block. Buttons are plain `Button` nodes styled by one `Theme`
+sub-resource: 1 px border, no corner radius, left-aligned text, and a solid off-white fill on
+hover.
+
+`Scripts/menu.gd` only switches state: it shows/hides the button groups, retitles the panel,
+toggles `get_tree().paused`, and enables/disables the player's look. Signals are wired in the
+scene, not in code.
+
+The tree is paused from the first frame, so the world does not run and the camera cannot be
+moved until `Play` is pressed. The menu has its own camera: `MenuCamera` in `Scenes/main.tscn`
+is the current `Camera3D` while the menu is up. The `Player` instance starts hidden and with
+`process_mode = DISABLED`, and its `Camera3D` is not current, so the player is not loaded into
+the game until `Play`. Audio players are switched to `PROCESS_MODE_ALWAYS` by the menu so the
+night ambience keeps playing behind the menu.
+
+`Play` unpauses the tree, makes the player's camera current and hands control to the player.
+`Esc` pauses and shows `Resume` / `Settings` / `Main Menu`, but it does **not** touch the camera:
+the player stays loaded and the paused frame stays on screen. Only the main menu uses
+`MenuCamera`; `Esc` again resumes.
+
+`Main Menu` swaps the buttons for a `Return to Main Menu?` confirmation with `Cancel` and
+`Return`; `Cancel` (or `Esc`) goes back to the pause menu, `Return` frees the player and restores
+`MenuCamera`.
+
+`Settings` opens the settings rows in place of the buttons (`Quality`, `Display`, `Anti-Aliasing`), from
+either the main menu or the pause menu, and `Back` returns to whichever one opened it.
+
+- **Quality** — `Mobile` / `Laptop` / `PC` / `Custom`. On Android the default is `Mobile`; on
+  desktop it is `PC`. Picking a preset applies the whole bundle immediately and updates every
+  option row below it. The individual rows are always shown: render scale, frame-rate cap,
+  shadows, glow, volumetric fog, fog, mesh detail, sky detail and debanding. Changing any
+  individual option switches the preset to `Custom` while keeping the other values.
+- **Display** — `Windowed` / `Borderless`, also toggled by `F11` at any time (the
+  `toggle_fullscreen` input action in `project.godot`); the dropdown follows the key. Hidden on
+  Android, where the app is always fullscreen.
+- **Anti-aliasing** — `Off` / `FXAA` / `SMAA` / `MSAA` / `TAA`. Selecting `MSAA` reveals a
+  `Samples` row (`2X` / `4X` / `8X`); every other mode hides that row. `TAA` and `8X` are
+  disabled on Android.
+
+Presets bundle viewport 3D scaling, `Engine.max_fps`, directional/omni/flashlight shadows and
+shadow-atlas size, glow, fog and volumetric fog, mesh LOD, sky radiance plus the sky shader's
+`simple_sky` fast path, and debanding. `Mobile` runs at 70% render scale, caps at 30 fps, keeps
+only low-resolution directional shadows and the cheap sky, and turns glow and volumetric fog off.
+
+Settings are written to `user://settings.cfg` whenever they change and read back at boot
+(`_load_settings`, `_save_settings`), so the preset, custom values, display mode, AA mode and
+MSAA sample count survive a restart.
+
+## Night outside
+
+The two classroom windows are real openings in the left wall with frames, mullions,
+transparent glass, and light CC0 curtain panels hanging from rods on both sides
+(`Assets/Models/curtains/`, from the Polygonal Mind CA World pack). Outside there is a
+moonlit forest ground, a wrought-iron fence with a cast-iron gate, broadleaf trees, a
+stand of pines behind the fence (`Exterior/Forest/Pines`) and about 120 crossed grass
+cards scattered across the yard (`Exterior/Forest/GroundCover`). The grass cards are two
+quads crossed in an X with an alpha-scissored CC0 photograph, so they stay cheap and read
+from every angle. The
+night sky is a procedural star field drawn by `Assets/Shaders/night_sky.gdshader` (gradient,
+faint Milky Way band, thousands of stars and the moon, all tweakable through its uniforms on
+the `Sky` material). The moon disc is sampled from a real lunar photograph
+(`Assets/Textures/moon.jpg`) through the `moon_texture` uniform instead of being drawn as a
+flat disc, so it shows actual maria and craters. It sits low over the yard (about 2° at
+midnight, descending toward the fence) and is visible through the windows when you look
+toward it (`moon_direction` on the material, `MOON_START_AZIMUTH` / `MOON_START_ALTITUDE`
+in `Scripts/night_clock.gd`). A dim blue
+`DirectionalLight3D` (`Lights/Moonlight`) provides the moonlight.
+
+The glass panes are colourless and almost fully transparent (`MatGlass`, alpha 0.06), so the
+windows read as open holes rather than a blue film.
+
+Night ambience is played by three `AudioStreamPlayer3D` nodes under `Audio` in
+`Assets/map.tscn`: two just outside the windows and one deeper in the forest. Adjust
+their `volume_db`, `unit_size` and `max_distance` to taste.
+
+## Mobile
+
+`project.godot` switches the renderer to `mobile` on mobile devices and enables
+`textures/vram_compression/import_etc2_astc`, so the same scene runs on Android without a
+Forward+ feature set. The `Android` preset in `export_presets.cfg` targets `arm64-v8a`,
+enables immersive fullscreen and exports to `build/5-nights-at-sose.apk`.
+
+On launch `QualitySettings` detects `OS.has_feature("mobile")` and starts on the `Mobile`
+preset (70% render scale, 30 fps cap, low shadows, no glow/volumetric fog, simple sky, mesh LOD
+2.0). Touch drag replaces the cursor-position pan, and the UI layer adds `Flashlight` and
+`Pause` buttons; Android's back gesture is routed through the menu's normal back handling. The
+`Settings` menu remains reachable from the pause screen, so a device that can handle more can
+switch to `Laptop`, `PC` or `Custom` and the choice is remembered in `user://settings.cfg`.
+
+Texture imports are capped at 1K/2K as authored; when the project is next opened in the editor,
+Godot reimports them with the ETC2/ASTC VRAM format because of the project setting.
+
+## Building
+
+The three release presets in `export_presets.cfg` are `Android` (arm64), `Linux` (x86_64) and `Windows` (x86_64). With the Godot 4.7 export templates installed:
+
+```bash
+godot --headless --path . --export-release "Linux" build/5-nights-at-sose.x86_64
+godot --headless --path . --export-release "Windows" build/5-nights-at-sose.exe
+godot --headless --path . --export-release "Android" build/5-nights-at-sose.apk
+```
+
+The Android export needs the Android SDK, a JDK and a keystore. Set `GODOT_ANDROID_KEYSTORE_RELEASE_PATH`, `GODOT_ANDROID_KEYSTORE_RELEASE_USER` and `GODOT_ANDROID_KEYSTORE_RELEASE_PASSWORD` to sign the APK. `.github/workflows/release.yml` builds all three on every `v*` tag and attaches them to the GitHub release.
+
+## Not implemented yet
+
+- Doors, security cameras and extra character/event audio
+- Walking collision with the walls: the route already steers around desks and furniture, but the room walls themselves are not in the navigation grid yet

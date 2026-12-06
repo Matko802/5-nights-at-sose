@@ -1,0 +1,100 @@
+[gd_scene format=3]
+
+[sub_resource type="BoxMesh" id="MeshBar"]
+size = Vector3(0.028, 1.8, 0.028)
+
+[sub_resource type="BoxMesh" id="MeshRail"]
+size = Vector3(2.4, 0.055, 0.045)
+
+[sub_resource type="BoxMesh" id="MeshPost"]
+size = Vector3(0.09, 2.35, 0.09)
+
+[sub_resource type="BoxMesh" id="MeshCap"]
+size = Vector3(0.13, 0.05, 0.13)
+
+[sub_resource type="StandardMaterial3D" id="MatIron"]
+albedo_color = Color(0.045, 0.05, 0.058, 1)
+metallic = 0.85
+roughness = 0.42
+
+[node name="IronFence" type="Node3D"]
+
+[node name="RailTop" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.1, 0)
+mesh = SubResource("MeshRail")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="RailBottom" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.42, 0)
+mesh = SubResource("MeshRail")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Post" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 1.175, 0)
+mesh = SubResource("MeshPost")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="PostCap" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.2, 2.375, 0)
+mesh = SubResource("MeshCap")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar01" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.1, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar02" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.9, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar03" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.7, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar04" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.5, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar05" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.3, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar06" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.1, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar07" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.1, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar08" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.3, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar09" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar10" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.7, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar11" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")
+
+[node name="Bar12" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.1, 1.25, 0)
+mesh = SubResource("MeshBar")
+surface_material_override/0 = SubResource("MatIron")

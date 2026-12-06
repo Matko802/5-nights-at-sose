@@ -1,0 +1,22 @@
+[gd_scene format=3 uid="uid://n7kdfjtn5nly"]
+
+[ext_resource type="Script" uid="uid://22rremh063ih" path="res://Scripts/stefos_ai.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://c0bo0o4iittbp" path="res://Assets/Textures/stefos.png" id="2_texture"]
+
+[node name="Stefos" type="Sprite3D" unique_id=388477569]
+visible = false
+cast_shadow = 0
+pixel_size = 0.0019
+billboard = 2
+texture = ExtResource("2_texture")
+script = ExtResource("1_script")
+spawn_spot_path = NodePath("../StefosSpawn")
+first_delay_seconds = 20.0
+first_delay_jitter_seconds = 8.0
+step_seconds = 1.0
+step_distance = 0.9
+footstep_volume_db = 0.0
+move_seconds = 0.28
+stop_distance = 1.5
+jumpscare_grace_seconds = 5.0
+retreat_cooldown_seconds = 15.0

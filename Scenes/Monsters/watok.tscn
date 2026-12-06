@@ -1,0 +1,20 @@
+[gd_scene format=3 uid="uid://b5ydt1mnwoi47"]
+
+[ext_resource type="Script" uid="uid://befssurpic27f" path="res://Scripts/threat.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://iafj0jnnm5hv" path="res://Assets/Textures/window_figure.png" id="2_texture"]
+[ext_resource type="AudioStream" uid="uid://f5k6n7acs8q4" path="res://Assets/Audio/Monsters/watok_appear.ogg" id="3_sound"]
+
+[node name="Watok" type="Sprite3D" unique_id=1035703058]
+visible = false
+cast_shadow = 0
+modulate = Color(0.72, 0.76, 0.84, 1)
+pixel_size = 0.0012
+billboard = 2
+texture = ExtResource("2_texture")
+script = ExtResource("1_script")
+spawn_spot_path = NodePath("../WindowSpawn")
+location_label = "The Window"
+appear_sound = ExtResource("3_sound")
+auto_start = true
+life_hours = 0.28
+fade_seconds = 0.8

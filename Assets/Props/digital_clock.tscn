@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://8y5uoewop7vd"]
+
+[ext_resource type="PackedScene" uid="uid://dcgmx8j64flyb" path="res://Assets/Models/digital_clock/digital_clock.glb" id="1_model"]
+[ext_resource type="Shader" uid="uid://dkkwreiaba10h" path="res://Assets/Shaders/digital_clock.gdshader" id="2_screen"]
+
+[sub_resource type="ShaderMaterial" id="MatClockScreen"]
+render_priority = 0
+shader = ExtResource("2_screen")
+shader_parameter/time_minutes = 0.0
+shader_parameter/screen_color = Color(0.004, 0.018, 0.01, 1)
+shader_parameter/digit_color = Color(0.28, 1, 0.52, 1)
+shader_parameter/digit_brightness = 1.8
+shader_parameter/glow_strength = 0.55
+
+[sub_resource type="QuadMesh" id="QuadMesh_ClockScreen"]
+size = Vector2(0.24, 0.12)
+
+[node name="DigitalClock" type="Node3D" unique_id=530493519]
+
+[node name="Model" parent="." unique_id=12720754 instance=ExtResource("1_model")]
+
+[node name="Screen" type="MeshInstance3D" parent="." unique_id=728488374]
+transform = Transform3D(1, 0, 0, 0, 0.97432196, 0.22494154, 0, -0.22494154, 0.97432196, 0, 0.105405, 0.059828)
+material_override = SubResource("MatClockScreen")
+mesh = SubResource("QuadMesh_ClockScreen")

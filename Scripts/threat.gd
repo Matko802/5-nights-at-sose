@@ -1,0 +1,248 @@
+extends Sprite3D
+
+const JumpscareCamera := preload("res://Scripts/jumpscare_camera.gd")
+
+signal started
+signal defeated
+signal escaped
+
+@export var clock_path: NodePath = ^"../NightClock"
+@export var spawn_spot_path: NodePath = ^""
+@export var location_label: String = "The Room"
+@export var appear_sound: AudioStream
+@export var auto_start: bool = false
+@export_range(0.0, 6.0, 0.01) var appear_hour: float = 1.0
+@export_range(0.0, 6.0, 0.01) var spawn_latest_hour: float = 1.46
+@export_range(0.01, 1.0, 0.01) var life_hours: float = 0.22
+@export_range(0.05, 3.0, 0.05) var fade_seconds: float = 0.55
+@export_range(0.0, 1.0, 0.01) var peak_alpha: float = 0.92
+@export_range(0.0, 0.2, 0.001) var sway_height: float = 0.014
+@export_range(0.1, 4.0, 0.05) var sway_speed: float = 0.8
+@export_range(0.0, 0.2, 0.001) var breathe_scale: float = 0.006
+@export_range(1.0, 20.0, 0.5) var flash_max_distance: float = 5.0
+@export_range(0.0, 15.0, 0.5) var flash_angle_slack: float = 4.0
+@export_range(0.01, 2.0, 0.01) var flash_seconds: float = 0.25
+@export_range(0.5, 10.0, 0.1) var flash_fade_speed: float = 4.0
+@export_range(0.5, 30.0, 0.1) var jumpscare_seconds: float = 5.0
+
+const FLASH_SAMPLES := [0.35, 0.75, 1.15, 1.55, 1.95]
+
+var _clock: Node = null
+var _spot: Node3D = null
+var _base_y: float = 0.0
+var _base_scale: Vector3 = Vector3.ONE
+var _phase: float = 0.0
+var _spawn_hour: float = 1.0
+var _deadline_hour: float = 0.0
+var _fade_in: float = 0.0
+var _flash_exposure: float = 0.0
+var _flash_fade: float = 1.0
+var _started: bool = false
+var _defeated: bool = false
+var _resolved: bool = false
+var _jumpscaring: bool = false
+var _jumpscare_timer: float = 0.0
+var _appear_player: AudioStreamPlayer3D = null
+
+
+func _ready() -> void:
+	_clock = get_node_or_null(clock_path)
+	_spot = get_node_or_null(spawn_spot_path) as Node3D
+	_base_scale = scale
+	_base_y = position.y
+	if appear_sound != null:
+		_appear_player = AudioStreamPlayer3D.new()
+		_appear_player.name = "AppearSound"
+		_appear_player.stream = appear_sound
+		_appear_player.max_distance = 30.0
+		add_child(_appear_player)
+	if _clock != null and _clock.has_signal("night_started"):
+		_clock.night_started.connect(_on_night_started)
+	_on_night_started()
+
+
+func _process(delta: float) -> void:
+	if _clock == null or _jumpscaring:
+		return
+	var hours := float(_clock.get("time_hours"))
+	if not _started:
+		if auto_start and not _resolved and bool(_clock.get("running")) and hours >= _spawn_hour:
+			begin_encounter()
+		return
+	if _defeated:
+		_flash_fade = move_toward(_flash_fade, 0.0, delta * flash_fade_speed)
+		_apply_amount(_flash_fade)
+		if _flash_fade <= 0.001:
+			_started = false
+			_hide()
+		return
+	if hours >= _deadline_hour:
+		_begin_jumpscare()
+		return
+	_jumpscare_timer = maxf(0.0, _jumpscare_timer - delta)
+	if _jumpscare_timer <= 0.0:
+		_begin_jumpscare()
+		return
+	_fade_in = minf(1.0, _fade_in + delta / maxf(fade_seconds, 0.01))
+	var amount := smoothstep(0.0, 1.0, _fade_in)
+	_apply_amount(amount)
+	_update_flash(delta, amount)
+	_animate(delta, amount)
+
+
+func begin_encounter() -> void:
+	if _started or _resolved:
+		return
+	_place_at_spawn()
+	_started = true
+	_defeated = false
+	_resolved = false
+	_fade_in = 0.0
+	_flash_exposure = 0.0
+	_flash_fade = 1.0
+	_phase = 0.0
+	_jumpscaring = false
+	_jumpscare_timer = jumpscare_seconds
+	var hours := float(_clock.get("time_hours")) if _clock != null else 0.0
+	_deadline_hour = hours + life_hours
+	_apply_amount(0.0)
+	if _appear_player != null:
+		_appear_player.play()
+	started.emit()
+
+
+func is_active() -> bool:
+	return _started and not _defeated and not _resolved
+
+
+func cancel() -> void:
+	_started = false
+	_resolved = true
+	_defeated = false
+	_hide()
+
+
+func _on_night_started() -> void:
+	_started = false
+	_defeated = false
+	_resolved = false
+	_jumpscaring = false
+	_jumpscare_timer = 0.0
+	_fade_in = 0.0
+	_flash_exposure = 0.0
+	_flash_fade = 1.0
+	_phase = 0.0
+	_place_at_spawn()
+	_roll_spawn()
+	_hide()
+
+
+func _roll_spawn() -> void:
+	var latest := maxf(appear_hour, spawn_latest_hour)
+	_spawn_hour = randf_range(appear_hour, latest)
+
+
+func _place_at_spawn() -> void:
+	if _spot == null:
+		_base_y = position.y
+		return
+	global_position = _spot.global_position
+	_base_y = position.y
+
+
+func _hide() -> void:
+	if _appear_player != null:
+		_appear_player.stop()
+	visible = false
+	modulate.a = 0.0
+	position.y = _base_y
+	scale = _base_scale
+
+
+func _apply_amount(amount: float) -> void:
+	modulate.a = clampf(amount, 0.0, 1.0) * peak_alpha
+	visible = amount > 0.001
+
+
+func _animate(delta: float, amount: float) -> void:
+	if amount <= 0.001:
+		position.y = _base_y
+		scale = _base_scale
+		return
+	_phase += delta * sway_speed
+	position.y = _base_y + sin(_phase) * sway_height
+	var breath := 1.0 + sin(_phase * 0.73) * breathe_scale
+	scale = Vector3(_base_scale.x * breath, _base_scale.y, _base_scale.z)
+
+
+func _update_flash(delta: float, amount: float) -> void:
+	if amount < 0.5:
+		return
+	var flashlight := get_tree().get_first_node_in_group("flashlight")
+	if flashlight == null or not flashlight.has_method("is_on") or not flashlight.is_on():
+		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
+		return
+	if _is_lit(flashlight):
+		_flash_exposure += delta
+		if _flash_exposure >= flash_seconds:
+			_defeat()
+	else:
+		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
+
+
+func _is_lit(flashlight: Node) -> bool:
+	if not flashlight.has_method("get_beam"):
+		return false
+	var beam := flashlight.get_beam() as SpotLight3D
+	if beam == null or not beam.visible:
+		return false
+	var camera := get_viewport().get_camera_3d()
+	if camera != null and camera.global_position.distance_to(global_position) > flash_max_distance:
+		return false
+	var forward := -beam.global_basis.z
+	var max_angle := deg_to_rad(beam.spot_angle * 0.5 + flash_angle_slack)
+	for sample_y in FLASH_SAMPLES:
+		var focus := global_position + Vector3(0.0, sample_y, 0.0)
+		var to_focus := focus - beam.global_position
+		var distance := to_focus.length()
+		if distance <= 0.001 or distance > flash_max_distance or distance > beam.spot_range:
+			continue
+		var direction := to_focus / distance
+		if forward.angle_to(direction) <= max_angle:
+			return true
+	return false
+
+
+func _defeat() -> void:
+	if _defeated:
+		return
+	_defeated = true
+	_resolved = true
+	_flash_exposure = 0.0
+	_flash_fade = clampf(modulate.a / maxf(peak_alpha, 0.001), 0.0, 1.0)
+	defeated.emit()
+
+
+func _escape() -> void:
+	if not _started:
+		return
+	_started = false
+	_resolved = true
+	_hide()
+	escaped.emit()
+
+
+func _begin_jumpscare() -> void:
+	if _jumpscaring or _defeated or _resolved:
+		return
+	_jumpscaring = true
+	_resolved = true
+	_apply_amount(1.0)
+	var overlay := get_tree().get_first_node_in_group("jumpscare")
+	if overlay != null and overlay.has_method("flash"):
+		overlay.flash()
+	await JumpscareCamera.run(self, get_viewport().get_camera_3d())
+	_started = false
+	_jumpscaring = false
+	_hide()
+	escaped.emit()

@@ -1,0 +1,29 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Texture2D" path="res://Assets/Textures/grass_card.png" id="tex_grass"]
+
+[sub_resource type="StandardMaterial3D" id="MatGrassCard"]
+albedo_texture = ExtResource("tex_grass")
+albedo_color = Color(0.6, 0.7, 0.52, 1)
+transparency = 2
+alpha_scissor_threshold = 0.4
+cull_mode = 2
+roughness = 0.95
+metallic_specular = 0.08
+
+[sub_resource type="QuadMesh" id="QuadMesh_GrassCard"]
+size = Vector2(0.62, 0.62)
+
+[node name="GrassCard" type="Node3D"]
+
+[node name="CardA" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.31, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_GrassCard")
+surface_material_override/0 = SubResource("MatGrassCard")
+
+[node name="CardB" type="MeshInstance3D" parent="."]
+transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, 0, 0.31, 0)
+cast_shadow = 0
+mesh = SubResource("QuadMesh_GrassCard")
+surface_material_override/0 = SubResource("MatGrassCard")
