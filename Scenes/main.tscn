@@ -12,11 +12,12 @@
 [ext_resource type="Script" uid="uid://cxlnfsswlcg5x" path="res://Scripts/render_optimizer.gd" id="12_optimizer"]
 [ext_resource type="Script" uid="uid://bqqwsn25yqriy" path="res://Scripts/game_manager.gd" id="15_manager"]
 [ext_resource type="PackedScene" path="res://Scenes/debug_menu.tscn" id="17_debug"]
-[ext_resource type="PackedScene" path="res://Scenes/jumpscare.tscn" id="20_jumpscare"]
-[ext_resource type="PackedScene" path="res://Scenes/Monsters/watok.tscn" id="21_watok"]
-[ext_resource type="PackedScene" path="res://Scenes/Monsters/stefos.tscn" id="22_stefos"]
-[ext_resource type="PackedScene" path="res://Scenes/Monsters/hall_figure.tscn" id="23_hall"]
-[ext_resource type="PackedScene" path="res://Scenes/Monsters/shade_figure.tscn" id="24_shade"]
+[ext_resource type="PackedScene" uid="uid://1704et6sulyv" path="res://Scenes/jumpscare.tscn" id="20_jumpscare"]
+[ext_resource type="PackedScene" uid="uid://b5ydt1mnwoi47" path="res://Scenes/Monsters/watok.tscn" id="21_watok"]
+[ext_resource type="PackedScene" uid="uid://n7kdfjtn5nly" path="res://Scenes/Monsters/stefos.tscn" id="22_stefos"]
+[ext_resource type="PackedScene" uid="uid://cnjrxp5208xpw" path="res://Scenes/Monsters/hall_figure.tscn" id="23_hall"]
+[ext_resource type="PackedScene" uid="uid://clofnamikqxya" path="res://Scenes/Monsters/shade_figure.tscn" id="24_shade"]
+[ext_resource type="PackedScene" path="res://Scenes/touch_controls.tscn" id="25_touch"]
 
 [sub_resource type="ShaderMaterial" id="SkyMat_night"]
 shader = ExtResource("5_sky")
@@ -163,13 +164,12 @@ transform = Transform3D(0.18714562, -0.06469755, 0.9801994, 0.050145514, 0.99715
 transform = Transform3D(0.8660254, -0.030419743, -0.49907377, 0, 0.99814755, -0.060839485, 0.5, 0.05268854, 0.8644211, 6.348835, 1.38, 2.1)
 
 [node name="MenuCamera" type="Camera3D" parent="." unique_id=1889904413]
-transform = Transform3D(0.6155079, 0, -0.7881307, 0, 1, 0, 0.78813076, 0, 0.6155079, -13.049383, 1.22, 4.750998)
+transform = Transform3D(0.6155079, 0, -0.7881307, 0, 1, 0, 0.78813076, 0, 0.6155079, -13.049383, 1.22, 4.150998)
 current = true
 fov = 40.0
 size = 0.001
 
 [node name="JumpscareCamera" type="Camera3D" parent="." unique_id=2100000031 groups=["jumpscare_camera"]]
-current = false
 fov = 70.0
 
 [node name="UI" type="CanvasLayer" parent="." unique_id=563690830]
@@ -257,6 +257,8 @@ theme_override_colors/font_focus_color = Color(0.88, 0.89, 0.9, 1)
 theme_override_colors/font_hover_color = Color(0.03, 0.031, 0.035, 1)
 theme_override_font_sizes/font_size = 17
 text = "Main Menu"
+
+[node name="TouchControls" parent="." unique_id=1468838368 instance=ExtResource("25_touch")]
 
 [node name="ViewHotspots" type="CanvasLayer" parent="." unique_id=1905044173]
 process_mode = 3

@@ -31,7 +31,7 @@ chmod +x 5-nights-at-sose.x86_64
 - **Window / Hall / Back** — 2D click areas that float in the direction of a spot you can stand at. Clicking one walks the player there, turns the view onto the spot and holds it; only `Back` is shown while at the window or the hall, so one click returns you to the desk. The `Back` label is hidden until you look toward the desk. While walking the camera first turns toward the direction of travel, follows the route, and eases onto the spot's facing as it arrives, so walking back to the desk turns you around instead of sliding backwards.
 - **Left / Right arrows** (or A / D once mapped) — turn without the mouse
 - **F (hold)** — raise the handheld flashlight and keep its beam on; release to lower it. The model is always the one in the player's hand, so it draws up into view instead of toggling an invisible light
-- **Touch (Android)** — drag anywhere to look around; hold the on-screen `Flashlight` button to use the light and `Pause` pauses
+- **Touch (Android)** — hold the left or right edge of the screen to turn, drag anywhere else to look around, hold the on-screen `FLASHLIGHT` button to use the light, and `PAUSE` pauses. The edge zones, flashlight and pause are authored as `Button` nodes in `Scenes/touch_controls.tscn`
 - **Performance overlay** — press `F3` to toggle a lightweight on-screen readout with FPS, frame time, 1%/0.1% lows, GPU/CPU time, draw calls, primitives and the GPU/screen info
 - **Esc** — pause menu (press again to resume)
 - **F11** — toggle borderless fullscreen (desktop only)
@@ -41,6 +41,8 @@ chmod +x 5-nights-at-sose.x86_64
 - `Scenes/main.tscn` — entry scene: night environment, map, player, vignette/hint UI, menu instance
 - `Scenes/Monsters/` — one dedicated scene per enemy: `watok.tscn`, `stefos.tscn`, `hall_figure.tscn`, `shade_figure.tscn`. Each instance owns exactly one spawn marker (`WindowSpawn`, `StefosSpawn`, `HallSpawn`, `ShadeSpawn`) in `main.tscn`
 - `Scenes/jumpscare.tscn` — screen-flash and scream overlay used by the in-scene jumpscare
+- `Scenes/touch_controls.tscn` — Android controls authored as scene nodes: left/right edge turn zones, `FLASHLIGHT` and `PAUSE`
+- `Scripts/touch_controls.gd` — connects the mobile scene buttons to the player and menu
 - `Scenes/menu.tscn` — main menu / pause menu scene (standard `Control`, `Panel`, `VBoxContainer`, `Button` nodes with a `Theme`)
 - `Scenes/player.tscn` — player head with camera and the keyframed `walk` / `breath` `AnimationPlayer`, uses `Scripts/player_look.gd`
 - `Scripts/player_look.gd` — FNAF 4-style camera: cursor-position joystick pan, walking to a spot, breathing sway

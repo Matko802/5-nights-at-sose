@@ -54,6 +54,7 @@ var _next_footstep: float = 0.0
 var _last_footstep: int = -1
 var _touch_look: bool = false
 var _touch_index: int = -1
+var _touch_turn: float = 0.0
 var _flashlight_held: bool = false
 
 @onready var _head: Node3D = $Head
@@ -83,13 +84,13 @@ func _process(delta: float) -> void:
 
 	if _touch_look:
 		_velocity = Vector2.ZERO
-		var turn := 0.0
+		var turn := _touch_turn
 		if Input.is_action_pressed("ui_left"):
 			turn += 1.0
 		if Input.is_action_pressed("ui_right"):
 			turn -= 1.0
 		if turn != 0.0:
-			_yaw += turn * deg_to_rad(keyboard_turn_speed) * delta
+			_yaw += turn * deg_to_rad(pan_speed_degrees) * delta
 			_clamp_rotation()
 			_apply_rotation()
 		return
@@ -142,6 +143,10 @@ func set_flashlight_held(value: bool) -> void:
 	_flashlight_held = value
 
 
+func set_touch_turn(direction: float) -> void:
+	_touch_turn = direction
+
+
 func _update_flashlight() -> void:
 	if _flashlight == null or not _flashlight.has_method("set_on"):
 		return
@@ -153,6 +158,7 @@ func _update_flashlight() -> void:
 func set_look_enabled(value: bool) -> void:
 	if not value:
 		_stop_walk()
+		_touch_turn = 0.0
 	look_enabled = value
 	_velocity = Vector2.ZERO
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -173,6 +179,7 @@ func walk_to(stand_position: Vector3, yaw_degrees: float, pitch_degrees: float, 
 
 func walk_path(points: PackedVector3Array, yaw_degrees: float, pitch_degrees: float, lock_after: bool) -> void:
 	_flashlight_held = false
+	_touch_turn = 0.0
 	if _flashlight != null and _flashlight.has_method("set_on"):
 		_flashlight.set_on(false)
 	if not look_enabled or points.size() == 0:
@@ -210,6 +217,7 @@ func walk_path(points: PackedVector3Array, yaw_degrees: float, pitch_degrees: fl
 
 func reset_view() -> void:
 	_stop_walk()
+	_touch_turn = 0.0
 	position = _start_position
 	_yaw = 0.0
 	_pitch = 0.0

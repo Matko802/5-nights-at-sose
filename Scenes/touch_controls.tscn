@@ -1,0 +1,109 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://Scripts/touch_controls.gd" id="1_touch"]
+
+[sub_resource type="StyleBoxFlat" id="SB_touch_normal"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.02, 0.025, 0.035, 0.62)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.62, 0.67, 0.75, 0.55)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="SB_touch_pressed"]
+content_margin_left = 10.0
+content_margin_top = 8.0
+content_margin_right = 10.0
+content_margin_bottom = 8.0
+bg_color = Color(0.82, 0.86, 0.92, 0.9)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.95, 0.97, 1, 0.9)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[node name="TouchControls" type="CanvasLayer"]
+process_mode = 3
+layer = 1
+visible = false
+script = ExtResource("1_touch")
+
+[node name="LookLeft" type="Button" parent="."]
+anchor_top = 0.16
+anchor_right = 0.2
+anchor_bottom = 0.74
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_default_cursor_shape = 0
+theme_override_colors/font_color = Color(0.85, 0.88, 0.92, 0.28)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 0.75)
+theme_override_font_sizes/font_size = 64
+text = "‹"
+flat = true
+
+[node name="LookRight" type="Button" parent="."]
+anchor_left = 0.8
+anchor_top = 0.16
+anchor_right = 1.0
+anchor_bottom = 0.74
+grow_horizontal = 2
+grow_vertical = 2
+focus_mode = 0
+mouse_default_cursor_shape = 0
+theme_override_colors/font_color = Color(0.85, 0.88, 0.92, 0.28)
+theme_override_colors/font_pressed_color = Color(1, 1, 1, 0.75)
+theme_override_font_sizes/font_size = 64
+text = "›"
+flat = true
+
+[node name="Pause" type="Button" parent="."]
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -116.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 76.0
+grow_horizontal = 0
+focus_mode = 0
+mouse_default_cursor_shape = 0
+theme_override_colors/font_color = Color(0.86, 0.89, 0.94, 0.95)
+theme_override_colors/font_pressed_color = Color(0.03, 0.035, 0.045, 1)
+theme_override_font_sizes/font_size = 15
+theme_override_styles/normal = SubResource("SB_touch_normal")
+theme_override_styles/hover = SubResource("SB_touch_normal")
+theme_override_styles/pressed = SubResource("SB_touch_pressed")
+text = "PAUSE"
+
+[node name="Flashlight" type="Button" parent="."]
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -196.0
+offset_top = -152.0
+offset_right = -24.0
+offset_bottom = -40.0
+grow_horizontal = 0
+grow_vertical = 0
+focus_mode = 0
+mouse_default_cursor_shape = 0
+theme_override_colors/font_color = Color(0.86, 0.89, 0.94, 0.95)
+theme_override_colors/font_pressed_color = Color(0.03, 0.035, 0.045, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_styles/normal = SubResource("SB_touch_normal")
+theme_override_styles/hover = SubResource("SB_touch_normal")
+theme_override_styles/pressed = SubResource("SB_touch_pressed")
+text = "FLASHLIGHT"

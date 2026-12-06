@@ -7,4 +7,4 @@ First public release of 5 Nights at SOŠE.
 - The jumpscare plays inside the 3D scene: the camera flies to the monster and zooms onto its head instead of pasting a picture over the screen.
 - Hold `F` to raise the handheld flashlight; the model appears in your hand and lights the room.
 - Desktop builds support mouse-look, `F11` fullscreen and the `F3` performance overlay.
-- Android build supports touch look, an on-screen flashlight button and the pause button.
+- Android build supports scene-node touch controls: hold the left or right screen edge to turn, drag to look, and hold the on-screen `FLASHLIGHT` button; `PAUSE` pauses.

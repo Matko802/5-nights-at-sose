@@ -83,21 +83,6 @@ jobs:
           mv "$TMPD/templates" "$HOME/.local/share/godot/export_templates/$GODOT_TEMPLATES_DIR"
           rm -rf "$TMPD"
 
-      - name: Write Godot editor settings
-        run: |
-          mkdir -p "$HOME/.config/godot"
-          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
-          [gd_resource type="EditorSettings" format=3]
-
-          [resource]
-          export/android/java_sdk_path = "$JAVA_HOME"
-          export/android/android_sdk_path = "$ANDROID_HOME"
-          export/android/debug_keystore = "$HOME/.config/godot/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
-          EOF
-          cat "$HOME/.config/godot/editor_settings-4.7.tres"
-
       - name: Prepare release keystore
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
@@ -125,6 +110,29 @@ jobs:
       - name: Import assets
         run: ./godot-editor --headless --import
 
+      - name: Verify imported assets
+        run: |
+          COUNT=$(find .godot/imported -type f | wc -l)
+          ZERO=$(find .godot/imported -type f -size 0 | wc -l)
+          echo "Imported files: $COUNT, zero-byte files: $ZERO"
+          test "$COUNT" -gt 300
+          test "$ZERO" -eq 0
+
+      - name: Write Godot editor settings
+        run: |
+          mkdir -p "$HOME/.config/godot"
+          cat > "$HOME/.config/godot/editor_settings-4.7.tres" <<EOF
+          [gd_resource type="EditorSettings" format=3]
+
+          [resource]
+          export/android/java_sdk_path = "$JAVA_HOME"
+          export/android/android_sdk_path = "$ANDROID_HOME"
+          export/android/debug_keystore = "$HOME/.config/godot/debug.keystore"
+          export/android/debug_keystore_user = "androiddebugkey"
+          export/android/debug_keystore_pass = "android"
+          EOF
+          cat "$HOME/.config/godot/editor_settings-4.7.tres"
+
       - name: Export Android APK
         env:
           GODOT_ANDROID_KEYSTORE_RELEASE_PATH: ${{ env.KEYSTORE_PATH }}
@@ -147,6 +155,20 @@ jobs:
       - name: Verify APK signature
         run: |
           "$ANDROID_HOME/build-tools/$ANDROID_BUILD_TOOLS/apksigner" verify build/5-nights-at-sose.apk
+
+      - name: Verify APK assets
+        run: |
+          python3 - <<'PY'
+          import sys, zipfile
+          apk = "build/5-nights-at-sose.apk"
+          with zipfile.ZipFile(apk) as z:
+              entries = [i for i in z.infolist() if i.filename.startswith("assets/.godot/imported/")]
+              total = sum(i.file_size for i in entries)
+              empty = [i.filename for i in entries if i.file_size == 0]
+          print(f"imported entries: {len(entries)}, total bytes: {total}, empty: {len(empty)}")
+          if len(entries) < 100 or total < 100_000_000 or empty:
+              sys.exit("APK is missing imported assets")
+          PY
 
       - name: Package release files
         run: |
