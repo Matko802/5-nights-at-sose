@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" uid="uid://ddrocb2yain83" path="res://Assets/Models/SchoolChair_01/SchoolChair_01_1k.gltf" id="1_model"]
+
+[node name="SchoolChair" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.0156, -0.0625)

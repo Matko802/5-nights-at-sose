@@ -20,10 +20,7 @@ const FOOTSTEPS := [
 @export var clock_path: NodePath = ^"../NightClock"
 @export var player_path: NodePath = ^"../Player"
 @export var spawn_spot_path: NodePath = ^"../StefosSpawn"
-@export var obstacle_roots: Array[NodePath] = [
-	^"../SchoolMap/Architecture",
-	^"../SchoolMap/Props",
-]
+@export var path_hitboxes_path: NodePath = ^"../SchoolMap/PathHitboxes"
 @export var appear_sound: AudioStream
 @export_range(2.0, 120.0, 0.5) var first_delay_seconds: float = 20.0
 @export_range(0.0, 120.0, 0.5) var first_delay_jitter_seconds: float = 55.0
@@ -403,42 +400,11 @@ func _play_footstep(volume_db: float) -> void:
 
 func _build_navigation() -> void:
 	_obstacles.clear()
-	for path in obstacle_roots:
-		var root := get_node_or_null(path)
-		if root != null:
-			_collect_obstacles(root)
+	var hitboxes := get_node_or_null(path_hitboxes_path)
+	if hitboxes != null and hitboxes.has_method("get_rects"):
+		for rect in hitboxes.get_rects():
+			_obstacles.append(rect.grow(body_radius))
 	_build_grid()
-
-
-func _collect_obstacles(node: Node) -> void:
-	if node is MeshInstance3D:
-		var mesh := node as MeshInstance3D
-		var aabb := mesh.get_aabb()
-		if aabb.size != Vector3.ZERO:
-			_add_obstacle(mesh.global_transform, aabb)
-	elif node is CSGBox3D:
-		var box := node as CSGBox3D
-		_add_obstacle(box.global_transform, AABB(-box.size * 0.5, box.size))
-	for child in node.get_children():
-		_collect_obstacles(child)
-
-
-func _add_obstacle(xform: Transform3D, aabb: AABB) -> void:
-	var minimum := Vector3(INF, INF, INF)
-	var maximum := Vector3(-INF, -INF, -INF)
-	for index in 8:
-		var point := xform * aabb.get_endpoint(index)
-		minimum = minimum.min(point)
-		maximum = maximum.max(point)
-	if maximum.y <= 0.35 or minimum.y >= 2.0:
-		return
-	if maximum.x - minimum.x < 0.15 or maximum.z - minimum.z < 0.15:
-		return
-	var radius := body_radius
-	_obstacles.append(Rect2(
-		Vector2(minimum.x - radius, minimum.z - radius),
-		Vector2(maximum.x - minimum.x + radius * 2.0, maximum.z - minimum.z + radius * 2.0)
-	))
 
 
 func _point_blocked(point: Vector2) -> bool:

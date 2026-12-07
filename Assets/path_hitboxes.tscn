@@ -1,0 +1,336 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scripts/path_hitboxes.gd" id="1_rs2ec"]
+
+[node name="PathHitboxes" type="Node3D" unique_id=1123603704]
+script = ExtResource("1_rs2ec")
+
+[node name="Architecture" type="Node3D" parent="." unique_id=158965911]
+
+[node name="WallFront" type="CSGBox3D" parent="Architecture" unique_id=1169819721]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, -5.15)
+visible = false
+size = Vector3(12.6, 3.4, 0.3)
+
+[node name="WallBack" type="CSGBox3D" parent="Architecture" unique_id=1243230813]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.7, 5.15)
+visible = false
+size = Vector3(12.6, 3.4, 0.3)
+
+[node name="WallRightA" type="CSGBox3D" parent="Architecture" unique_id=696522370]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 1.7, -1.55)
+visible = false
+size = Vector3(0.3, 3.4, 6.9)
+
+[node name="WallRightB" type="CSGBox3D" parent="Architecture" unique_id=1122064216]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.15, 1.7, 5.05)
+visible = false
+size = Vector3(0.3, 3.4, 3.9)
+
+[node name="Wall" type="CSGBox3D" parent="Architecture" unique_id=892548795]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.15, 1.7, 0)
+visible = false
+size = Vector3(0.3, 3.4, 10.6)
+
+[node name="HallWallFar" type="CSGBox3D" parent="Architecture" unique_id=2020466733]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.75, 1.7, -5.15)
+visible = false
+size = Vector3(3, 3.4, 0.3)
+
+[node name="HallWallA" type="CSGBox3D" parent="Architecture" unique_id=1151344161]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 1.7, 7.15)
+visible = false
+size = Vector3(3.55, 3.4, 0.3)
+
+[node name="HallWallB" type="CSGBox3D" parent="Architecture" unique_id=1788386699]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.4, 1.7, 0.85)
+visible = false
+size = Vector3(0.3, 3.4, 12.3)
+
+[node name="Desks" type="Node3D" parent="." unique_id=458556199]
+
+[node name="Desk1" type="CSGBox3D" parent="Desks" unique_id=1480582178]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0.45, 2.4)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk2" type="CSGBox3D" parent="Desks" unique_id=1306224304]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.5, 0.45, 2.55)
+visible = false
+size = Vector3(0.85, 0.9, 0.7)
+
+[node name="Desk3" type="CSGBox3D" parent="Desks" unique_id=780324372]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.45, 2.4)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk4" type="CSGBox3D" parent="Desks" unique_id=1920174628]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.45, 2.4)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk5" type="CSGBox3D" parent="Desks" unique_id=406136805]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0.45, 3.05)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk6" type="CSGBox3D" parent="Desks" unique_id=1273778852]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0.45, 3.2)
+visible = false
+size = Vector3(0.9, 0.9, 0.8)
+
+[node name="Desk7" type="CSGBox3D" parent="Desks" unique_id=1911185941]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0.45, 1)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk8" type="CSGBox3D" parent="Desks" unique_id=824392218]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 0.45, 1)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk9" type="CSGBox3D" parent="Desks" unique_id=1115440297]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.45, 1)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk10" type="CSGBox3D" parent="Desks" unique_id=1124971794]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.45, 1)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk11" type="CSGBox3D" parent="Desks" unique_id=895581488]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0.45, 1)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk12" type="CSGBox3D" parent="Desks" unique_id=2023346228]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0.45, 1)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk13" type="CSGBox3D" parent="Desks" unique_id=234241678]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0.45, -0.4)
+visible = false
+size = Vector3(0.9, 0.9, 0.85)
+
+[node name="Desk14" type="CSGBox3D" parent="Desks" unique_id=101591437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 0.45, 0)
+visible = false
+size = Vector3(0.85, 0.9, 0.7)
+
+[node name="Desk15" type="CSGBox3D" parent="Desks" unique_id=2042810249]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.45, -0.4)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk16" type="CSGBox3D" parent="Desks" unique_id=1240488535]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.45, -0.4)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk17" type="CSGBox3D" parent="Desks" unique_id=913067591]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0.45, -0.4)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk18" type="CSGBox3D" parent="Desks" unique_id=1759291583]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0.45, -0.4)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk19" type="CSGBox3D" parent="Desks" unique_id=586004898]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.4, 0.45, -2.5)
+visible = false
+size = Vector3(0.85, 0.9, 0.7)
+
+[node name="Desk20" type="CSGBox3D" parent="Desks" unique_id=1305972561]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 0.45, -2.45)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk21" type="CSGBox3D" parent="Desks" unique_id=1885704934]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.45, -1.8)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk22" type="CSGBox3D" parent="Desks" unique_id=1090230348]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.45, -1.8)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk23" type="CSGBox3D" parent="Desks" unique_id=1053076054]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0.45, -1.8)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Desk24" type="CSGBox3D" parent="Desks" unique_id=1883968675]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0.45, -1.8)
+visible = false
+size = Vector3(0.7, 0.9, 0.55)
+
+[node name="Chairs" type="Node3D" parent="." unique_id=341342181]
+
+[node name="Chair1" type="CSGBox3D" parent="Chairs" unique_id=275322820]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0.5, 3.25)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair2" type="CSGBox3D" parent="Chairs" unique_id=162302894]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 0.5, 3.25)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair3" type="CSGBox3D" parent="Chairs" unique_id=465272683]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.5, 3.25)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair4" type="CSGBox3D" parent="Chairs" unique_id=1152185122]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.5, 3.25)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair5" type="CSGBox3D" parent="Chairs" unique_id=1510439175]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0.5, 3.95)
+visible = false
+size = Vector3(0.55, 1.05, 0.65)
+
+[node name="Chair6" type="CSGBox3D" parent="Chairs" unique_id=157475475]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0.5, 4.5)
+visible = false
+size = Vector3(0.7, 1.05, 0.75)
+
+[node name="Chair7" type="CSGBox3D" parent="Chairs" unique_id=2112976929]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0.5, 1.85)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair8" type="CSGBox3D" parent="Chairs" unique_id=361483940]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 0.5, 1.85)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair9" type="CSGBox3D" parent="Chairs" unique_id=1907724374]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.5, 1.2)
+visible = false
+size = Vector3(0.55, 1.05, 0.65)
+
+[node name="Chair11" type="CSGBox3D" parent="Chairs" unique_id=943568379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0.5, 1.4)
+visible = false
+size = Vector3(0.65, 1.05, 0.7)
+
+[node name="Chair12" type="CSGBox3D" parent="Chairs" unique_id=16774358]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0.5, 1.4)
+visible = false
+size = Vector3(0.6, 1.05, 0.65)
+
+[node name="Chair13" type="CSGBox3D" parent="Chairs" unique_id=1330433181]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0.5, 0.45)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair14" type="CSGBox3D" parent="Chairs" unique_id=1275178437]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 0.5, 0.45)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair15" type="CSGBox3D" parent="Chairs" unique_id=1971055665]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.5, -0.1)
+visible = false
+size = Vector3(0.6, 1.05, 0.65)
+
+[node name="Chair16" type="CSGBox3D" parent="Chairs" unique_id=1557509011]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.5, -0.1)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair17" type="CSGBox3D" parent="Chairs" unique_id=1604005538]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0.5, 0.05)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair18" type="CSGBox3D" parent="Chairs" unique_id=251591744]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0.9, -0.1)
+visible = false
+size = Vector3(0.55, 1.05, 0.65)
+
+[node name="Chair20" type="CSGBox3D" parent="Chairs" unique_id=575038331]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 0.5, -2.15)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair21" type="CSGBox3D" parent="Chairs" unique_id=967475520]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.4, 0.5, -1.45)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair22" type="CSGBox3D" parent="Chairs" unique_id=2140814128]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.4, 0.5, -1.45)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair23" type="CSGBox3D" parent="Chairs" unique_id=1031535787]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0.5, -1.4)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair24" type="CSGBox3D" parent="Chairs" unique_id=2056372377]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0.5, -1.45)
+visible = false
+size = Vector3(0.55, 1.05, 0.6)
+
+[node name="Chair25" type="CSGBox3D" parent="Chairs" unique_id=1280664072]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.45, 0.5, -4.45)
+visible = false
+size = Vector3(0.8, 1.05, 0.8)
+
+[node name="Furniture" type="Node3D" parent="." unique_id=1296084351]
+
+[node name="TeacherDesk" type="CSGBox3D" parent="Furniture" unique_id=2079948935]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4, 0.4, -3.35)
+visible = false
+size = Vector3(2, 0.8, 0.95)
+
+[node name="DrawerCabinet" type="CSGBox3D" parent="Furniture" unique_id=1473622444]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0.95, -4.7)
+visible = false
+size = Vector3(1.15, 1.9, 0.5)
+
+[node name="DrawerCabinet2" type="CSGBox3D" parent="Furniture" unique_id=779511314]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0.95, -4.7)
+visible = false
+size = Vector3(1.15, 1.9, 0.5)
+
+[node name="Plant" type="CSGBox3D" parent="Furniture" unique_id=1780901979]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.55, 0.65, 4.35)
+visible = false
+size = Vector3(0.6, 1.35, 0.6)
+
+[node name="Lockers" type="Node3D" parent="." unique_id=965506702]
+
+[node name="Locker1" type="CSGBox3D" parent="Lockers" unique_id=1748834443]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, 2.95)
+visible = false
+size = Vector3(0.5, 2, 0.9)
+
+[node name="Locker2" type="CSGBox3D" parent="Lockers" unique_id=548612060]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, 2)
+visible = false
+size = Vector3(0.5, 2, 0.9)
+
+[node name="Locker3" type="CSGBox3D" parent="Lockers" unique_id=35687458]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, 1.05)
+visible = false
+size = Vector3(0.5, 2, 0.9)
+
+[node name="Locker4" type="CSGBox3D" parent="Lockers" unique_id=1232522823]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, 0.1)
+visible = false
+size = Vector3(0.5, 2, 0.9)
+
+[node name="Locker5" type="CSGBox3D" parent="Lockers" unique_id=1364593604]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9, 1, -0.85)
+visible = false
+size = Vector3(0.5, 2, 0.9)

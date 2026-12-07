@@ -2,9 +2,9 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dj4oj173jfsp1"
-path.s3tc="res://.godot/imported/SchoolChair_01_nor_gl_1k.jpg-a527af998d022c9c9600f3cb96761daf.s3tc.ctex"
-path.etc2="res://.godot/imported/SchoolChair_01_nor_gl_1k.jpg-a527af998d022c9c9600f3cb96761daf.etc2.ctex"
+uid="uid://ee8hvhuvrttb"
+path.s3tc="res://.godot/imported/chair_texture.png-20c2b92a024214fa4955f9c278ef4cb4.s3tc.ctex"
+path.etc2="res://.godot/imported/chair_texture.png-20c2b92a024214fa4955f9c278ef4cb4.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
@@ -12,8 +12,8 @@ metadata={
 
 [deps]
 
-source_file="res://Assets/Models/SchoolChair_01/textures/SchoolChair_01_nor_gl_1k.jpg"
-dest_files=["res://.godot/imported/SchoolChair_01_nor_gl_1k.jpg-a527af998d022c9c9600f3cb96761daf.s3tc.ctex", "res://.godot/imported/SchoolChair_01_nor_gl_1k.jpg-a527af998d022c9c9600f3cb96761daf.etc2.ctex"]
+source_file="res://Assets/Models/SchoolChair_01/chair_texture.png"
+dest_files=["res://.godot/imported/chair_texture.png-20c2b92a024214fa4955f9c278ef4cb4.s3tc.ctex", "res://.godot/imported/chair_texture.png-20c2b92a024214fa4955f9c278ef4cb4.etc2.ctex"]
 
 [params]
 
@@ -23,12 +23,12 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1
-roughness/mode=1
-roughness/src_normal="res://Assets/Models/SchoolChair_01/textures/SchoolChair_01_nor_gl_1k.jpg"
+roughness/mode=0
+roughness/src_normal=""
 process/channel_remap/red=0
 process/channel_remap/green=1
 process/channel_remap/blue=2

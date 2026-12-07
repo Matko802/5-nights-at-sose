@@ -4,7 +4,7 @@ extends CanvasLayer
 @export var desk_spot_path: NodePath = ^"../ViewSpots/Desk"
 @export var window_spot_path: NodePath = ^"../ViewSpots/Window"
 @export var hall_spot_path: NodePath = ^"../ViewSpots/Hall"
-@export var obstacles_path: NodePath = ^"../SchoolMap/Props"
+@export var path_hitboxes_path: NodePath = ^"../SchoolMap/PathHitboxes"
 @export var lock_look_at_window: bool = true
 @export var lock_look_at_hall: bool = true
 @export_range(0.0, 20.0, 0.5) var label_drop_degrees: float = 0.0
@@ -340,43 +340,7 @@ func _simplify(raw: PackedVector3Array) -> PackedVector3Array:
 
 func _collect_obstacles() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
-	var props := get_node_or_null(obstacles_path)
-	if props == null:
-		return rects
-	var spots := PackedVector2Array()
-	for spot in [_desk_spot, _window_spot, _hall_spot]:
-		if spot != null:
-			spots.append(Vector2(spot.global_position.x, spot.global_position.z))
-	for group_name in ["Desks", "Chairs", "Furniture"]:
-		var group := props.get_node_or_null(group_name)
-		if group == null:
-			continue
-		for child in group.get_children():
-			var box := _node_aabb(child)
-			if box.size.x <= 0.0 or box.size.z <= 0.0:
-				continue
-			var rect := Rect2(box.position.x, box.position.z, box.size.x, box.size.z)
-			if group_name == "Chairs" and _touches_spot(rect, spots):
-				continue
-			rects.append(rect)
+	var hitboxes := get_node_or_null(path_hitboxes_path)
+	if hitboxes != null and hitboxes.has_method("get_rects"):
+		rects = hitboxes.get_rects()
 	return rects
-
-
-func _touches_spot(rect: Rect2, spots: PackedVector2Array) -> bool:
-	for point in spots:
-		if rect.has_point(point):
-			return true
-	return false
-
-
-func _node_aabb(node: Node) -> AABB:
-	var box := AABB()
-	var has_box := false
-	for entry in node.find_children("*", "MeshInstance3D", true, false):
-		var mesh_node := entry as MeshInstance3D
-		if mesh_node == null or mesh_node.mesh == null:
-			continue
-		var world_box := mesh_node.global_transform * mesh_node.mesh.get_aabb()
-		box = world_box if not has_box else box.merge(world_box)
-		has_box = true
-	return box

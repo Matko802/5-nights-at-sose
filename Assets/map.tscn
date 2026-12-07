@@ -5,11 +5,12 @@
 [ext_resource type="AudioStream" uid="uid://dogsgxj22xvwx" path="res://Assets/Audio/Lights/fluorescent_hum.ogg" id="a_hum"]
 [ext_resource type="PackedScene" uid="uid://dpfbryvgk3jia" path="res://Assets/Props/bush_tree.tscn" id="m_bush_tree"]
 [ext_resource type="PackedScene" uid="uid://r06ll3dxuny1" path="res://Assets/Models/drawer_cabinet/drawer_cabinet_1k.gltf" id="m_cabinet"]
-[ext_resource type="PackedScene" uid="uid://ddrocb2yain83" path="res://Assets/Models/SchoolChair_01/SchoolChair_01_1k.gltf" id="m_chair"]
+[ext_resource type="PackedScene" path="res://Assets/Models/SchoolChair_01/chair.tscn" id="m_chair"]
 [ext_resource type="PackedScene" uid="uid://bbabxpr8w6ywg" path="res://Assets/Models/curtains/Curtain_01.glb" id="m_curtain"]
 [ext_resource type="PackedScene" uid="uid://bapl4un1ntnp7" path="res://Assets/Models/curtains/Curtain_Bar_01.glb" id="m_curtain_rod"]
 [ext_resource type="PackedScene" uid="uid://2kgbej5oqrvp" path="res://Assets/Models/SchoolDesk_01/SchoolDesk_01_1k.gltf" id="m_desk"]
 [ext_resource type="PackedScene" uid="uid://8y5uoewop7vd" path="res://Assets/Props/digital_clock.tscn" id="m_digital_clock"]
+[ext_resource type="PackedScene" path="res://Assets/path_hitboxes.tscn" id="m_path_hitboxes"]
 [ext_resource type="PackedScene" path="res://Assets/Props/iron_fence.tscn" id="m_fence"]
 [ext_resource type="PackedScene" path="res://Assets/Props/grass_card.tscn" id="m_grass_card"]
 [ext_resource type="PackedScene" path="res://Assets/Props/Lights/light_a.tscn" id="m_light_a"]
@@ -280,6 +281,8 @@ albedo_texture = ExtResource("tex_bush_strip")
 uv1_scale = Vector3(2, 1, 1)
 
 [node name="SchoolMap" type="Node3D" unique_id=1015305578]
+
+[node name="PathHitboxes" parent="." unique_id=1123603704 instance=ExtResource("m_path_hitboxes")]
 
 [node name="Architecture" type="Node3D" parent="." unique_id=6776674]
 
