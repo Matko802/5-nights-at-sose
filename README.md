@@ -18,6 +18,12 @@ chmod +x 5-nights-at-sose.x86_64
 ./5-nights-at-sose.x86_64
 ```
 
+## What's new in v0.0.6
+
+- Turning `Reflections` off now also removes the specular highlights that lights cast on glossy surfaces, so no light rays stay mirrored on the whiteboard, glass or metal trim.
+- The default Godot boot splash is gone, so the game starts directly on its black background before the custom welcome screen.
+- Mobile now holds the flashlight while the middle screen zone is held and lowers it on release, matching the desktop right-mouse and `F` behaviour.
+
 ## What's new in v0.0.5
 
 - Replaced the mesh detail option with a `Reflections` toggle. `PC` enables screen-space reflections, while `Laptop` and `Mobile` keep them off.
@@ -49,7 +55,7 @@ chmod +x 5-nights-at-sose.x86_64
 - **W / S** — `W` walks to the visible `Window` or `Hall` hotspot you are looking at; `S` returns to the desk.
 - **A / D or Left / Right arrows** — turn without the mouse.
 - **F or right mouse button (hold)** — raise the handheld flashlight and keep its beam on; release to lower it. The light turns on instantly, the model eases smoothly in and out, and the battery percentage next to the flashlight icon drains while lit. Below 20% the beam stutters and buzzes, and at 0% the cell is dead: the model still draws, but the lamp never lights again until the next night.
-- **Touch (Android)** — the screen is split into three hitboxes: hold the left or right edge to turn, and tap the middle 30% to toggle the flashlight. Dragging no longer moves the camera. `PAUSE` pauses, and the floating `Window` / `Hall` / `Back` buttons sit above the hitboxes. Each zone shows its name when used and the label fades after one second.
+- **Touch (Android)** — the screen is split into three hitboxes: hold the left or right edge to turn, and hold the middle 30% to use the flashlight. Dragging no longer moves the camera. `PAUSE` pauses, and the floating `Window` / `Hall` / `Back` buttons sit above the hitboxes. Each zone shows its name when used and the label fades after one second.
 - **Performance overlay** — press `F3` to toggle a lightweight on-screen readout with FPS, frame time, 1%/0.1% lows, GPU/CPU time, draw calls, primitives and the GPU/screen info
 - **Esc** — pause menu (press again to resume)
 - **F11** — toggle borderless fullscreen (desktop only)
@@ -62,7 +68,7 @@ chmod +x 5-nights-at-sose.x86_64
 - `Scenes/touch_controls.tscn` — FNAF-style hitboxes: left/right edge turn zones, a middle `FLASHLIGHT` zone, their fade-out labels and `PAUSE`
 - `Scenes/battery_hud.tscn` — top-left six-segment battery gauge and percentage, driven by the flashlight battery signal
 - `Scripts/battery_gauge.gd` — draws the segmented battery case and fills one bar per sixth of the remaining charge
-- `Scripts/touch_controls.gd` — routes the edge/centre hitboxes to the player and menu, toggles the flashlight and fades the labels
+- `Scripts/touch_controls.gd` — routes the edge/centre hitboxes to the player and menu, holds the flashlight while the centre zone is pressed and fades the labels
 - `Scenes/menu.tscn` — main menu / pause menu scene (standard `Control`, `Panel`, `VBoxContainer`, `Button` nodes with a `Theme`)
 - `Scenes/player.tscn` — player head with camera and the keyframed `walk` / `breath` `AnimationPlayer`, uses `Scripts/player_look.gd`
 - `Scripts/player_look.gd` — FNAF 4-style camera: desktop screen-edge pan, mobile hitbox turning, walking to a spot, breathing sway
@@ -92,7 +98,7 @@ chmod +x 5-nights-at-sose.x86_64
 
 ## Camera
 
-The camera sits on the player's head and never leaves it: the room is looked at by turning in place, FNAF-style. On desktop, the view keeps the old mouse-edge rule: push the cursor into the outer 40 pixels and the camera turns at a constant speed until you bring it back. On touch devices, the screen is split into three invisible hitboxes: the left and right 20% edges turn while held, and the middle 30% toggles the flashlight. Dragging no longer moves the camera on mobile. Keyboard `A` / `D` still turn on desktop.
+The camera sits on the player's head and never leaves it: the room is looked at by turning in place, FNAF-style. On desktop, the view keeps the old mouse-edge rule: push the cursor into the outer 40 pixels and the camera turns at a constant speed until you bring it back. On touch devices, the screen is split into three invisible hitboxes: the left and right 20% edges turn while held, and the middle 30% holds the flashlight. Dragging no longer moves the camera on mobile. Keyboard `A` / `D` still turn on desktop.
 
 `ViewSpots` (under `Main`) holds three `Marker3D` nodes — `Desk`, `Window`, `Hall` — that define where the player stands and where they look. Each marker's position is the standing point; its `-Z` axis is the direction to face. Move or rotate a marker in the editor and both the walk and the on-screen `Window` / `Hall` / `Back` button follow it, so the spots can be retuned without touching the script.
 
@@ -206,8 +212,9 @@ either the main menu or the pause menu, and `Back` returns to whichever one open
   option row below it. The individual rows are always shown: render scale, frame-rate cap,
   shadows, glow, fog, reflections, sky detail and debanding. Changing any
   individual option switches the preset to `Custom` while keeping the other values.
-  `Reflections` enables screen-space reflections and reflected sky light on desktop; it is
-  always off on Android, where the mobile renderer has no SSR support.
+  `Reflections` enables screen-space reflections, reflected sky light and specular light
+  highlights on desktop; turning it off removes all three. It is always off on Android, where
+  the mobile renderer has no SSR support.
 - **Display** — `Windowed` / `Borderless`, also toggled by `F11` at any time (the
   `toggle_fullscreen` input action in `project.godot`); the dropdown follows the key. Hidden on
   Android, where the app is always fullscreen.

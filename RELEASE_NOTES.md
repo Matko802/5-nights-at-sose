@@ -1,3 +1,11 @@
+# v0.0.6
+
+Reflection, boot splash and mobile controls fix.
+
+- Turning `Reflections` off now also removes specular light highlights, so lights are no longer mirrored on glossy surfaces such as the whiteboard, glass and metal trim.
+- The default Godot boot splash has been removed; the game now starts straight into its black background and custom welcome screen.
+- On mobile, holding the middle screen zone now keeps the flashlight on and releasing it lowers the flashlight, matching desktop controls instead of toggling.
+
 # v0.0.5
 
 Settings and performance update.

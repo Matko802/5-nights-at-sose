@@ -51,8 +51,8 @@ func _process(delta: float) -> void:
 
 func _on_night_started() -> void:
 	_ending.visible = false
-	if _player != null and _player.has_method("set_flashlight_toggled"):
-		_player.call("set_flashlight_toggled", false)
+	if _player != null and _player.has_method("set_flashlight_held"):
+		_player.call("set_flashlight_held", false)
 	if _flashlight != null and _flashlight.has_method("refill_battery"):
 		_flashlight.call("refill_battery")
 	if DisplayServer.is_touchscreen_available():

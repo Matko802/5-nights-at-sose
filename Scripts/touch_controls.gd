@@ -31,6 +31,7 @@ func _ready() -> void:
 	_turn_right.button_down.connect(_on_right_down)
 	_turn_right.button_up.connect(_on_right_up)
 	_flashlight_zone.button_down.connect(_on_flashlight_down)
+	_flashlight_zone.button_up.connect(_on_flashlight_up)
 	_pause.pressed.connect(_on_pause)
 	_active = DisplayServer.is_touchscreen_available()
 	visible = false
@@ -103,8 +104,14 @@ func _apply_turn() -> void:
 
 func _on_flashlight_down() -> void:
 	_center_linger = label_seconds
-	if _player != null and _player.has_method("toggle_flashlight"):
-		_player.call("toggle_flashlight")
+	if _player != null and _player.has_method("set_flashlight_held"):
+		_player.call("set_flashlight_held", true)
+
+
+func _on_flashlight_up() -> void:
+	_center_linger = label_seconds
+	if _player != null and _player.has_method("set_flashlight_held"):
+		_player.call("set_flashlight_held", false)
 
 
 func _on_pause() -> void:
@@ -119,8 +126,8 @@ func _clear() -> void:
 	_right_linger = 0.0
 	_center_linger = 0.0
 	_apply_turn()
-	if _player != null and _player.has_method("set_flashlight_toggled"):
-		_player.call("set_flashlight_toggled", false)
+	if _player != null and _player.has_method("set_flashlight_held"):
+		_player.call("set_flashlight_held", false)
 	_clear_hints()
 
 

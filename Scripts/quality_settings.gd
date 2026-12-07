@@ -341,6 +341,17 @@ func _apply_lights(scene: Node) -> void:
 		var beam := flashlight.get_beam() as SpotLight3D
 		if beam != null:
 			beam.shadow_enabled = quality >= ShadowQuality.MEDIUM
+	_apply_light_specular(scene, bool(values["reflections"]) and not is_mobile())
+
+
+func _apply_light_specular(node: Node, enabled: bool) -> void:
+	for child in node.get_children():
+		if child is Light3D:
+			var light := child as Light3D
+			if not light.has_meta("quality_light_specular"):
+				light.set_meta("quality_light_specular", light.light_specular)
+			light.light_specular = float(light.get_meta("quality_light_specular")) * (1.0 if enabled else 0.0)
+		_apply_light_specular(child, enabled)
 
 
 func _apply_clock(scene: Node) -> void:

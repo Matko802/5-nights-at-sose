@@ -59,7 +59,6 @@ var _last_footstep: int = -1
 var _touch_look: bool = false
 var _touch_turn: float = 0.0
 var _flashlight_held: bool = false
-var _flashlight_toggled: bool = false
 
 @onready var _head: Node3D = $Head
 @onready var _camera: Camera3D = $Head/Camera3D
@@ -128,18 +127,6 @@ func set_flashlight_held(value: bool) -> void:
 	_flashlight_held = value
 
 
-func toggle_flashlight() -> void:
-	_flashlight_toggled = not _flashlight_toggled
-
-
-func set_flashlight_toggled(value: bool) -> void:
-	_flashlight_toggled = value
-
-
-func is_flashlight_toggled() -> bool:
-	return _flashlight_toggled
-
-
 func set_touch_turn(direction: float) -> void:
 	_touch_turn = direction
 
@@ -147,7 +134,7 @@ func set_touch_turn(direction: float) -> void:
 func _update_flashlight() -> void:
 	if _flashlight == null or not _flashlight.has_method("set_on"):
 		return
-	var held := _flashlight_held or _flashlight_toggled or Input.is_action_pressed("flashlight")
+	var held := _flashlight_held or Input.is_action_pressed("flashlight")
 	var active := held and look_enabled and not _walking
 	_flashlight.set_on(active)
 
@@ -164,7 +151,6 @@ func set_look_enabled(value: bool) -> void:
 			_play_breath()
 	else:
 		_flashlight_held = false
-		_flashlight_toggled = false
 		_camera.position = Vector3.ZERO
 		if _flashlight != null and _flashlight.has_method("set_on"):
 			_flashlight.set_on(false)
@@ -176,7 +162,6 @@ func walk_to(stand_position: Vector3, yaw_degrees: float, pitch_degrees: float, 
 
 func walk_path(points: PackedVector3Array, yaw_degrees: float, pitch_degrees: float, lock_after: bool) -> void:
 	_flashlight_held = false
-	_flashlight_toggled = false
 	_touch_turn = 0.0
 	if _flashlight != null and _flashlight.has_method("set_on"):
 		_flashlight.set_on(false)
