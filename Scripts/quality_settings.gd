@@ -20,7 +20,7 @@ const CUSTOM_KEYS := [
 	"shadows",
 	"glow",
 	"fog",
-	"mesh_lod",
+	"reflections",
 	"sky_detail",
 	"debanding",
 ]
@@ -51,10 +51,10 @@ const OPTIONS := {
 		"names": ["Off", "On"],
 		"values": [false, true],
 	},
-	"mesh_lod": {
-		"label": "Mesh Detail",
-		"names": ["Low", "Medium", "High"],
-		"values": [2.0, 1.0, 0.5],
+	"reflections": {
+		"label": "Reflections",
+		"names": ["Off", "On"],
+		"values": [false, true],
 	},
 	"sky_detail": {
 		"label": "Sky Detail",
@@ -75,7 +75,7 @@ const PRESETS := {
 		"shadows": ShadowQuality.LOW,
 		"glow": false,
 		"fog": true,
-		"mesh_lod": 2.0,
+		"reflections": false,
 		"sky_detail": 0,
 		"debanding": false,
 		"aa_mode": AA_OFF,
@@ -87,7 +87,7 @@ const PRESETS := {
 		"shadows": ShadowQuality.MEDIUM,
 		"glow": true,
 		"fog": true,
-		"mesh_lod": 1.0,
+		"reflections": false,
 		"sky_detail": 1,
 		"debanding": true,
 		"aa_mode": AA_FXAA,
@@ -99,7 +99,7 @@ const PRESETS := {
 		"shadows": ShadowQuality.HIGH,
 		"glow": true,
 		"fog": true,
-		"mesh_lod": 0.5,
+		"reflections": true,
 		"sky_detail": 1,
 		"debanding": true,
 		"aa_mode": AA_MSAA,
@@ -168,7 +168,6 @@ func apply() -> void:
 	var viewport := get_viewport()
 	if viewport != null:
 		viewport.scaling_3d_scale = float(values["render_scale"])
-		viewport.mesh_lod_threshold = float(values["mesh_lod"])
 		viewport.use_debanding = bool(values["debanding"])
 		var aa_mode: int = int(values["aa_mode"])
 		match aa_mode:
@@ -235,12 +234,13 @@ func _sanitize() -> void:
 	values["shadows"] = clampi(int(values.get("shadows", ShadowQuality.HIGH)), ShadowQuality.OFF, ShadowQuality.HIGH)
 	values["glow"] = bool(values.get("glow", true))
 	values["fog"] = bool(values.get("fog", true))
-	values["mesh_lod"] = _closest_option("mesh_lod", float(values.get("mesh_lod", 1.0)))
+	values["reflections"] = bool(values.get("reflections", true))
 	values["sky_detail"] = clampi(int(values.get("sky_detail", 1)), 0, 1)
 	values["debanding"] = bool(values.get("debanding", true))
 	values["aa_mode"] = clampi(int(values.get("aa_mode", AA_OFF)), AA_OFF, AA_TAA)
 	values["msaa"] = clampi(int(values.get("msaa", 0)), 0, MSAA_VALUES.size() - 1)
 	if is_mobile():
+		values["reflections"] = false
 		if int(values["aa_mode"]) == AA_TAA:
 			values["aa_mode"] = AA_OFF
 		if int(values["msaa"]) > 1:
@@ -290,6 +290,18 @@ func _apply_environment(scene: Node) -> void:
 	var environment := world.environment
 	environment.glow_enabled = bool(values["glow"])
 	environment.fog_enabled = bool(values["fog"])
+	var reflections: bool = bool(values["reflections"]) and not is_mobile()
+	environment.ssr_enabled = reflections
+	environment.reflected_light_source = (
+		Environment.REFLECTION_SOURCE_SKY
+		if reflections
+		else Environment.REFLECTION_SOURCE_DISABLED
+	)
+	if reflections:
+		environment.ssr_max_steps = 48
+		environment.ssr_fade_in = 0.1
+		environment.ssr_fade_out = 1.0
+		environment.ssr_depth_tolerance = 0.2
 	environment.ssao_enabled = false
 	environment.ssil_enabled = false
 	environment.sdfgi_enabled = false

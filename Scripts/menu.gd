@@ -5,6 +5,12 @@ enum State { MAIN, PLAYING, PAUSED, SETTINGS, CONFIRM, ENDING }
 const SETTINGS_PATH := "user://settings.cfg"
 const GAME_BUS := "Game"
 const MUSIC_BUS := "Music"
+const SPECTRAL_RANGES := [
+	Vector2(30.0, 120.0),
+	Vector2(120.0, 500.0),
+	Vector2(500.0, 2000.0),
+	Vector2(2000.0, 9000.0),
+]
 
 @export var player_path: NodePath = ^"../../Player"
 @export var menu_camera_path: NodePath = ^"../../MenuCamera"
@@ -145,6 +151,9 @@ func _configure_platform() -> void:
 	if mobile:
 		_aa_value.set_item_disabled(QualitySettings.AA_TAA, true)
 		_samples_value.set_item_disabled(2, true)
+		var reflections := _custom_option_buttons.get("reflections") as OptionButton
+		if reflections != null:
+			reflections.set_item_disabled(1, true)
 
 
 func _keep_audio_playing(node: Node) -> void:
@@ -252,17 +261,13 @@ func _process(delta: float) -> void:
 func _spectral_flux(delta: float) -> float:
 	if _spectrum == null:
 		return 0.0
-	var ranges := [
-		Vector2(30.0, 120.0),
-		Vector2(120.0, 500.0),
-		Vector2(500.0, 2000.0),
-		Vector2(2000.0, 9000.0),
-	]
 	var flux := 0.0
 	var best := 0.0
-	for i in ranges.size():
+	for i in SPECTRAL_RANGES.size():
 		var value := _spectrum.get_magnitude_for_frequency_range(
-			ranges[i].x, ranges[i].y, AudioEffectSpectrumAnalyzerInstance.MAGNITUDE_AVERAGE
+			SPECTRAL_RANGES[i].x,
+			SPECTRAL_RANGES[i].y,
+			AudioEffectSpectrumAnalyzerInstance.MAGNITUDE_AVERAGE
 		).length()
 		var rise := maxf(value - _band_prev[i], 0.0)
 		_rise_peak[i] = maxf(rise, _rise_peak[i] * exp(-delta * 0.7))
@@ -270,7 +275,7 @@ func _spectral_flux(delta: float) -> float:
 		flux += normalized
 		best = maxf(best, normalized)
 		_band_prev[i] = value
-	flux /= float(ranges.size())
+	flux /= float(SPECTRAL_RANGES.size())
 	return minf(best * 0.7 + flux * 0.6, 1.0)
 
 
@@ -309,6 +314,7 @@ func _focus(button: Node) -> void:
 func _show_main() -> void:
 	state = State.MAIN
 	visible = true
+	set_process(true)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_set_header("5 Nights", true)
@@ -329,6 +335,7 @@ func _show_main() -> void:
 func _show_pause() -> void:
 	state = State.PAUSED
 	visible = true
+	set_process(true)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_set_game_audio_paused(true)
@@ -346,6 +353,7 @@ func _show_settings() -> void:
 	_return_state = state
 	state = State.SETTINGS
 	visible = true
+	set_process(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_set_game_audio_paused(true)
 	_set_header("Settings", false)
@@ -360,6 +368,7 @@ func _show_settings() -> void:
 func _show_confirm() -> void:
 	state = State.CONFIRM
 	visible = true
+	set_process(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	_set_game_audio_paused(true)
 	_set_header("Main Menu", false)
@@ -433,6 +442,7 @@ func _play() -> void:
 func _enter_game(start_new_night: bool) -> void:
 	state = State.PLAYING
 	visible = false
+	set_process(false)
 	get_tree().paused = false
 	_set_game_audio_paused(false)
 	_set_menu_music(false)
@@ -445,6 +455,7 @@ func _enter_game(start_new_night: bool) -> void:
 func show_ending() -> void:
 	state = State.ENDING
 	visible = false
+	set_process(false)
 	get_tree().paused = true
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 

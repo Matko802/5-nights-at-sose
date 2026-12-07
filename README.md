@@ -18,6 +18,13 @@ chmod +x 5-nights-at-sose.x86_64
 ./5-nights-at-sose.x86_64
 ```
 
+## What's new in v0.0.5
+
+- Replaced the mesh detail option with a `Reflections` toggle. `PC` enables screen-space reflections, while `Laptop` and `Mobile` keep them off.
+- Turning reflections off also disables reflected sky light, which removes the extra reflection pass and its lighting cost. Android always runs with reflections off.
+- Desks, chairs, lockers, stationery and outdoor shrubs are now merged into `MultiMeshInstance3D` batches at startup, cutting draw calls across the classroom and yard.
+- The menu music analyser no longer allocates a new frequency band array every frame, and the menu stops processing completely while it is hidden during play.
+
 ## What's new in v0.0.4
 
 - New animated welcome screen with the Swamp Sim shark logo, the welcome sound and a "Made by Matko802" credit. Press any key or click to continue.
@@ -60,7 +67,7 @@ chmod +x 5-nights-at-sose.x86_64
 - `Scenes/player.tscn` — player head with camera and the keyframed `walk` / `breath` `AnimationPlayer`, uses `Scripts/player_look.gd`
 - `Scripts/player_look.gd` — FNAF 4-style camera: desktop screen-edge pan, mobile hitbox turning, walking to a spot, breathing sway
 - `Scripts/view_hotspots.gd` — the `Window` / `Hall` / `Back` 2D click areas, placed from the `ViewSpots` markers
-- `Scripts/render_optimizer.gd` — one-time scene trim: stops the ceiling fixtures and large furniture from casting shadows, batches the exterior vegetation, and hides the exterior/hallway when they are behind the camera
+- `Scripts/render_optimizer.gd` — one-time scene trim: stops the ceiling fixtures and large furniture from casting shadows, batches the exterior vegetation and repeated classroom props, and hides the exterior/hallway when they are behind the camera
 - `Scripts/menu.gd` — drives the menu scene: state changes, pausing, focus
 - `Scripts/quality_settings.gd` — `QualitySettings` autoload: quality presets, per-setting overrides, persistence and live application of renderer/shadow/sky options
 - `Scripts/debug_menu.gd` — `F3` performance overlay: FPS, frame time, 1%/0.1% lows, GPU/CPU time, draw calls, primitives, GPU name and screen info
@@ -197,8 +204,10 @@ either the main menu or the pause menu, and `Back` returns to whichever one open
 - **Quality** — `Mobile` / `Laptop` / `PC` / `Custom`. On Android the default is `Mobile`; on
   desktop it is `PC`. Picking a preset applies the whole bundle immediately and updates every
   option row below it. The individual rows are always shown: render scale, frame-rate cap,
-  shadows, glow, fog, mesh detail, sky detail and debanding. Changing any
+  shadows, glow, fog, reflections, sky detail and debanding. Changing any
   individual option switches the preset to `Custom` while keeping the other values.
+  `Reflections` enables screen-space reflections and reflected sky light on desktop; it is
+  always off on Android, where the mobile renderer has no SSR support.
 - **Display** — `Windowed` / `Borderless`, also toggled by `F11` at any time (the
   `toggle_fullscreen` input action in `project.godot`); the dropdown follows the key. Hidden on
   Android, where the app is always fullscreen.
@@ -207,9 +216,9 @@ either the main menu or the pause menu, and `Back` returns to whichever one open
   disabled on Android.
 
 Presets bundle viewport 3D scaling, `Engine.max_fps`, directional/omni/flashlight shadows and
-shadow-atlas size, glow and fog, mesh LOD, sky radiance plus the sky shader's
+shadow-atlas size, glow and fog, screen-space reflections, sky radiance plus the sky shader's
 `simple_sky` fast path, and debanding. `Mobile` runs at 70% render scale, caps at 30 fps, keeps
-only low-resolution directional shadows and the cheap sky, and turns glow off.
+only low-resolution directional shadows and the cheap sky, and turns glow and reflections off.
 
 Settings are written to `user://settings.cfg` whenever they change and read back at boot
 (`_load_settings`, `_save_settings`), so the preset, custom values, display mode, AA mode and
@@ -221,9 +230,10 @@ MSAA sample count survive a restart.
 outside the camera, so the work it removes is the rest: the ceiling light housings and the large
 furniture no longer cast shadows, which stops them being drawn into every shadow map even when
 their shadows are not visible, and the `Exterior` and `Architecture/Hallway` groups are hidden
-entirely once they fall behind the player. The exterior vegetation is also batched into
-`MultiMeshInstance3D` nodes. Tune `shadowless_groups`, `view_cull_groups` and
-`view_cull_angle_degrees` on the `Main` node to change what is skipped.
+entirely once they fall behind the player. The exterior vegetation, fence, desks, chairs,
+lockers and stationery are also batched into `MultiMeshInstance3D` nodes, so repeated props
+cost one draw call per mesh/material pair. Tune `shadowless_groups`, `batch_groups`,
+`view_cull_groups` and `view_cull_angle_degrees` on the `Main` node to change what is skipped.
 
 ## Night outside
 
@@ -263,8 +273,8 @@ Forward+ feature set. The `Android` preset in `export_presets.cfg` targets `arm6
 enables immersive fullscreen and exports to `build/5-nights-at-sose.apk`.
 
 On launch `QualitySettings` detects `OS.has_feature("mobile")` and starts on the `Mobile`
-preset (70% render scale, 30 fps cap, low shadows, no glow, simple sky, mesh LOD
-2.0). Touch drag replaces the cursor-position pan, and the UI layer adds `FLASHLIGHT`, `PAUSE`
+preset (70% render scale, 30 fps cap, low shadows, no glow, simple sky, reflections
+off). Touch drag replaces the cursor-position pan, and the UI layer adds `FLASHLIGHT`, `PAUSE`
 and the battery readout; Android's back gesture is routed through the menu's normal back handling. The
 `Settings` menu remains reachable from the pause screen, so a device that can handle more can
 switch to `Laptop`, `PC` or `Custom` and the choice is remembered in `user://settings.cfg`.

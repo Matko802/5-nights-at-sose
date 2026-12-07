@@ -11,7 +11,7 @@ config_version=5
 [application]
 
 config/name="5_nights_at_SOŠE"
-config/version="0.0.4"
+config/version="0.0.5"
 run/main_scene="res://Scenes/welcome_screen.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://Assets/Textures/max1920x1920trifx189c7c043fe82b9d_sose_logo.png"

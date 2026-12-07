@@ -1,3 +1,12 @@
+# v0.0.5
+
+Settings and performance update.
+
+- The mesh detail setting is gone and has been replaced by a `Reflections` toggle. `PC` turns screen-space reflections on, while `Laptop` and `Mobile` leave them off.
+- Reflections off also disables reflected sky light, saving the reflection pass and its lighting cost. Android always runs with reflections off because the mobile renderer does not support SSR.
+- Desks, chairs, lockers, stationery and outdoor shrubs are batched into `MultiMeshInstance3D` nodes at startup, reducing draw calls in the classroom and the yard.
+- The menu music analyser now reuses a fixed frequency-band table and the menu stops processing while it is hidden during play.
+
 # v0.0.4
 
 Welcome screen, battery and cleanup update.

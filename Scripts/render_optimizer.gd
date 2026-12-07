@@ -20,7 +20,12 @@ const HALL_LAYER := 1 << 1
 @export var batch_groups: Array[NodePath] = [
 	NodePath("SchoolMap/Exterior/Forest/Bushes"),
 	NodePath("SchoolMap/Exterior/Forest/GroundCover"),
+	NodePath("SchoolMap/Exterior/Forest/Shrubs"),
 	NodePath("SchoolMap/Exterior/Fence"),
+	NodePath("SchoolMap/Props/Desks"),
+	NodePath("SchoolMap/Props/Chairs"),
+	NodePath("SchoolMap/Props/Lockers"),
+	NodePath("SchoolMap/Props/Decor/Stationery"),
 ]
 @export var view_cull_groups: Array[NodePath] = [
 	NodePath("SchoolMap/Exterior"),
@@ -182,6 +187,5 @@ func _make_batch(group: Node, bucket: Dictionary) -> void:
 		var instance: MeshInstance3D = instances[index]
 		multimesh.set_instance_transform(index, instance.global_transform)
 		instance.visible = false
-		instance.queue_free()
 	batch.multimesh = multimesh
 	_batch_index += 1
