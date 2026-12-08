@@ -17,6 +17,7 @@ cast_shadow = 0
 modulate = Color(0.72, 0.76, 0.84, 1)
 pixel_size = 0.0012
 billboard = 2
+shaded = true
 texture = ExtResource("2_texture")
 script = ExtResource("1_script")
 spawn_spot_path = NodePath("../WindowSpawn")
@@ -24,7 +25,6 @@ location_label = "The Window"
 appear_sound = ExtResource("3_sound")
 flash_sound = ExtResource("10_sound")
 approach_footsteps = Array[AudioStream]([ExtResource("4_step_l1"), ExtResource("5_step_r1"), ExtResource("6_step_l2"), ExtResource("7_step_r2"), ExtResource("8_step_l3"), ExtResource("9_step_r3")])
-approach_lead_seconds = 5.0
 auto_start = true
 repeat_auto = true
 repeat_delay_hours_min = 0.55
@@ -34,8 +34,8 @@ spawn_latest_hour = 0.25
 life_hours = 0.28
 fade_seconds = 0.8
 
-[node name="AppearSound" type="AudioStreamPlayer3D" parent="."]
+[node name="AppearSound" type="AudioStreamPlayer3D" parent="." unique_id=381528311]
 
-[node name="ApproachSound" type="AudioStreamPlayer3D" parent="."]
+[node name="ApproachSound" type="AudioStreamPlayer3D" parent="." unique_id=1745385802]
 
-[node name="FlashSound" type="AudioStreamPlayer3D" parent="."]
+[node name="FlashSound" type="AudioStreamPlayer3D" parent="." unique_id=340353825]

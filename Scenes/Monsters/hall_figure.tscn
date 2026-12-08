@@ -1,20 +1,18 @@
 [gd_scene format=3 uid="uid://cnjrxp5208xpw"]
 
-[ext_resource type="Script" path="res://Scripts/hall_figure.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://dggi5isw6acwi" path="res://Scripts/hall_figure.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://cqw1e65mhquum" path="res://Assets/Textures/threat_placeholder.png" id="2_texture"]
 
 [node name="HallFigure" type="Sprite3D" unique_id=1501909958]
 visible = false
 cast_shadow = 0
-modulate = Color(1, 1, 1, 1)
 pixel_size = 0.008
 billboard = 2
+shaded = true
 texture = ExtResource("2_texture")
 script = ExtResource("1_script")
-spawn_spot_path = NodePath("../HallSpawn")
-door_spot_path = NodePath("../HallDoor")
 
-[node name="StepTimer" type="Timer" parent="."]
+[node name="StepTimer" type="Timer" parent="." unique_id=1471553515]
 
-[node name="ResumeTimer" type="Timer" parent="."]
+[node name="ResumeTimer" type="Timer" parent="." unique_id=801481718]
 one_shot = true

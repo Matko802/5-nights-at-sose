@@ -30,7 +30,6 @@ signal escaped
 @export_range(0.0, 0.2, 0.001) var breathe_scale: float = 0.006
 @export_range(1.0, 20.0, 0.5) var flash_max_distance: float = 5.0
 @export_range(0.0, 15.0, 0.5) var flash_angle_slack: float = 4.0
-@export_range(0.01, 2.0, 0.01) var flash_seconds: float = 0.25
 @export_range(0.1, 5.0, 0.05) var reveal_seconds: float = 1.0
 @export_range(0.5, 10.0, 0.1) var flash_fade_speed: float = 4.0
 @export_range(0.5, 30.0, 0.1) var jumpscare_seconds: float = 5.0
@@ -48,7 +47,6 @@ var _base_scale: Vector3 = Vector3.ONE
 var _phase: float = 0.0
 var _spawn_hour: float = 1.0
 var _deadline_hour: float = 0.0
-var _flash_exposure: float = 0.0
 var _flash_fade: float = 1.0
 var _started: bool = false
 var _defeated: bool = false
@@ -133,7 +131,6 @@ func begin_encounter() -> void:
 	_resolved = false
 	_revealed = false
 	_reveal_timer = 0.0
-	_flash_exposure = 0.0
 	_flash_fade = 1.0
 	_phase = 0.0
 	_jumpscaring = false
@@ -174,7 +171,6 @@ func _on_night_started() -> void:
 	_reveal_timer = 0.0
 	_jumpscaring = false
 	_jumpscare_timer = 0.0
-	_flash_exposure = 0.0
 	_flash_fade = 1.0
 	_phase = 0.0
 	_stop_approach()
@@ -295,23 +291,19 @@ func _animate(delta: float, amount: float) -> void:
 	scale = Vector3(_base_scale.x * breath, _base_scale.y, _base_scale.z)
 
 
-func _update_flash(delta: float) -> void:
+func _update_flash(_delta: float) -> void:
 	var flashlight := _get_flashlight()
 	if flashlight == null or not flashlight.has_method("is_on") or not flashlight.is_on():
 		_flash_sound_played = false
-		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
 		return
 	if _is_lit(flashlight):
 		if not _flash_sound_played:
 			_flash_sound_played = true
 			if _flash_player != null and _flash_player.stream != null and not _flash_player.playing:
 				_flash_player.play()
-		_flash_exposure += delta
-		if _flash_exposure >= flash_seconds:
-			_reveal()
+		_reveal()
 	else:
 		_flash_sound_played = false
-		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
 
 
 func _reveal() -> void:
@@ -319,7 +311,6 @@ func _reveal() -> void:
 		return
 	_revealed = true
 	_reveal_timer = reveal_seconds
-	_flash_exposure = 0.0
 	_stop_presence_steps()
 	_apply_amount(1.0)
 
@@ -365,7 +356,6 @@ func _defeat() -> void:
 	_defeated = true
 	_resolved = true
 	_revealed = false
-	_flash_exposure = 0.0
 	_flash_fade = clampf(modulate.a / maxf(peak_alpha, 0.001), 0.0, 1.0)
 	_stop_presence_steps()
 	_stop_flash_sound()
