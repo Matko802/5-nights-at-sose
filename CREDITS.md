@@ -16,12 +16,8 @@ Blockbench for this project. Models that the game no longer used were deleted.
 | Asset | Source |
 | --- | --- |
 | SchoolDesk_01 | Original Blockbench model made for this project |
-| metal_office_desk | https://polyhaven.com/a/metal_office_desk |
-| drawer_cabinet | https://polyhaven.com/a/drawer_cabinet |
 | potted_plant_01 | https://polyhaven.com/a/potted_plant_01 |
-| binder_notebook | https://polyhaven.com/a/binder_notebook |
 | mounted_fluorescent_lights | https://polyhaven.com/a/mounted_fluorescent_lights (textures only; the light fixtures are built from primitives in `Assets/Props/Lights/`) |
-| stationery_supplies | https://polyhaven.com/a/stationery_supplies (textures only; the pens and pencils are low-poly props in `Assets/Props/Stationery/`) |
 
 ## Curtains (`Assets/Models/curtains/`)
 
@@ -29,13 +25,6 @@ Blockbench for this project. Models that the game no longer used were deleted.
 | --- | --- |
 | Curtain_01 | https://github.com/PolygonalMind/initiative-opensource-release (CA World pack, via https://github.com/ToxSam/cc0-models-Polygonal-Mind) |
 | Curtain_Bar_01 | https://github.com/PolygonalMind/initiative-opensource-release (CA World pack, via https://github.com/ToxSam/cc0-models-Polygonal-Mind) |
-
-## Outdoor models (`Assets/Models/`)
-
-| Asset | Source |
-| --- | --- |
-| shrub_03 | https://polyhaven.com/a/shrub_03 |
-| shrub_04 | https://polyhaven.com/a/shrub_04 |
 
 ## Textures (`Assets/Textures/`)
 

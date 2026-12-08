@@ -25,7 +25,6 @@ const HALL_LAYER := 1 << 1
 	NodePath("SchoolMap/Props/Desks"),
 	NodePath("SchoolMap/Props/Chairs"),
 	NodePath("SchoolMap/Props/Lockers"),
-	NodePath("SchoolMap/Props/Decor/Stationery"),
 ]
 @export var view_cull_groups: Array[NodePath] = [
 	NodePath("SchoolMap/Exterior"),
