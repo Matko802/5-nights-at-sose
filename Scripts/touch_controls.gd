@@ -1,5 +1,9 @@
 extends CanvasLayer
 
+const ACTION_LEFT := &"left"
+const ACTION_RIGHT := &"right"
+const ACTION_FLASHLIGHT := &"flashlight"
+
 @export var player_path: NodePath = ^"../Player"
 @export var menu_path: NodePath = ^"../Menu/Root"
 
@@ -13,17 +17,15 @@ var _menu: Node = null
 var _active: bool = false
 var _left_held: bool = false
 var _right_held: bool = false
+var _touch_actions: Dictionary = {}
 
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path)
 	_menu = get_node_or_null(menu_path)
-	_turn_left.button_down.connect(_on_left_down)
-	_turn_left.button_up.connect(_on_left_up)
-	_turn_right.button_down.connect(_on_right_down)
-	_turn_right.button_up.connect(_on_right_up)
-	_flashlight_zone.button_down.connect(_on_flashlight_down)
-	_flashlight_zone.button_up.connect(_on_flashlight_up)
+	for button in [_turn_left, _turn_right, _flashlight_zone]:
+		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		button.toggle_mode = true
 	_pause.pressed.connect(_on_pause)
 	_active = DisplayServer.is_touchscreen_available()
 	_pause.visible = QualitySettings.is_mobile()
@@ -54,24 +56,57 @@ func _notification(what: int) -> void:
 		_clear()
 
 
-func _on_left_down() -> void:
-	_left_held = true
+func _input(event: InputEvent) -> void:
+	if not _active or not visible:
+		return
+	if event is InputEventScreenTouch:
+		var touch := event as InputEventScreenTouch
+		if touch.pressed:
+			var action := _action_at(touch.position)
+			if action == &"":
+				return
+			_touch_actions[touch.index] = action
+			_refresh_inputs()
+			get_viewport().set_input_as_handled()
+		elif _touch_actions.has(touch.index):
+			_touch_actions.erase(touch.index)
+			_refresh_inputs()
+			get_viewport().set_input_as_handled()
+
+
+func _action_at(point: Vector2) -> StringName:
+	if _turn_left.get_global_rect().has_point(point):
+		return ACTION_LEFT
+	if _turn_right.get_global_rect().has_point(point):
+		return ACTION_RIGHT
+	if _flashlight_zone.get_global_rect().has_point(point):
+		return ACTION_FLASHLIGHT
+	return &""
+
+
+func _refresh_inputs() -> void:
+	var left := false
+	var right := false
+	var flashlight := false
+	for action in _touch_actions.values():
+		if action == ACTION_LEFT:
+			left = true
+		elif action == ACTION_RIGHT:
+			right = true
+		elif action == ACTION_FLASHLIGHT:
+			flashlight = true
+	_left_held = left
+	_right_held = right
 	_apply_turn()
+	_set_held(_turn_left, left)
+	_set_held(_turn_right, right)
+	_set_held(_flashlight_zone, flashlight)
+	if _player != null and _player.has_method("set_flashlight_held"):
+		_player.call("set_flashlight_held", flashlight)
 
 
-func _on_left_up() -> void:
-	_left_held = false
-	_apply_turn()
-
-
-func _on_right_down() -> void:
-	_right_held = true
-	_apply_turn()
-
-
-func _on_right_up() -> void:
-	_right_held = false
-	_apply_turn()
+func _set_held(button: Button, held: bool) -> void:
+	button.set_pressed_no_signal(held)
 
 
 func _apply_turn() -> void:
@@ -84,24 +119,18 @@ func _apply_turn() -> void:
 		_player.call("set_touch_turn", turn)
 
 
-func _on_flashlight_down() -> void:
-	if _player != null and _player.has_method("set_flashlight_held"):
-		_player.call("set_flashlight_held", true)
-
-
-func _on_flashlight_up() -> void:
-	if _player != null and _player.has_method("set_flashlight_held"):
-		_player.call("set_flashlight_held", false)
-
-
 func _on_pause() -> void:
 	if _menu != null and _menu.has_method("request_pause"):
 		_menu.call("request_pause")
 
 
 func _clear() -> void:
+	_touch_actions.clear()
 	_left_held = false
 	_right_held = false
 	_apply_turn()
+	_set_held(_turn_left, false)
+	_set_held(_turn_right, false)
+	_set_held(_flashlight_zone, false)
 	if _player != null and _player.has_method("set_flashlight_held"):
 		_player.call("set_flashlight_held", false)

@@ -34,10 +34,12 @@ var _astar: AStarGrid2D = null
 var _obstacles: Array[Rect2] = []
 var _columns: int = 0
 var _rows: int = 0
+var _bottom_reserve: float = 0.0
 
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path)
+	_bottom_reserve = 150.0 if DisplayServer.is_touchscreen_available() else 0.0
 	if _player != null:
 		_camera = _player.get_node_or_null("Head/Camera3D") as Camera3D
 	for hotspot in [_desk_hotspot, _window_hotspot, _hall_hotspot]:
@@ -88,7 +90,7 @@ func _place_back() -> void:
 		return
 	var point := Vector2(
 		(screen.x - _desk_hotspot.size.x) * 0.5,
-		screen.y - _desk_hotspot.size.y - edge_margin
+		screen.y - _desk_hotspot.size.y - edge_margin - _bottom_reserve
 	)
 	_desk_hotspot.visible = true
 	_desk_hotspot.position = point
@@ -136,14 +138,14 @@ func _place(hotspot: Button, spot: Node3D, blocked: bool, pin_to_edge: bool) -> 
 			point.x < edge_margin + half.x
 			or point.x > screen.x - edge_margin - half.x
 			or point.y < edge_margin + half.y
-			or point.y > screen.y - edge_margin - half.y
+			or point.y > screen.y - edge_margin - _bottom_reserve - half.y
 		):
 			hotspot.visible = false
 			return
 	var rect := Rect2(
 		Vector2(
 			clampf(point.x - half.x, edge_margin, screen.x - hotspot.size.x - edge_margin),
-			clampf(point.y - half.y, edge_margin, screen.y - hotspot.size.y - edge_margin)
+			clampf(point.y - half.y, edge_margin, screen.y - hotspot.size.y - edge_margin - _bottom_reserve)
 		),
 		hotspot.size
 	)
@@ -154,7 +156,7 @@ func _place(hotspot: Button, spot: Node3D, blocked: bool, pin_to_edge: bool) -> 
 
 func _resolve(rect: Rect2) -> Vector2:
 	var step := rect.size.y + 8.0
-	var limit := _root.size.y - rect.size.y - edge_margin
+	var limit := _root.size.y - rect.size.y - edge_margin - _bottom_reserve
 	for attempt in 8:
 		if not _overlaps(rect):
 			return rect.position

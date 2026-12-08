@@ -10,17 +10,13 @@ A FNAF-style night horror game set in a Slovak school. Sit at the desk, watch th
 | Windows | [5-Nights-at-SOSE-Windows-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Windows-x86_64.zip) | Windows 10/11, x64 |
 | Linux | [5-Nights-at-SOSE-Linux-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Linux-x86_64.zip) | x86_64 Linux |
 
-## What's new in 0.0.8
+## What's new in 0.0.9
 
-- The hall figure now teleports one step closer every 20 seconds instead of gliding. After two flashes it returns to its spawn point and stays visible there until the retreat timer ends.
-- Watok appears instantly when the flashlight finds it, with no fade-in.
-- The game-over screen names the monster that caught you.
-- The flashlight now uses the Swamp Sim model with its albedo texture.
-- The main menu shows the current version number under the buttons.
-- The Android launcher icon is sized correctly instead of overflowing.
-- New mobile layout: always-visible `LEFT` / `RIGHT` turn buttons at the bottom-right, with `FLASHLIGHT` above them.
-- Turning reflections off also removes the specular highlights that lights cast on glossy surfaces.
-- The Godot boot splash is gone.
+- Holding `LEFT` or `RIGHT` now turns continuously like holding `A` / `D` on PC, and keeps turning when your finger slides off the button.
+- Holding `FLASHLIGHT` while turning works now because each touch is tracked separately.
+- The touch buttons moved away from the screen edges, so Android's back and home gestures no longer steal the left button.
+- The `Window`, `Hall` and `Back` labels stay above the touch buttons instead of covering them.
+- The hall figure hides again when the flashlight is off during its retreat, and reappears when the light is back on.
 
 ## Controls
 
@@ -30,7 +26,7 @@ A FNAF-style night horror game set in a Slovak school. Sit at the desk, watch th
 - **Esc** — pause
 - **F3** — performance overlay
 - **F11** — fullscreen
-- **Touch** — `LEFT` / `RIGHT` turn buttons and `FLASHLIGHT` at the bottom-right
+- **Touch** — `LEFT` / `RIGHT` turn buttons at the bottom-left and `FLASHLIGHT` at the bottom-right; hold them to keep turning or keep the light on
 
 ## Monsters
 
