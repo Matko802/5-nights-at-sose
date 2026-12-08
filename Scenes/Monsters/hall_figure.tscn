@@ -13,6 +13,3 @@ texture = ExtResource("2_texture")
 script = ExtResource("1_script")
 
 [node name="StepTimer" type="Timer" parent="." unique_id=1471553515]
-
-[node name="ResumeTimer" type="Timer" parent="." unique_id=801481718]
-one_shot = true

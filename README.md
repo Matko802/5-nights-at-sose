@@ -46,7 +46,7 @@ chmod +x 5-nights-at-sose.x86_64
 - The unused prop models were deleted, and the desks, chairs, storage, plant and shrubs were remade as low-poly meshes in Blender. `Assets/Models/` shrank from 47 MB to 19 MB, and the classroom lost roughly 500,000 instanced triangles.
 - The moonlight now comes from nearly straight above, and the night is neutral dark grey instead of blue. The main menu starts with the same moonlight direction as the classroom, so its brightness no longer changes after opening and closing Settings.
 - The jumpscare happens in the 3D scene: the camera flies to the monster and zooms onto its head instead of showing a flat picture over the game.
-- Watok, Stefos and the hall figure each have exactly one spawn point. The hall figure is the white silhouette that waits at the far end of the hallway, advances every 20 seconds from 1:00, and jumpscares when it reaches the door. Watok is invisible until the flashlight reveals it; its footsteps are the only early warning. Stefos walks, turns and attacks with the flashlight window, is fully opaque, and can return after a randomized cooldown.
+- Watok, Stefos and the hall figure each have exactly one spawn point. The hall figure is the white silhouette that creeps down the hallway unseen from 1:00 and appears in the doorway only to jumpscare. Watok is invisible until the flashlight reveals it; its footsteps are the only early warning. Stefos walks, turns and attacks with the flashlight window, is fully opaque, and can return after a randomized cooldown. The game-over screen names whichever monster caught you.
 
 ## Controls
 
@@ -62,7 +62,7 @@ chmod +x 5-nights-at-sose.x86_64
 
 ## Structure
 
-- `Scenes/main.tscn` — entry scene: night environment, map, player, vignette/hint UI, menu instance
+- `Scenes/main.tscn` — entry scene: night environment, map, player, vignette UI, menu instance
 - `Scenes/Monsters/` — one dedicated scene per enemy: `watok.tscn`, `stefos.tscn`, `hall_figure.tscn`. Each instance owns a spawn marker (`WindowSpawn`, `StefosSpawn`, `HallSpawn`) in `main.tscn`; the hall figure also walks to `HallDoor`
 - `Scenes/jumpscare.tscn` — screen-flash and scream overlay used by the in-scene jumpscare
 - `Scenes/touch_controls.tscn` — FNAF-style hitboxes: left/right edge turn zones, a middle `FLASHLIGHT` zone, their fade-out labels and `PAUSE`
@@ -91,12 +91,12 @@ chmod +x 5-nights-at-sose.x86_64
 - `Scripts/flicker_light.gd` — occasional fluorescent flicker on one ceiling light
 - `Scripts/night_clock.gd` — runs the 0:00–6:00 night, moves the sky and moonlight, and drives the classroom digital clock
 - `Scripts/stefos_ai.gd` — self-managed Stefos threat: appears at one spot, closes in every second he is unseen, accelerates the longer he stays unflashed, avoids furniture and walls, retreats from the flashlight and jumpscares at contact
-- `Scripts/hall_figure.gd` — the always-present hall silhouette: waits at the far end of the hall, advances one step every 20 seconds from 1:00, and jumpscares at the door; the flashlight pushes it back to the far end
+- `Scripts/hall_figure.gd` — the hidden hall silhouette: advances one step every 20 seconds from 1:00, then appears in the doorway and jumpscares; the flashlight cannot stop it
 - `Scripts/threat.gd` — Watok's invisible window threat: footsteps give it away, the flashlight beam reveals it, and it retreats after a short reveal
 - `Scripts/jumpscare.gd` — white flash and scream overlay that frames the in-scene jumpscare
 - `Scripts/jumpscare_camera.gd` — moves a dedicated camera to the monster and zooms onto its head while it shakes
 - `Assets/Shaders/digital_clock.gdshader` — seven-segment display for the classroom digital clock
-- `Scripts/ui.gd` — shows the "push the cursor to the edges" hint for a few seconds after the night starts, then fades it out
+- `Scripts/ui.gd` — shows the win or game-over screen and names the monster that caught you
 
 ## Camera
 
@@ -157,13 +157,13 @@ Outside, the stars and Milky Way rotate 15° per in-game hour around the celesti
 
 ## Jumpscare
 
-Every threat gives the player a chance to turn it away with the held flashlight. Watok and Stefos set their own pace; the hall figure advances every 20 real seconds from 1:00 and attacks as soon as it reaches the door. If it gets there, the jumpscare plays inside the 3D scene, not as a picture pasted over it: `Scripts/jumpscare_camera.gd` switches to the dedicated `JumpscareCamera`, flies it to where the monster is standing and zooms in on the monster's head with a narrow field of view and a short handheld shake. The monster never moves to the player; the player's view is pulled to the monster. `Scenes/jumpscare.tscn` adds the white flash and the scream on top. When the camera hold ends, the threat reports that it escaped, `GameManager` emits `lost`, and the existing game-over screen appears over the close-up. Flashing the threat before it attacks still ends the encounter normally.
+Watok and Stefos give the player a chance to turn them away with the held flashlight; the hall figure cannot be stopped and attacks as soon as it reaches the door. If a threat gets you, the jumpscare plays inside the 3D scene, not as a picture pasted over it: `Scripts/jumpscare_camera.gd` switches to the dedicated `JumpscareCamera`, flies it to where the monster is standing and zooms in on the monster's head with a narrow field of view and a short handheld shake. The monster never moves to the player; the player's view is pulled to the monster. `Scenes/jumpscare.tscn` adds the white flash and the scream on top. When the camera hold ends, the threat reports that it escaped, `GameManager` emits `lost` with the monster's name, and the game-over screen appears over the close-up and reads, for example, "The hall figure got you". Flashing Watok or Stefos before they attack still ends the encounter normally.
 
 Watok is the only auto-starting threat. It never fades in: while it waits at the window it stays invisible and keeps playing outdoor footsteps from the window spawn, using the six clips in `Assets/Audio/Footsteps/watok_outside_footsteps/` (`approach_footsteps`). The footsteps are the only warning. The instant the flashlight beam touches the window the figure is fully revealed for `reveal_seconds`, then it is sent away. If it is not revealed before `life_hours` runs out, it jumpscares. After it is flashed away, `repeat_auto` schedules another appearance 0.55–1.35 in-game hours later, so it can show up several times during one night.
 
 ## Hall figure
 
-`HallFigure` (`Scenes/Monsters/hall_figure.tscn`) uses `Scripts/hall_figure.gd` and the white silhouette texture `threat_placeholder.png`. It is always visible at the far end of the hallway from the start of the night and has no appear sound. At 1:00 it starts advancing toward the door: every `step_seconds` (20 s) it moves one step closer, over `step_count` steps, until it reaches `HallDoor` and jumpscares. Flashing it sends it back to the far end and it starts again after `retreat_seconds`. The spawn, door point, start hour, step count, step timing and flash tolerance are all exported on the node.
+`HallFigure` (`Scenes/Monsters/hall_figure.tscn`) uses `Scripts/hall_figure.gd` and the white silhouette texture `threat_placeholder.png`. It stays hidden for the whole approach and has no appear sound. At 1:00 it starts advancing toward the door: every `step_seconds` (20 s) it moves one step closer, over `step_count` steps, until it reaches `HallDoor`, appears instantly in the doorway, and jumpscares. The flashlight cannot turn it away. The spawn, door point, start hour, step count, step timing and opacity are all exported on the node.
 
 ## Flashlight
 

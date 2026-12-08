@@ -1,7 +1,7 @@
 extends Node
 
 signal won
-signal lost
+signal lost(killer: String)
 signal threat_started(location: String)
 
 @export var clock_path: NodePath = ^"../NightClock"
@@ -23,6 +23,7 @@ var _pending: Array[Dictionary] = []
 var _active: Node = null
 var _running: bool = false
 var _finished: bool = false
+var _killer_name: String = ""
 
 
 func _ready() -> void:
@@ -122,15 +123,16 @@ func _on_threat_defeated(threat: Node) -> void:
 		_active = null
 
 
-func _on_threat_escaped(_threat: Node) -> void:
+func _on_threat_escaped(threat: Node) -> void:
 	if _finished:
 		return
 	_finished = true
 	_running = false
 	set_process(false)
+	_killer_name = str(threat.get("display_name")) if threat.get("display_name") != null else str(threat.name)
 	if _clock != null:
 		_clock.set("running", false)
-	lost.emit()
+	lost.emit(_killer_name)
 
 
 func _on_night_finished() -> void:

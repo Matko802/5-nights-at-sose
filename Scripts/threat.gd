@@ -9,6 +9,7 @@ signal escaped
 @export var clock_path: NodePath = ^"../NightClock"
 @export var spawn_spot_path: NodePath = ^""
 @export var location_label: String = "The Room"
+@export var display_name: String = "Watok"
 @export var appear_sound: AudioStream
 @export var flash_sound: AudioStream
 @export var approach_footsteps: Array[AudioStream] = []

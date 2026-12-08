@@ -20,6 +20,7 @@ const FOOTSTEPS := [
 @export var clock_path: NodePath = ^"../NightClock"
 @export var spawn_spot_path: NodePath = ^"../StefosSpawn"
 @export var path_hitboxes_path: NodePath = ^"../SchoolMap/PathHitboxes"
+@export var display_name: String = "Stefos"
 @export var appear_sound: AudioStream
 @export var flash_sound: AudioStream
 @export_range(2.0, 120.0, 0.5) var first_delay_seconds: float = 20.0
