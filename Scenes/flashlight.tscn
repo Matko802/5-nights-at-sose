@@ -8,6 +8,7 @@
 [ext_resource type="Shader" uid="uid://vfgi77gkuq1w" path="res://Assets/Shaders/viewmodel.gdshader" id="6_viewmodel"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_flashlight"]
+render_priority = 0
 shader = ExtResource("6_viewmodel")
 shader_parameter/albedo_texture = ExtResource("5_albedo")
 
@@ -15,15 +16,15 @@ shader_parameter/albedo_texture = ExtResource("5_albedo")
 script = ExtResource("1_script")
 
 [node name="Model" parent="." unique_id=577074331 instance=ExtResource("2_model")]
-transform = Transform3D(0.19626138, 0.027817667, -0.02660178, -0.026601776, 0.19793297, 0.0107185375, 0.02781767, -0.006979901, 0.19793297, 0.22, -0.15, -0.21)
+transform = Transform3D(0.14719604, 0.020863248, -0.019951332, -0.01995133, 0.14844973, 0.008038904, 0.02086325, -0.005234927, 0.14844973, 0.22, -0.15, -0.21)
 
-[node name="Cube" parent="Model" index="0" unique_id=1516650039]
+[node name="Cube" parent="Model" index="0" unique_id=2002509139]
 material_override = SubResource("ShaderMaterial_flashlight")
 
 [node name="Beam" type="SpotLight3D" parent="." unique_id=1616724843]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.294, -0.193, -0.46800002)
 light_color = Color(1, 0.94, 0.82, 1)
-light_energy = 5.0
+light_energy = 3.0
 shadow_enabled = true
 spot_range = 30.0
 spot_angle_attenuation = 0.65

@@ -42,7 +42,7 @@ func _ready() -> void:
 	_bottom_reserve = 150.0 if DisplayServer.is_touchscreen_available() else 0.0
 	if _player != null:
 		_camera = _player.get_node_or_null("Head/Camera3D") as Camera3D
-	for hotspot in [_desk_hotspot, _window_hotspot, _hall_hotspot]:
+	for hotspot in [_window_hotspot, _hall_hotspot]:
 		hotspot.size = hotspot.custom_minimum_size
 	_desk_hotspot.text = "Back"
 	_desk_hotspot.add_theme_font_size_override("font_size", move_font_size)
@@ -85,16 +85,9 @@ func _process(_delta: float) -> void:
 
 
 func _place_back() -> void:
-	var screen := _root.size
-	if screen.x <= 0.0 or screen.y <= 0.0:
-		return
-	var point := Vector2(
-		(screen.x - _desk_hotspot.size.x) * 0.5,
-		screen.y - _desk_hotspot.size.y - edge_margin - _bottom_reserve
-	)
-	_desk_hotspot.visible = true
-	_desk_hotspot.position = point
-	_placed.append(Rect2(point, _desk_hotspot.size))
+	if not _desk_hotspot.visible:
+		_desk_hotspot.visible = true
+	_placed.append(Rect2(_desk_hotspot.position, _desk_hotspot.size))
 
 
 func _apply_font(at_desk: bool) -> void:

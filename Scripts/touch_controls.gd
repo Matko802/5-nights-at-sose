@@ -6,6 +6,7 @@ const ACTION_FLASHLIGHT := &"flashlight"
 
 @export var player_path: NodePath = ^"../Player"
 @export var menu_path: NodePath = ^"../Menu/Root"
+@export_range(0.0, 120.0, 1.0) var hit_margin: float = 48.0
 
 @onready var _turn_left: Button = $TurnLeft
 @onready var _turn_right: Button = $TurnRight
@@ -72,16 +73,37 @@ func _input(event: InputEvent) -> void:
 			_touch_actions.erase(touch.index)
 			_refresh_inputs()
 			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventScreenDrag:
+		var drag := event as InputEventScreenDrag
+		if not _touch_actions.has(drag.index):
+			return
+		var action := _action_at(drag.position)
+		if action == &"" or _touch_actions[drag.index] == action:
+			return
+		_touch_actions[drag.index] = action
+		_refresh_inputs()
+		get_viewport().set_input_as_handled()
 
 
 func _action_at(point: Vector2) -> StringName:
-	if _turn_left.get_global_rect().has_point(point):
-		return ACTION_LEFT
-	if _turn_right.get_global_rect().has_point(point):
-		return ACTION_RIGHT
-	if _flashlight_zone.get_global_rect().has_point(point):
-		return ACTION_FLASHLIGHT
-	return &""
+	var best_action := &""
+	var best_distance := INF
+	for entry in [
+		[_turn_left, ACTION_LEFT],
+		[_turn_right, ACTION_RIGHT],
+		[_flashlight_zone, ACTION_FLASHLIGHT],
+	]:
+		var button: Button = entry[0]
+		var action: StringName = entry[1]
+		var rect := button.get_global_rect().grow(hit_margin)
+		if not rect.has_point(point):
+			continue
+		var distance := rect.get_center().distance_squared_to(point)
+		if distance < best_distance:
+			best_distance = distance
+			best_action = action
+	return best_action
 
 
 func _refresh_inputs() -> void:

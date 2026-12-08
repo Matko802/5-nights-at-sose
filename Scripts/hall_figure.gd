@@ -192,8 +192,7 @@ func _begin_jumpscare() -> void:
 	if overlay != null and overlay.has_method("flash"):
 		overlay.flash()
 	await JumpscareCamera.run(self, get_viewport().get_camera_3d())
-	_jumpscaring = false
-	_hide()
+	_jumpscaring = true
 	set_process(false)
 	escaped.emit()
 

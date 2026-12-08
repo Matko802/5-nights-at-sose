@@ -377,8 +377,7 @@ func _begin_jumpscare() -> void:
 	_started = false
 	_jumpscaring = false
 	_revealed = false
-	_hide()
-	_update_processing()
+	set_process(false)
 	escaped.emit()
 
 
