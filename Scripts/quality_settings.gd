@@ -32,8 +32,8 @@ const OPTIONS := {
 	},
 	"render_scale": {
 		"label": "Render Scale",
-		"names": ["50%", "60%", "70%", "80%", "90%", "100%"],
-		"values": [0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
+		"names": ["30%", "40%", "50%", "60%", "70%", "80%", "90%", "100%"],
+		"values": [0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0],
 	},
 	"max_fps": {
 		"label": "Frame Rate",
@@ -255,8 +255,8 @@ func _sanitize() -> void:
 	values["aa_mode"] = clampi(int(values.get("aa_mode", AA_OFF)), AA_OFF, AA_TAA)
 	values["msaa"] = clampi(int(values.get("msaa", 0)), 0, MSAA_VALUES.size() - 1)
 	if is_mobile():
-		if int(values["aa_mode"]) < AA_FXAA or int(values["aa_mode"]) == AA_TAA:
-			values["aa_mode"] = AA_FXAA
+		if int(values["aa_mode"]) == AA_TAA:
+			values["aa_mode"] = AA_OFF
 		if int(values["msaa"]) > 1:
 			values["msaa"] = 1
 

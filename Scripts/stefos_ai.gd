@@ -67,7 +67,6 @@ var _grace_timer: float = -1.0
 var _fade: float = 0.0
 var _fade_target: float = 0.0
 var _flash_exposure: float = 0.0
-var _flash_sound_played: bool = false
 var _flashlight: Node = null
 var _phase: float = 0.0
 var _moving: bool = false
@@ -190,6 +189,7 @@ func _retreat() -> void:
 	_roam_elapsed = 0.0
 	_grace_timer = -1.0
 	_hide_timer.start(retreat_cooldown_seconds + randf_range(0.0, retreat_cooldown_jitter_seconds))
+	_play_flash_sound()
 	defeated.emit()
 
 
@@ -326,26 +326,24 @@ func _update_flash(delta: float) -> void:
 		return
 	var flashlight := _get_flashlight()
 	if flashlight == null or not flashlight.has_method("is_on") or not flashlight.is_on():
-		_flash_sound_played = false
 		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
 		return
 	if _is_lit(flashlight):
-		if not _flash_sound_played:
-			_flash_sound_played = true
-			if _flash_player != null and _flash_player.stream != null and not _flash_player.playing:
-				_flash_player.play()
 		_flash_exposure += delta
 		if _flash_exposure >= flash_seconds:
 			_retreat()
 	else:
-		_flash_sound_played = false
 		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
 
 
 func _stop_flash_sound() -> void:
-	_flash_sound_played = false
 	if _flash_player != null:
 		_flash_player.stop()
+
+
+func _play_flash_sound() -> void:
+	if _flash_player != null and _flash_player.stream != null:
+		_flash_player.play()
 
 
 func _get_flashlight() -> Node:

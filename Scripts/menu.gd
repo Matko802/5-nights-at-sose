@@ -172,14 +172,8 @@ func _configure_platform() -> void:
 	_display_value.get_parent().visible = not mobile
 	if not mobile:
 		return
-	_aa_value.set_item_disabled(QualitySettings.AA_OFF, true)
 	_aa_value.set_item_disabled(QualitySettings.AA_TAA, true)
 	_samples_value.set_item_disabled(2, true)
-	var render_scale := _custom_option_buttons.get("render_scale") as OptionButton
-	if render_scale != null:
-		var full_index: int = (QualitySettings.OPTIONS["render_scale"]["values"] as Array).find(1.0)
-		for index in render_scale.item_count:
-			render_scale.set_item_disabled(index, index != full_index)
 
 
 func _keep_audio_playing(node: Node) -> void:

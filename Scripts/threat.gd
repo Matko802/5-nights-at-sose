@@ -61,7 +61,6 @@ var _approach_started: bool = false
 var _approach_timer: float = 0.0
 var _approach_step: int = 0
 var _presence_timer: float = 0.0
-var _flash_sound_played: bool = false
 
 
 func _ready() -> void:
@@ -295,16 +294,9 @@ func _animate(delta: float, amount: float) -> void:
 func _update_flash(_delta: float) -> void:
 	var flashlight := _get_flashlight()
 	if flashlight == null or not flashlight.has_method("is_on") or not flashlight.is_on():
-		_flash_sound_played = false
 		return
 	if _is_lit(flashlight):
-		if not _flash_sound_played:
-			_flash_sound_played = true
-			if _flash_player != null and _flash_player.stream != null and not _flash_player.playing:
-				_flash_player.play()
 		_reveal()
-	else:
-		_flash_sound_played = false
 
 
 func _reveal() -> void:
@@ -317,9 +309,13 @@ func _reveal() -> void:
 
 
 func _stop_flash_sound() -> void:
-	_flash_sound_played = false
 	if _flash_player != null:
 		_flash_player.stop()
+
+
+func _play_flash_sound() -> void:
+	if _flash_player != null and _flash_player.stream != null:
+		_flash_player.play()
 
 
 func _get_flashlight() -> Node:
@@ -359,7 +355,7 @@ func _defeat() -> void:
 	_revealed = false
 	_flash_fade = clampf(modulate.a / maxf(peak_alpha, 0.001), 0.0, 1.0)
 	_stop_presence_steps()
-	_stop_flash_sound()
+	_play_flash_sound()
 	defeated.emit()
 
 
