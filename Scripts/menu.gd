@@ -59,6 +59,7 @@ var _custom_option_buttons: Dictionary = {}
 @onready var _samples_value: OptionButton = $Panel/Stack/Settings/List/AaOptions/Samples/Value
 @onready var _debug_toggle: CheckButton = $Panel/Stack/Settings/List/Debug/Value
 @onready var _panel: Panel = $Panel
+@onready var _version: Label = $Panel/Version
 @onready var _music: AudioStreamPlayer = $MenuMusic
 
 
@@ -81,6 +82,7 @@ func _ready() -> void:
 	_apply_window_mode()
 	_sync_settings()
 	QualitySettings.call_deferred("apply")
+	_version.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", ""))
 	_show_main()
 
 
@@ -131,6 +133,7 @@ func is_playing() -> bool:
 
 func _set_state(value: State) -> void:
 	state = value
+	_version.visible = value == State.MAIN
 	state_changed.emit(int(value))
 
 

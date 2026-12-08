@@ -117,6 +117,20 @@ offset_right = 440.0
 grow_vertical = 2
 theme_override_styles/panel = SubResource("SB_panel")
 
+[node name="Version" type="Label" parent="Root/Panel"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 56.0
+offset_top = -46.0
+offset_right = -56.0
+offset_bottom = -18.0
+grow_vertical = 0
+theme_override_colors/font_color = Color(0.42, 0.43, 0.45, 1)
+theme_override_font_sizes/font_size = 14
+text = "v0.0.8"
+
 [node name="Stack" type="VBoxContainer" parent="Root/Panel"]
 layout_mode = 1
 anchors_preset = 15
