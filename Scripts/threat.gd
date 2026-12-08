@@ -10,6 +10,7 @@ signal escaped
 @export var spawn_spot_path: NodePath = ^""
 @export var location_label: String = "The Room"
 @export var appear_sound: AudioStream
+@export var flash_sound: AudioStream
 @export var approach_footsteps: Array[AudioStream] = []
 @export_range(0.0, 30.0, 0.1) var approach_lead_seconds: float = 5.0
 @export_range(0.1, 2.0, 0.01) var approach_step_seconds: float = 0.5
@@ -36,6 +37,7 @@ const FLASH_SAMPLES := [0.35, 0.75, 1.15, 1.55, 1.95]
 
 @onready var _appear_player: AudioStreamPlayer3D = get_node_or_null("AppearSound")
 @onready var _approach_player: AudioStreamPlayer3D = get_node_or_null("ApproachSound")
+@onready var _flash_player: AudioStreamPlayer3D = get_node_or_null("FlashSound")
 
 var _clock: Node = null
 var _spot: Node3D = null
@@ -56,6 +58,7 @@ var _flashlight: Node = null
 var _approach_started: bool = false
 var _approach_timer: float = 0.0
 var _approach_step: int = 0
+var _flash_sound_played: bool = false
 
 
 func _ready() -> void:
@@ -70,6 +73,9 @@ func _ready() -> void:
 		_approach_player.max_distance = 40.0
 		_approach_player.unit_size = 8.0
 		_approach_player.volume_db = approach_volume_db
+	if _flash_player != null:
+		_flash_player.stream = flash_sound
+		_flash_player.max_distance = 40.0
 	if _clock != null and _clock.has_signal("night_started"):
 		_clock.night_started.connect(_on_night_started)
 	_on_night_started()
@@ -122,6 +128,7 @@ func begin_encounter() -> void:
 	_phase = 0.0
 	_jumpscaring = false
 	_jumpscare_timer = jumpscare_seconds
+	_stop_flash_sound()
 	var hours := float(_clock.get("time_hours")) if _clock != null else 0.0
 	_deadline_hour = hours + life_hours
 	_apply_amount(0.0)
@@ -140,6 +147,7 @@ func cancel() -> void:
 	_resolved = true
 	_defeated = false
 	_stop_approach()
+	_stop_flash_sound()
 	_hide()
 	_update_processing()
 
@@ -155,6 +163,7 @@ func _on_night_started() -> void:
 	_flash_fade = 1.0
 	_phase = 0.0
 	_stop_approach()
+	_stop_flash_sound()
 	_place_at_spawn()
 	_roll_spawn()
 	_hide()
@@ -255,14 +264,26 @@ func _update_flash(delta: float, amount: float) -> void:
 		return
 	var flashlight := _get_flashlight()
 	if flashlight == null or not flashlight.has_method("is_on") or not flashlight.is_on():
+		_flash_sound_played = false
 		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
 		return
 	if _is_lit(flashlight):
+		if not _flash_sound_played:
+			_flash_sound_played = true
+			if _flash_player != null and _flash_player.stream != null and not _flash_player.playing:
+				_flash_player.play()
 		_flash_exposure += delta
 		if _flash_exposure >= flash_seconds:
 			_defeat()
 	else:
+		_flash_sound_played = false
 		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
+
+
+func _stop_flash_sound() -> void:
+	_flash_sound_played = false
+	if _flash_player != null:
+		_flash_player.stop()
 
 
 func _get_flashlight() -> Node:

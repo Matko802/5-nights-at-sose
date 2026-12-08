@@ -9,6 +9,7 @@
 [ext_resource type="AudioStream" uid="uid://do8hvxcy7pjnn" path="res://Assets/Audio/Footsteps/watok_outside_footsteps/Fantozzi-StoneR2.ogg" id="7_step_r2"]
 [ext_resource type="AudioStream" uid="uid://dm67nlpp73qcg" path="res://Assets/Audio/Footsteps/watok_outside_footsteps/Fantozzi-StoneL3.ogg" id="8_step_l3"]
 [ext_resource type="AudioStream" uid="uid://bixboysx4v2tn" path="res://Assets/Audio/Footsteps/watok_outside_footsteps/Fantozzi-StoneR3.ogg" id="9_step_r3"]
+[ext_resource type="AudioStream" uid="uid://dth6mh3w87qxn" path="res://Assets/Audio/Monsters/watok_flash.ogg" id="10_sound"]
 
 [node name="Watok" type="Sprite3D" unique_id=1035703058]
 visible = false
@@ -21,6 +22,7 @@ script = ExtResource("1_script")
 spawn_spot_path = NodePath("../WindowSpawn")
 location_label = "The Window"
 appear_sound = ExtResource("3_sound")
+flash_sound = ExtResource("10_sound")
 approach_footsteps = Array[AudioStream]([ExtResource("4_step_l1"), ExtResource("5_step_r1"), ExtResource("6_step_l2"), ExtResource("7_step_r2"), ExtResource("8_step_l3"), ExtResource("9_step_r3")])
 approach_lead_seconds = 5.0
 auto_start = true
@@ -35,3 +37,5 @@ fade_seconds = 0.8
 [node name="AppearSound" type="AudioStreamPlayer3D" parent="."]
 
 [node name="ApproachSound" type="AudioStreamPlayer3D" parent="."]
+
+[node name="FlashSound" type="AudioStreamPlayer3D" parent="."]

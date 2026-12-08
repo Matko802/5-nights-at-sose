@@ -21,6 +21,7 @@ const FOOTSTEPS := [
 @export var spawn_spot_path: NodePath = ^"../StefosSpawn"
 @export var path_hitboxes_path: NodePath = ^"../SchoolMap/PathHitboxes"
 @export var appear_sound: AudioStream
+@export var flash_sound: AudioStream
 @export_range(2.0, 120.0, 0.5) var first_delay_seconds: float = 20.0
 @export_range(0.0, 120.0, 0.5) var first_delay_jitter_seconds: float = 55.0
 @export_range(0.25, 5.0, 0.05) var step_seconds: float = 1.0
@@ -51,6 +52,7 @@ const FOOTSTEPS := [
 
 @onready var _appear_player: AudioStreamPlayer3D = $AppearSound
 @onready var _footstep_player: AudioStreamPlayer3D = $StepSound
+@onready var _flash_player: AudioStreamPlayer3D = get_node_or_null("FlashSound")
 @onready var _hide_timer: Timer = $HideTimer
 
 var _clock: Node = null
@@ -64,6 +66,7 @@ var _grace_timer: float = -1.0
 var _fade: float = 0.0
 var _fade_target: float = 0.0
 var _flash_exposure: float = 0.0
+var _flash_sound_played: bool = false
 var _flashlight: Node = null
 var _phase: float = 0.0
 var _moving: bool = false
@@ -83,6 +86,9 @@ func _ready() -> void:
 	_place_at_spawn()
 	if appear_sound != null:
 		_appear_player.stream = appear_sound
+	if _flash_player != null:
+		_flash_player.stream = flash_sound
+		_flash_player.max_distance = 40.0
 	_hide_timer.timeout.connect(_appear)
 	_build_navigation()
 	if _clock != null:
@@ -135,6 +141,7 @@ func _on_night_started() -> void:
 	_roam_elapsed = 0.0
 	_grace_timer = -1.0
 	_hide_timer.start(first_delay_seconds + randf_range(0.0, first_delay_jitter_seconds))
+	_stop_flash_sound()
 	_apply_alpha()
 	set_process(false)
 
@@ -144,6 +151,7 @@ func _on_night_finished() -> void:
 	_fade_target = 0.0
 	_moving = false
 	_hide_timer.stop()
+	_stop_flash_sound()
 	visible = false
 	set_process(false)
 
@@ -165,6 +173,7 @@ func _appear() -> void:
 	_roam_elapsed = 0.0
 	_grace_timer = -1.0
 	_play_footstep(footstep_volume_db)
+	_stop_flash_sound()
 	if _appear_player.stream != null:
 		_appear_player.play()
 	started.emit()
@@ -319,14 +328,26 @@ func _update_flash(delta: float) -> void:
 		return
 	var flashlight := _get_flashlight()
 	if flashlight == null or not flashlight.has_method("is_on") or not flashlight.is_on():
+		_flash_sound_played = false
 		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
 		return
 	if _is_lit(flashlight):
+		if not _flash_sound_played:
+			_flash_sound_played = true
+			if _flash_player != null and _flash_player.stream != null and not _flash_player.playing:
+				_flash_player.play()
 		_flash_exposure += delta
 		if _flash_exposure >= flash_seconds:
 			_retreat()
 	else:
+		_flash_sound_played = false
 		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
+
+
+func _stop_flash_sound() -> void:
+	_flash_sound_played = false
+	if _flash_player != null:
+		_flash_player.stop()
 
 
 func _get_flashlight() -> Node:
