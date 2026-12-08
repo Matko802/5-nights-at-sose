@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" uid="uid://2kgbej5oqrvp" path="res://Assets/Models/SchoolDesk_01/SchoolDesk_01_1k.gltf" id="1_model"]
+
+[node name="SchoolDesk" type="Node3D"]
+
+[node name="Model" parent="." instance=ExtResource("1_model")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.003125, -0.005774, 0.003125)

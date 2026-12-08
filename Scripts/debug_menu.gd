@@ -29,13 +29,6 @@ func _ready() -> void:
 	_frame_us.resize(RING_SIZE)
 	_frame_stamp.resize(RING_SIZE)
 	_build_static_lines()
-	var settings := get_node_or_null("/root/SettingsBus")
-	if settings != null:
-		if settings.has_signal("setting_changed"):
-			settings.setting_changed.connect(_on_external_setting)
-		if "debug_info_enabled" in settings:
-			_set_active(bool(settings.get("debug_info_enabled")))
-			return
 	_set_active(false)
 
 
@@ -50,12 +43,6 @@ func _unhandled_input(event: InputEvent) -> void:
 				_set_active(not visible)
 		elif event.keycode == KEY_F3:
 			_set_active(not visible)
-
-
-func _on_external_setting(setting_name: StringName, value: Variant) -> void:
-	if setting_name != &"debug_info_enabled":
-		return
-	_set_active(bool(value))
 
 
 func _set_active(on: bool) -> void:

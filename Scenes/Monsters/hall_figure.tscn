@@ -15,3 +15,7 @@ location_label = "The Hallway"
 life_hours = 0.24
 fade_seconds = 0.5
 flash_max_distance = 8.0
+
+[node name="AppearSound" type="AudioStreamPlayer3D" parent="."]
+
+[node name="ApproachSound" type="AudioStreamPlayer3D" parent="."]

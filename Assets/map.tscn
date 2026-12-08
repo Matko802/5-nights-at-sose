@@ -4,13 +4,11 @@
 [ext_resource type="AudioStream" uid="uid://do47mjq2wq76k" path="res://Assets/Audio/Lights/fluorescent_crackle.ogg" id="a_crackle"]
 [ext_resource type="AudioStream" uid="uid://dogsgxj22xvwx" path="res://Assets/Audio/Lights/fluorescent_hum.ogg" id="a_hum"]
 [ext_resource type="PackedScene" uid="uid://dpfbryvgk3jia" path="res://Assets/Props/bush_tree.tscn" id="m_bush_tree"]
-[ext_resource type="PackedScene" uid="uid://r06ll3dxuny1" path="res://Assets/Models/drawer_cabinet/drawer_cabinet_1k.gltf" id="m_cabinet"]
 [ext_resource type="PackedScene" path="res://Assets/Models/SchoolChair_01/chair.tscn" id="m_chair"]
 [ext_resource type="PackedScene" uid="uid://bbabxpr8w6ywg" path="res://Assets/Models/curtains/Curtain_01.glb" id="m_curtain"]
 [ext_resource type="PackedScene" uid="uid://bapl4un1ntnp7" path="res://Assets/Models/curtains/Curtain_Bar_01.glb" id="m_curtain_rod"]
-[ext_resource type="PackedScene" uid="uid://2kgbej5oqrvp" path="res://Assets/Models/SchoolDesk_01/SchoolDesk_01_1k.gltf" id="m_desk"]
+[ext_resource type="PackedScene" path="res://Assets/Models/SchoolDesk_01/desk.tscn" id="m_desk"]
 [ext_resource type="PackedScene" uid="uid://8y5uoewop7vd" path="res://Assets/Props/digital_clock.tscn" id="m_digital_clock"]
-[ext_resource type="PackedScene" path="res://Assets/path_hitboxes.tscn" id="m_path_hitboxes"]
 [ext_resource type="PackedScene" path="res://Assets/Props/iron_fence.tscn" id="m_fence"]
 [ext_resource type="PackedScene" path="res://Assets/Props/grass_card.tscn" id="m_grass_card"]
 [ext_resource type="PackedScene" path="res://Assets/Props/Lights/light_a.tscn" id="m_light_a"]
@@ -21,34 +19,17 @@
 [ext_resource type="PackedScene" path="res://Assets/Props/Lights/light_f.tscn" id="m_light_f"]
 [ext_resource type="PackedScene" path="res://Assets/Props/Lights/light_g.tscn" id="m_light_g"]
 [ext_resource type="PackedScene" path="res://Assets/Props/locker.tscn" id="m_locker"]
-[ext_resource type="PackedScene" uid="uid://claicofcmaa3e" path="res://Assets/Models/binder_notebook/binder_notebook_1k.gltf" id="m_notebook"]
+[ext_resource type="PackedScene" uid="uid://bb530kr0vftyy" path="res://Assets/path_hitboxes.tscn" id="m_path_hitboxes"]
 [ext_resource type="PackedScene" uid="uid://dsxvts6pxhs66" path="res://Assets/Models/potted_plant_01/potted_plant_01_1k.gltf" id="m_plant"]
-[ext_resource type="PackedScene" uid="uid://b1srucn1ag34g" path="res://Assets/Models/shrub_03/shrub_03_1k.gltf" id="m_shrub_a"]
-[ext_resource type="PackedScene" uid="uid://bkkxulp1c7pk1" path="res://Assets/Models/shrub_04/shrub_04_1k.gltf" id="m_shrub_b"]
-[ext_resource type="PackedScene" path="res://Assets/Props/Stationery/eraser.tscn" id="m_stationery_eraser"]
-[ext_resource type="PackedScene" path="res://Assets/Props/Stationery/pencilcup.tscn" id="m_stationery_pencilcup"]
-[ext_resource type="PackedScene" path="res://Assets/Props/Stationery/pencil_new_a.tscn" id="m_stationery_pencil_new_a"]
-[ext_resource type="PackedScene" path="res://Assets/Props/Stationery/pencil_new_b.tscn" id="m_stationery_pencil_new_b"]
-[ext_resource type="PackedScene" path="res://Assets/Props/Stationery/pencil_old.tscn" id="m_stationery_pencil_old"]
-[ext_resource type="PackedScene" path="res://Assets/Props/Stationery/pencil_used.tscn" id="m_stationery_pencil_used"]
-[ext_resource type="PackedScene" path="res://Assets/Props/Stationery/pen_blue.tscn" id="m_stationery_pen_blue"]
-[ext_resource type="PackedScene" path="res://Assets/Props/Stationery/pen_fancy.tscn" id="m_stationery_pen_fancy"]
-[ext_resource type="PackedScene" path="res://Assets/Props/Stationery/pen_red.tscn" id="m_stationery_pen_red"]
-[ext_resource type="PackedScene" uid="uid://bmmd38dqo01jp" path="res://Assets/Models/metal_office_desk/metal_office_desk_1k.gltf" id="m_teacher_desk"]
 [ext_resource type="Script" uid="uid://fqbpsl51jvw4" path="res://Scripts/flicker_light.gd" id="s_flicker"]
 [ext_resource type="AudioStream" uid="uid://donkf5sp0l1xt" path="res://Assets/Audio/forest_night_a.ogg" id="s_night_a"]
 [ext_resource type="AudioStream" uid="uid://i6ll68p1se2u" path="res://Assets/Audio/forest_night_b.ogg" id="s_night_b"]
 [ext_resource type="Texture2D" uid="uid://3l56gf4lehc" path="res://Assets/Textures/bush_forest_strip.png" id="tex_bush_strip"]
 [ext_resource type="Texture2D" uid="uid://ctmw17qdhpn4o" path="res://Assets/Textures/plastered_wall_04/plastered_wall_04_diff_2k.jpg" id="tex_ceil"]
-[ext_resource type="Texture2D" uid="uid://cyoe033hew634" path="res://Assets/Textures/plastered_wall_04/plastered_wall_04_nor_gl_2k.jpg" id="tex_ceil_n"]
 [ext_resource type="Texture2D" uid="uid://dnfwbhs1iinfk" path="res://Assets/Textures/old_linoleum_flooring_01/old_linoleum_flooring_01_diff_2k.jpg" id="tex_floor"]
-[ext_resource type="Texture2D" uid="uid://dbrlbkquhq5d1" path="res://Assets/Textures/old_linoleum_flooring_01/old_linoleum_flooring_01_nor_gl_2k.jpg" id="tex_floor_n"]
 [ext_resource type="Texture2D" uid="uid://bwba4yg1ol3g2" path="res://Assets/Textures/forrest_ground_03/forrest_ground_03_diff_2k.jpg" id="tex_ground"]
-[ext_resource type="Texture2D" uid="uid://d2j1jafataoc6" path="res://Assets/Textures/forrest_ground_03/forrest_ground_03_nor_gl_2k.jpg" id="tex_ground_n"]
 [ext_resource type="Texture2D" uid="uid://drtpuy7p7b11p" path="res://Assets/Textures/grey_tiles/grey_tiles_diff_2k.jpg" id="tex_hall"]
-[ext_resource type="Texture2D" uid="uid://pyu3rtg0pnk8" path="res://Assets/Textures/grey_tiles/grey_tiles_nor_gl_2k.jpg" id="tex_hall_n"]
 [ext_resource type="Texture2D" uid="uid://b1q1kc54fdwqu" path="res://Assets/Textures/white_plaster_02/white_plaster_02_diff_2k.jpg" id="tex_wall"]
-[ext_resource type="Texture2D" uid="uid://bc4d8h3474mgj" path="res://Assets/Textures/white_plaster_02/white_plaster_02_nor_gl_2k.jpg" id="tex_wall_n"]
 
 [sub_resource type="BoxMesh" id="BoxMesh_Floor"]
 size = Vector3(12.217285, 0.2, 10)
@@ -56,9 +37,8 @@ size = Vector3(12.217285, 0.2, 10)
 [sub_resource type="StandardMaterial3D" id="MatFloor"]
 albedo_color = Color(0.29, 0.3, 0.29, 1)
 albedo_texture = ExtResource("tex_floor")
+texture_filter = 0
 roughness = 0.9
-normal_enabled = true
-normal_texture = ExtResource("tex_floor_n")
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 uv1_triplanar = true
 uv1_world_triplanar = true
@@ -69,9 +49,8 @@ size = Vector3(12, 0.2, 10)
 [sub_resource type="StandardMaterial3D" id="MatCeiling"]
 albedo_color = Color(0.95, 0.95, 0.93, 1)
 albedo_texture = ExtResource("tex_ceil")
+texture_filter = 0
 roughness = 0.95
-normal_enabled = true
-normal_texture = ExtResource("tex_ceil_n")
 uv1_scale = Vector3(0.3, 0.3, 0.3)
 uv1_triplanar = true
 uv1_world_triplanar = true
@@ -82,9 +61,8 @@ size = Vector3(12.6, 3.4, 0.3)
 [sub_resource type="StandardMaterial3D" id="MatWall"]
 albedo_color = Color(0.92, 0.98, 0.92, 1)
 albedo_texture = ExtResource("tex_wall")
+texture_filter = 0
 roughness = 0.85
-normal_enabled = true
-normal_texture = ExtResource("tex_wall_n")
 uv1_scale = Vector3(0.35, 0.35, 0.35)
 uv1_triplanar = true
 uv1_world_triplanar = true
@@ -182,9 +160,8 @@ size = Vector3(11.95, 0.2, 3.05)
 [sub_resource type="StandardMaterial3D" id="MatHallFloor"]
 albedo_color = Color(0.2, 0.21, 0.22, 1)
 albedo_texture = ExtResource("tex_hall")
+texture_filter = 0
 roughness = 0.4
-normal_enabled = true
-normal_texture = ExtResource("tex_hall_n")
 uv1_scale = Vector3(0.45, 0.45, 0.45)
 uv1_triplanar = true
 uv1_world_triplanar = true
@@ -260,9 +237,8 @@ size = Vector3(80, 0.3, 90)
 
 [sub_resource type="StandardMaterial3D" id="MatGround"]
 albedo_texture = ExtResource("tex_ground")
+texture_filter = 0
 roughness = 0.92
-normal_enabled = true
-normal_texture = ExtResource("tex_ground_n")
 uv1_scale = Vector3(0.2, 0.2, 0.2)
 uv1_triplanar = true
 uv1_world_triplanar = true
@@ -564,76 +540,43 @@ transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -5.7
 [node name="Desks" type="Node3D" parent="Props" unique_id=2075726313]
 
 [node name="Desk1" parent="Props/Desks" unique_id=916038070 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, 2.4)
+transform = Transform3D(0.9914456, 0, -0.1305204, 0, 1, 0, 0.1305204, 0, 0.9914456, -3.8738415, 0, 2.515277)
 
-[node name="Desk2" parent="Props/Desks" unique_id=1526834896 instance=ExtResource("m_desk")]
-transform = Transform3D(0.9659, 0, -0.2588, 0, 1, 0, 0.2588, 0, 0.9659, -3.5064, 0, 2.5477)
+[node name="Desk2" parent="Props/Desks" unique_id=1189123517 instance=ExtResource("m_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 2.4)
 
-[node name="Desk3" parent="Props/Desks" unique_id=1189123517 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0, 2.4)
+[node name="Desk3" parent="Props/Desks" unique_id=1430250327 instance=ExtResource("m_desk")]
+transform = Transform3D(0.9758451, 0, -0.2184637, 0, 1, 0, 0.2184637, 0, 0.9758451, 3.9663732, 0, 3.192718)
 
-[node name="Desk4" parent="Props/Desks" unique_id=1949307620 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0, 2.4)
+[node name="Desk4" parent="Props/Desks" unique_id=1030436203 instance=ExtResource("m_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.925, 0, 1)
 
-[node name="Desk5" parent="Props/Desks" unique_id=1430250327 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0, 3.04339)
+[node name="Desk13" parent="Props/Desks" unique_id=2116891294 instance=ExtResource("m_desk")]
+transform = Transform3D(-1, 0, 8.742278e-08, 0, 1, 0, -8.742278e-08, 0, -1, -3.925, 0, -3.3999999)
 
-[node name="Desk6" parent="Props/Desks" unique_id=921755330 instance=ExtResource("m_desk")]
-transform = Transform3D(0.9045472, 0, -0.42637348, 0, 1, 0, 0.42637348, 0, 0.9045472, 4.3, 0, 3.2162976)
+[node name="Desk5" parent="Props/Desks" unique_id=357614506 instance=ExtResource("m_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1)
 
-[node name="Desk7" parent="Props/Desks" unique_id=1030436203 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.3, 0, 1)
+[node name="Desk6" parent="Props/Desks" unique_id=2096264278 instance=ExtResource("m_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.925, 0, 1)
 
-[node name="Desk8" parent="Props/Desks" unique_id=1798014347 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 0, 1)
+[node name="Desk7" parent="Props/Desks" unique_id=457162467 instance=ExtResource("m_desk")]
+transform = Transform3D(0.9238795, 0, -0.3826834, 0, 1, 0, 0.3826834, 0, 0.9238795, -3.9402263, 0, -0.2284787)
 
-[node name="Desk9" parent="Props/Desks" unique_id=357614506 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0, 1)
+[node name="Desk8" parent="Props/Desks" unique_id=1639464944 instance=ExtResource("m_desk")]
+transform = Transform3D(0.9999399, 0, 0.0109638, 0, 1, 0, -0.0109638, 0, 0.9999399, -0.0029591, 0, -0.4)
 
-[node name="Desk10" parent="Props/Desks" unique_id=1467931435 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0, 1)
+[node name="Desk9" parent="Props/Desks" unique_id=2104987100 instance=ExtResource("m_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.925, 0, -0.4)
 
-[node name="Desk11" parent="Props/Desks" unique_id=2096264278 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0, 1)
+[node name="Desk10" parent="Props/Desks" unique_id=26362965 instance=ExtResource("m_desk")]
+transform = Transform3D(0.9911081, 0, -0.1330592, 0, 1, 0, 0.1330592, 0, 0.9911081, -4.002104, 0, -2.482771)
 
-[node name="Desk12" parent="Props/Desks" unique_id=1648050274 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, 1)
+[node name="Desk11" parent="Props/Desks" unique_id=745961867 instance=ExtResource("m_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -1.8)
 
-[node name="Desk13" parent="Props/Desks" unique_id=457162467 instance=ExtResource("m_desk")]
-transform = Transform3D(0.8660254, 0, -0.5, 0, 1, 0, 0.5, 0, 0.8660254, -4.3, 0, -0.4)
-
-[node name="Desk14" parent="Props/Desks" unique_id=1918675065 instance=ExtResource("m_desk")]
-transform = Transform3D(0.9659258, 0, -0.25881904, 0, 1, 0, 0.25881904, 0, 0.9659258, -3.55, 0, 0.0016029179)
-
-[node name="Desk15" parent="Props/Desks" unique_id=1639464944 instance=ExtResource("m_desk")]
-transform = Transform3D(0.9997596, 0, 0.021926226, 0, 1, 0, -0.021926226, 0, 0.9997596, -0.375, 0, -0.4)
-
-[node name="Desk16" parent="Props/Desks" unique_id=1497390686 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0, -0.4)
-
-[node name="Desk17" parent="Props/Desks" unique_id=2104987100 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0, -0.4)
-
-[node name="Desk18" parent="Props/Desks" unique_id=1233990374 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, -0.4)
-
-[node name="Desk19" parent="Props/Desks" unique_id=26362965 instance=ExtResource("m_desk")]
-transform = Transform3D(0.9645905, 0, -0.26375216, 0, 1, 0, 0.26375216, 0, 0.9645905, -4.394601, 0, -2.482771)
-
-[node name="Desk20" parent="Props/Desks" unique_id=992582153 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -3.55, 0, -2.4583745)
-
-[node name="Desk21" parent="Props/Desks" unique_id=745961867 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.375, 0, -1.8)
-
-[node name="Desk22" parent="Props/Desks" unique_id=2011869538 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.375, 0, -1.8)
-
-[node name="Desk23" parent="Props/Desks" unique_id=1071138754 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.55, 0, -1.8)
-
-[node name="Desk24" parent="Props/Desks" unique_id=1339962200 instance=ExtResource("m_desk")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.3, 0, -1.8)
+[node name="Desk12" parent="Props/Desks" unique_id=1071138754 instance=ExtResource("m_desk")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.925, 0, -1.8)
 
 [node name="Chairs" type="Node3D" parent="Props" unique_id=838036158]
 
@@ -711,52 +654,13 @@ transform = Transform3D(0.7589, 0, 0.6512, 0, 1, 0, -0.6512, 0, 0.7589, -4.4075,
 
 [node name="Furniture" type="Node3D" parent="Props" unique_id=1154129812]
 
-[node name="TeacherDesk" parent="Props/Furniture" unique_id=1202649310 instance=ExtResource("m_teacher_desk")]
-transform = Transform3D(-1, 0, 0, 0, 1, 0, 0, 0, -1, -4, 0, -3.35)
-
-[node name="DrawerCabinet" parent="Props/Furniture" unique_id=1083414915 instance=ExtResource("m_cabinet")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.4, 0, -4.72)
-
-[node name="DrawerCabinet2" parent="Props/Furniture" unique_id=1752219570 instance=ExtResource("m_cabinet")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 4.2, 0, -4.72)
-
 [node name="Plant" parent="Props/Furniture" unique_id=1513764353 instance=ExtResource("m_plant")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -5.5, 0, 4.4)
 
 [node name="Decor" type="Node3D" parent="Props" unique_id=2021559222]
 
 [node name="DigitalClock" parent="Props/Decor" unique_id=925321402 instance=ExtResource("m_digital_clock")]
-transform = Transform3D(0.9959292, 0, 0.575, 0, 1.15, 0, -0.575, 0, 0.9959292, -3.225, 0.7822, -3.1499999)
-
-[node name="Notebook1" parent="Props/Decor" unique_id=1663324029 instance=ExtResource("m_notebook")]
-transform = Transform3D(1, 0, -0.0118, 0, 1, 0, 0.0118, 0, 1, -3.5064, 0.883, 2.5477)
-
-[node name="Notebook2" parent="Props/Decor" unique_id=1975606193 instance=ExtResource("m_notebook")]
-transform = Transform3D(0.9211, 0, -0.3894, 0, 1, 0, 0.3894, 0, 0.9211, 0.375, 0.883, 1)
-
-[node name="Notebook3" parent="Props/Decor" unique_id=1865595950 instance=ExtResource("m_notebook")]
-transform = Transform3D(0.995, 0, 0.0998, 0, 1, 0, -0.0998, 0, 0.995, 3.55, 0.883, -0.4)
-
-[node name="Stationery" type="Node3D" parent="Props/Decor" unique_id=1325055883]
-transform = Transform3D(-0.9211, 0, -0.3894, 0, 1, 0, 0.3894, 0, -0.9211, -3.75, 0.824, -3.5)
-
-[node name="PenRed" parent="Props/Decor/Stationery" unique_id=1981224762 instance=ExtResource("m_stationery_pen_red")]
-
-[node name="PencilCup" parent="Props/Decor/Stationery" unique_id=925873152 instance=ExtResource("m_stationery_pencilcup")]
-
-[node name="Eraser" parent="Props/Decor/Stationery" unique_id=717410035 instance=ExtResource("m_stationery_eraser")]
-
-[node name="PencilNewA" parent="Props/Decor/Stationery" unique_id=184766875 instance=ExtResource("m_stationery_pencil_new_a")]
-
-[node name="PencilNewB" parent="Props/Decor/Stationery" unique_id=2056820641 instance=ExtResource("m_stationery_pencil_new_b")]
-
-[node name="PencilUsed" parent="Props/Decor/Stationery" unique_id=142941346 instance=ExtResource("m_stationery_pencil_used")]
-
-[node name="PencilOld" parent="Props/Decor/Stationery" unique_id=142854418 instance=ExtResource("m_stationery_pencil_old")]
-
-[node name="PenFancy" parent="Props/Decor/Stationery" unique_id=1299773000 instance=ExtResource("m_stationery_pen_fancy")]
-
-[node name="PenBlue" parent="Props/Decor/Stationery" unique_id=664993743 instance=ExtResource("m_stationery_pen_blue")]
+transform = Transform3D(0.9959292, 0, 0.575, 0, 1.15, 0, -0.575, 0, 0.9959292, -3.225, 0.8378408, -3.35)
 
 [node name="Fixtures" type="Node3D" parent="Props" unique_id=2059106603]
 
@@ -1014,32 +918,6 @@ transform = Transform3D(0, 0, -1, 0, 1, 0, 1, 0, 0, -12, 0, -18.870258)
 [node name="Forest" type="Node3D" parent="Exterior" unique_id=2120163329]
 
 [node name="Trees" type="Node3D" parent="Exterior/Forest" unique_id=554783704]
-
-[node name="Shrubs" type="Node3D" parent="Exterior/Forest" unique_id=897895524]
-
-[node name="Shrub1" parent="Exterior/Forest/Shrubs" unique_id=20213787 instance=ExtResource("m_shrub_a")]
-transform = Transform3D(2.599964, 0, -0.013614, 0, 2.6, 0, 0.013614, 0, 2.599964, -10.6, 0.004748, -4.2)
-
-[node name="Shrub2" parent="Exterior/Forest/Shrubs" unique_id=34977657 instance=ExtResource("m_shrub_a")]
-transform = Transform3D(3.198592, 0, -0.094932, 0, 3.2, 0, 0.094932, 0, 3.198592, -11.2, 0.005843, -0.6)
-
-[node name="Shrub3" parent="Exterior/Forest/Shrubs" unique_id=1864751142 instance=ExtResource("m_shrub_a")]
-transform = Transform3D(2.197183, 0, -0.111304, 0, 2.2, 0, 0.111304, 0, 2.197183, -10.8, 0.004017, 3.4)
-
-[node name="Shrub4" parent="Exterior/Forest/Shrubs" unique_id=319136582 instance=ExtResource("m_shrub_a")]
-transform = Transform3D(2.991943, 0, -0.219715, 0, 3, 0, 0.219715, 0, 2.991943, -12.6, 0.005478, -7.5)
-
-[node name="Shrub5" parent="Exterior/Forest/Shrubs" unique_id=723286073 instance=ExtResource("m_shrub_a")]
-transform = Transform3D(2.788915, 0, -0.248904, 0, 2.8, 0, 0.248904, 0, 2.788915, -13.2, 0.005113, 6.8)
-
-[node name="Shrub6" parent="Exterior/Forest/Shrubs" unique_id=833879080 instance=ExtResource("m_shrub_b")]
-transform = Transform3D(3.999507, 0, -0.062829, 0, 4, 0, 0.062829, 0, 3.999507, -10.2, -0.023748, 1.2)
-
-[node name="Shrub7" parent="Exterior/Forest/Shrubs" unique_id=1604919651 instance=ExtResource("m_shrub_b")]
-transform = Transform3D(3.49693, 0, -0.146565, 0, 3.5, 0, 0.146565, 0, 3.49693, -11.8, -0.020779, 8.5)
-
-[node name="Shrub8" parent="Exterior/Forest/Shrubs" unique_id=317264478 instance=ExtResource("m_shrub_b")]
-transform = Transform3D(4.484218, 0, -0.37655, 0, 4.5, 0, 0.37655, 0, 4.484218, -14, -0.026716, -11.5)
 
 [node name="ForestBackdrop" type="MeshInstance3D" parent="Exterior/Forest" unique_id=562360412]
 transform = Transform3D(-0.34202018, 0, -0.93969274, 0, 1, 0, 0.93969274, 0, -0.34202018, -31.75, 6, 0)

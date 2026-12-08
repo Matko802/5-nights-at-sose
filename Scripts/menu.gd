@@ -1,5 +1,7 @@
 extends Control
 
+signal state_changed(state: int)
+
 enum State { MAIN, PLAYING, PAUSED, SETTINGS, CONFIRM, ENDING }
 
 const SETTINGS_PATH := "user://settings.cfg"
@@ -11,6 +13,7 @@ const SPECTRAL_RANGES := [
 	Vector2(500.0, 2000.0),
 	Vector2(2000.0, 9000.0),
 ]
+const ANALYSIS_INTERVAL := 1.0 / 30.0
 
 @export var player_path: NodePath = ^"../../Player"
 @export var menu_camera_path: NodePath = ^"../../MenuCamera"
@@ -36,6 +39,7 @@ var _spectrum: AudioEffectSpectrumAnalyzerInstance = null
 var _band_prev := PackedFloat32Array([0.0, 0.0, 0.0, 0.0])
 var _rise_peak := PackedFloat32Array([0.0001, 0.0001, 0.0001, 0.0001])
 var _onset: float = 0.0
+var _analysis_accum: float = 0.0
 var _last_back_ms: int = -1000
 var _custom_option_buttons: Dictionary = {}
 
@@ -71,7 +75,6 @@ func _ready() -> void:
 	_load_settings()
 	_apply_window_mode()
 	_sync_settings()
-	QualitySettings.apply()
 	QualitySettings.call_deferred("apply")
 	_show_main()
 
@@ -119,6 +122,11 @@ func request_pause() -> void:
 
 func is_playing() -> bool:
 	return state == State.PLAYING
+
+
+func _set_state(value: State) -> void:
+	state = value
+	state_changed.emit(int(value))
 
 
 func _build_custom_rows() -> void:
@@ -232,26 +240,34 @@ func _process(delta: float) -> void:
 	if _menu_camera == null or _panel == null:
 		return
 	if _music == null or not _music.playing:
+		_analysis_accum = 0.0
 		_music_level = move_toward(_music_level, 0.0, delta * 6.0)
 		_music_floor = move_toward(_music_floor, 0.0, delta * 6.0)
 		_onset = move_toward(_onset, 0.0, delta * 6.0)
 		_menu_camera.fov = lerpf(_menu_camera.fov, _base_fov, clampf(delta * 8.0, 0.0, 1.0))
 		_panel.scale = _panel.scale.lerp(Vector2.ONE, clampf(delta * 8.0, 0.0, 1.0))
 		return
-	var peak := maxf(
-		AudioServer.get_bus_peak_volume_left_db(_music_bus_index, 0),
-		AudioServer.get_bus_peak_volume_right_db(_music_bus_index, 0)
-	)
-	var target := 0.0
-	if peak > -60.0:
-		target = clampf((peak + 40.0) / 32.0, 0.0, 1.0)
-	var speed := 20.0 if target > _music_level else 7.0
-	_music_level = lerpf(_music_level, target, clampf(delta * speed, 0.0, 1.0))
-	_music_floor = lerpf(_music_floor, _music_level, clampf(delta * 0.9, 0.0, 1.0))
+	_analysis_accum += delta
+	if _analysis_accum >= ANALYSIS_INTERVAL:
+		var step := _analysis_accum
+		_analysis_accum = 0.0
+		var peak := maxf(
+			AudioServer.get_bus_peak_volume_left_db(_music_bus_index, 0),
+			AudioServer.get_bus_peak_volume_right_db(_music_bus_index, 0)
+		)
+		var target := 0.0
+		if peak > -60.0:
+			target = clampf((peak + 40.0) / 32.0, 0.0, 1.0)
+		var speed := 20.0 if target > _music_level else 7.0
+		_music_level = lerpf(_music_level, target, clampf(step * speed, 0.0, 1.0))
+		_music_floor = lerpf(_music_floor, _music_level, clampf(step * 0.9, 0.0, 1.0))
+		var flux := _spectral_flux(step)
+		var target_onset := pow(flux, 0.6)
+		_onset = lerpf(
+			_onset, target_onset,
+			clampf(step * (24.0 if target_onset > _onset else 8.0), 0.0, 1.0)
+		)
 	var transient := clampf((_music_level - _music_floor) * 4.0, 0.0, 1.0)
-	var flux := _spectral_flux(delta)
-	var target_onset := pow(flux, 0.6)
-	_onset = lerpf(_onset, target_onset, clampf(delta * (24.0 if target_onset > _onset else 8.0), 0.0, 1.0))
 	var pulse := clampf(_music_level * 0.4 + transient * 0.25 + _onset * 1.25, 0.0, 1.0)
 	_menu_camera.fov = _base_fov - music_fov_zoom * pulse
 	_panel.pivot_offset = _panel.size * 0.5
@@ -283,6 +299,7 @@ func _reset_menu_view() -> void:
 	_music_level = 0.0
 	_music_floor = 0.0
 	_onset = 0.0
+	_analysis_accum = 0.0
 	if _menu_camera != null:
 		_menu_camera.fov = _base_fov
 	if _panel != null:
@@ -312,7 +329,7 @@ func _focus(button: Node) -> void:
 
 
 func _show_main() -> void:
-	state = State.MAIN
+	_set_state(State.MAIN)
 	visible = true
 	set_process(true)
 	get_tree().paused = true
@@ -333,7 +350,7 @@ func _show_main() -> void:
 
 
 func _show_pause() -> void:
-	state = State.PAUSED
+	_set_state(State.PAUSED)
 	visible = true
 	set_process(true)
 	get_tree().paused = true
@@ -351,7 +368,7 @@ func _show_pause() -> void:
 
 func _show_settings() -> void:
 	_return_state = state
-	state = State.SETTINGS
+	_set_state(State.SETTINGS)
 	visible = true
 	set_process(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -366,7 +383,7 @@ func _show_settings() -> void:
 
 
 func _show_confirm() -> void:
-	state = State.CONFIRM
+	_set_state(State.CONFIRM)
 	visible = true
 	set_process(true)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
@@ -440,7 +457,7 @@ func _play() -> void:
 
 
 func _enter_game(start_new_night: bool) -> void:
-	state = State.PLAYING
+	_set_state(State.PLAYING)
 	visible = false
 	set_process(false)
 	get_tree().paused = false
@@ -453,7 +470,7 @@ func _enter_game(start_new_night: bool) -> void:
 
 
 func show_ending() -> void:
-	state = State.ENDING
+	_set_state(State.ENDING)
 	visible = false
 	set_process(false)
 	get_tree().paused = true

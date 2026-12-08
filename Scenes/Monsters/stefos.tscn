@@ -10,3 +10,13 @@ pixel_size = 0.0019
 billboard = 2
 texture = ExtResource("2_texture")
 script = ExtResource("1_script")
+
+[node name="AppearSound" type="AudioStreamPlayer3D" parent="."]
+max_distance = 30.0
+
+[node name="StepSound" type="AudioStreamPlayer3D" parent="."]
+max_distance = 40.0
+unit_size = 6.0
+
+[node name="HideTimer" type="Timer" parent="."]
+one_shot = true

@@ -34,6 +34,9 @@ signal escaped
 
 const FLASH_SAMPLES := [0.35, 0.75, 1.15, 1.55, 1.95]
 
+@onready var _appear_player: AudioStreamPlayer3D = get_node_or_null("AppearSound")
+@onready var _approach_player: AudioStreamPlayer3D = get_node_or_null("ApproachSound")
+
 var _clock: Node = null
 var _spot: Node3D = null
 var _base_y: float = 0.0
@@ -49,8 +52,7 @@ var _defeated: bool = false
 var _resolved: bool = false
 var _jumpscaring: bool = false
 var _jumpscare_timer: float = 0.0
-var _appear_player: AudioStreamPlayer3D = null
-var _approach_player: AudioStreamPlayer3D = null
+var _flashlight: Node = null
 var _approach_started: bool = false
 var _approach_timer: float = 0.0
 var _approach_step: int = 0
@@ -61,19 +63,13 @@ func _ready() -> void:
 	_spot = get_node_or_null(spawn_spot_path) as Node3D
 	_base_scale = scale
 	_base_y = position.y
-	if appear_sound != null:
-		_appear_player = AudioStreamPlayer3D.new()
-		_appear_player.name = "AppearSound"
+	if _appear_player != null:
 		_appear_player.stream = appear_sound
 		_appear_player.max_distance = 30.0
-		add_child(_appear_player)
-	if not approach_footsteps.is_empty():
-		_approach_player = AudioStreamPlayer3D.new()
-		_approach_player.name = "ApproachSound"
+	if _approach_player != null:
 		_approach_player.max_distance = 40.0
 		_approach_player.unit_size = 8.0
 		_approach_player.volume_db = approach_volume_db
-		add_child(_approach_player)
 	if _clock != null and _clock.has_signal("night_started"):
 		_clock.night_started.connect(_on_night_started)
 	_on_night_started()
@@ -96,6 +92,7 @@ func _process(delta: float) -> void:
 			_defeated = false
 			_hide()
 			_schedule_repeat()
+			_update_processing()
 		return
 	if hours >= _deadline_hour:
 		_begin_jumpscare()
@@ -128,8 +125,9 @@ func begin_encounter() -> void:
 	var hours := float(_clock.get("time_hours")) if _clock != null else 0.0
 	_deadline_hour = hours + life_hours
 	_apply_amount(0.0)
-	if _appear_player != null:
+	if _appear_player != null and _appear_player.stream != null:
 		_appear_player.play()
+	_update_processing()
 	started.emit()
 
 
@@ -143,6 +141,7 @@ func cancel() -> void:
 	_defeated = false
 	_stop_approach()
 	_hide()
+	_update_processing()
 
 
 func _on_night_started() -> void:
@@ -159,6 +158,7 @@ func _on_night_started() -> void:
 	_place_at_spawn()
 	_roll_spawn()
 	_hide()
+	_update_processing()
 
 
 func _roll_spawn() -> void:
@@ -253,7 +253,7 @@ func _animate(delta: float, amount: float) -> void:
 func _update_flash(delta: float, amount: float) -> void:
 	if amount < 0.5:
 		return
-	var flashlight := get_tree().get_first_node_in_group("flashlight")
+	var flashlight := _get_flashlight()
 	if flashlight == null or not flashlight.has_method("is_on") or not flashlight.is_on():
 		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
 		return
@@ -263,6 +263,12 @@ func _update_flash(delta: float, amount: float) -> void:
 			_defeat()
 	else:
 		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
+
+
+func _get_flashlight() -> Node:
+	if _flashlight == null or not is_instance_valid(_flashlight):
+		_flashlight = get_tree().get_first_node_in_group("flashlight")
+	return _flashlight
 
 
 func _is_lit(flashlight: Node) -> bool:
@@ -298,15 +304,6 @@ func _defeat() -> void:
 	defeated.emit()
 
 
-func _escape() -> void:
-	if not _started:
-		return
-	_started = false
-	_resolved = true
-	_hide()
-	escaped.emit()
-
-
 func _begin_jumpscare() -> void:
 	if _jumpscaring or _defeated or _resolved:
 		return
@@ -320,4 +317,9 @@ func _begin_jumpscare() -> void:
 	_started = false
 	_jumpscaring = false
 	_hide()
+	_update_processing()
 	escaped.emit()
+
+
+func _update_processing() -> void:
+	set_process(auto_start or repeat_auto or _started or _jumpscaring)

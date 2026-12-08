@@ -2,18 +2,21 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dbrlbkquhq5d1"
-path.s3tc="res://.godot/imported/old_linoleum_flooring_01_nor_gl_2k.jpg-c1cdab0f551fd1ee388bc00fc065c3e3.s3tc.ctex"
-path.etc2="res://.godot/imported/old_linoleum_flooring_01_nor_gl_2k.jpg-c1cdab0f551fd1ee388bc00fc065c3e3.etc2.ctex"
+uid="uid://dng634dcvcb14"
+path.s3tc="res://.godot/imported/SchoolDesk_01_1k_0.png-6faab8283a1e00c2a0571b39205db4b1.s3tc.ctex"
+path.etc2="res://.godot/imported/SchoolDesk_01_1k_0.png-6faab8283a1e00c2a0571b39205db4b1.etc2.ctex"
 metadata={
 "imported_formats": ["s3tc_bptc", "etc2_astc"],
 "vram_texture": true
 }
+generator_parameters={
+"md5": "f0005c507c200cd7cce5e5585b30db94"
+}
 
 [deps]
 
-source_file="res://Assets/Textures/old_linoleum_flooring_01/old_linoleum_flooring_01_nor_gl_2k.jpg"
-dest_files=["res://.godot/imported/old_linoleum_flooring_01_nor_gl_2k.jpg-c1cdab0f551fd1ee388bc00fc065c3e3.s3tc.ctex", "res://.godot/imported/old_linoleum_flooring_01_nor_gl_2k.jpg-c1cdab0f551fd1ee388bc00fc065c3e3.etc2.ctex"]
+source_file="res://Assets/Models/SchoolDesk_01/SchoolDesk_01_1k_0.png"
+dest_files=["res://.godot/imported/SchoolDesk_01_1k_0.png-6faab8283a1e00c2a0571b39205db4b1.s3tc.ctex", "res://.godot/imported/SchoolDesk_01_1k_0.png-6faab8283a1e00c2a0571b39205db4b1.etc2.ctex"]
 
 [params]
 
@@ -23,7 +26,7 @@ compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
-compress/normal_map=1
+compress/normal_map=0
 compress/channel_pack=0
 mipmaps/generate=true
 mipmaps/limit=-1

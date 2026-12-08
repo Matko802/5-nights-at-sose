@@ -11,7 +11,7 @@ var _flashlight: Node = null
 var _clock: Node = null
 var _manager: Node = null
 var _menu: Node = null
-var _hint_left: float = 0.0
+var _hint_tween: Tween = null
 
 @onready var _hint: Label = $Hint
 @onready var _ending: Control = $Ending
@@ -40,15 +40,6 @@ func _ready() -> void:
 	_on_night_started()
 
 
-func _process(delta: float) -> void:
-	if _hint_left <= 0.0:
-		return
-	_hint_left = maxf(0.0, _hint_left - delta)
-	_hint.modulate.a = minf(1.0, _hint_left / 1.5)
-	if _hint_left <= 0.0:
-		_hint.visible = false
-
-
 func _on_night_started() -> void:
 	_ending.visible = false
 	if _player != null and _player.has_method("set_flashlight_held"):
@@ -59,9 +50,19 @@ func _on_night_started() -> void:
 		_hint.text = "Hold the left or right edge to turn  •  Tap the middle for the flashlight"
 	else:
 		_hint.text = "Screen edge or A/D to look  •  W enter  •  S back  •  F or right-click for the flashlight"
+	_show_hint()
+
+
+func _show_hint() -> void:
+	if _hint_tween != null:
+		_hint_tween.kill()
 	_hint.visible = true
 	_hint.modulate.a = 1.0
-	_hint_left = hint_seconds
+	var fade := minf(hint_seconds, 1.5)
+	_hint_tween = create_tween()
+	_hint_tween.tween_interval(maxf(hint_seconds - fade, 0.0))
+	_hint_tween.tween_property(_hint, "modulate:a", 0.0, fade)
+	_hint_tween.tween_callback(_hint.hide)
 
 
 func _on_won() -> void:
@@ -77,6 +78,8 @@ func _on_lost() -> void:
 
 
 func _show_ending(survived: bool) -> void:
+	if _hint_tween != null:
+		_hint_tween.kill()
 	get_tree().paused = true
 	_hint.visible = false
 	_ending.visible = true

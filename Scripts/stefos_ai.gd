@@ -18,7 +18,6 @@ const FOOTSTEPS := [
 ]
 
 @export var clock_path: NodePath = ^"../NightClock"
-@export var player_path: NodePath = ^"../Player"
 @export var spawn_spot_path: NodePath = ^"../StefosSpawn"
 @export var path_hitboxes_path: NodePath = ^"../SchoolMap/PathHitboxes"
 @export var appear_sound: AudioStream
@@ -50,49 +49,41 @@ const FOOTSTEPS := [
 @export_range(0.05, 1.0, 0.01) var min_step_seconds: float = 0.2
 @export_range(0.03, 1.0, 0.01) var min_move_seconds: float = 0.1
 
+@onready var _appear_player: AudioStreamPlayer3D = $AppearSound
+@onready var _footstep_player: AudioStreamPlayer3D = $StepSound
+@onready var _hide_timer: Timer = $HideTimer
+
 var _clock: Node = null
-var _player: Node = null
 var _spawn: Node3D = null
 var _base_y: float = 0.0
 var _base_scale: Vector3 = Vector3.ONE
 var _state: State = State.DORMANT
-var _wait_timer: float = 0.0
 var _step_timer: float = 0.0
 var _roam_elapsed: float = 0.0
 var _grace_timer: float = -1.0
 var _fade: float = 0.0
 var _fade_target: float = 0.0
 var _flash_exposure: float = 0.0
+var _flashlight: Node = null
 var _phase: float = 0.0
 var _moving: bool = false
 var _move_elapsed: float = 0.0
 var _move_from: Vector3 = Vector3.ZERO
 var _move_to: Vector3 = Vector3.ZERO
 var _obstacles: Array[Rect2] = []
-var _astar: AStar2D = null
+var _astar: AStarGrid2D = null
 var _cols: int = 0
 var _rows: int = 0
-var _appear_player: AudioStreamPlayer3D = null
-var _footstep_player: AudioStreamPlayer3D = null
 
 
 func _ready() -> void:
 	_clock = get_node_or_null(clock_path)
-	_player = get_node_or_null(player_path)
 	_spawn = get_node_or_null(spawn_spot_path)
 	_base_scale = scale
 	_place_at_spawn()
 	if appear_sound != null:
-		_appear_player = AudioStreamPlayer3D.new()
-		_appear_player.name = "AppearSound"
 		_appear_player.stream = appear_sound
-		_appear_player.max_distance = 30.0
-		add_child(_appear_player)
-	_footstep_player = AudioStreamPlayer3D.new()
-	_footstep_player.name = "StepSound"
-	_footstep_player.max_distance = 40.0
-	_footstep_player.unit_size = 6.0
-	add_child(_footstep_player)
+	_hide_timer.timeout.connect(_appear)
 	_build_navigation()
 	if _clock != null:
 		if _clock.has_signal("night_started"):
@@ -106,36 +97,30 @@ func _process(delta: float) -> void:
 	if _clock == null:
 		return
 	_update_fade(delta)
-	match _state:
-		State.HIDING:
-			_wait_timer -= delta
-			if _wait_timer <= 0.0:
-				_appear()
-		State.ROAMING:
-			_roam_elapsed += delta
-			_animate(delta)
-			_update_flash(delta)
-			_update_move(delta)
-			if _distance_to_player() <= stop_distance:
-				if _grace_timer < 0.0:
-					_grace_timer = jumpscare_grace_seconds
-				_grace_timer -= delta
-				if _grace_timer <= 0.0:
-					_begin_jumpscare()
-				return
-			_grace_timer = -1.0
-			var interval := _step_interval()
-			if _is_seen():
-				_step_timer = interval
-			else:
-				_step_timer -= delta
-			if not _moving and _step_timer <= 0.0:
-				_step_timer = interval
-				_advance_toward_player()
-		State.JUMPSCARE:
-			pass
-		State.DORMANT:
-			pass
+	if _state != State.ROAMING:
+		if _fade <= 0.001 and _fade_target <= 0.0:
+			set_process(false)
+		return
+	_roam_elapsed += delta
+	_animate(delta)
+	_update_flash(delta)
+	_update_move(delta)
+	if _distance_to_player() <= stop_distance:
+		if _grace_timer < 0.0:
+			_grace_timer = jumpscare_grace_seconds
+		_grace_timer -= delta
+		if _grace_timer <= 0.0:
+			_begin_jumpscare()
+		return
+	_grace_timer = -1.0
+	var interval := _step_interval()
+	if _is_seen():
+		_step_timer = interval
+	else:
+		_step_timer -= delta
+	if not _moving and _step_timer <= 0.0:
+		_step_timer = interval
+		_advance_toward_player()
 
 
 func _on_night_started() -> void:
@@ -149,20 +134,25 @@ func _on_night_started() -> void:
 	_step_timer = step_seconds
 	_roam_elapsed = 0.0
 	_grace_timer = -1.0
-	_wait_timer = first_delay_seconds + randf_range(0.0, first_delay_jitter_seconds)
+	_hide_timer.start(first_delay_seconds + randf_range(0.0, first_delay_jitter_seconds))
 	_apply_alpha()
+	set_process(false)
 
 
 func _on_night_finished() -> void:
 	_state = State.DORMANT
 	_fade_target = 0.0
 	_moving = false
+	_hide_timer.stop()
 	visible = false
+	set_process(false)
 
 
 func _appear() -> void:
 	if _spawn == null:
 		return
+	set_process(true)
+	_hide_timer.stop()
 	_state = State.ROAMING
 	global_position = _spawn.global_position
 	_base_y = position.y
@@ -175,7 +165,7 @@ func _appear() -> void:
 	_roam_elapsed = 0.0
 	_grace_timer = -1.0
 	_play_footstep(footstep_volume_db)
-	if _appear_player != null:
+	if _appear_player.stream != null:
 		_appear_player.play()
 	started.emit()
 
@@ -189,7 +179,7 @@ func _retreat() -> void:
 	_moving = false
 	_roam_elapsed = 0.0
 	_grace_timer = -1.0
-	_wait_timer = retreat_cooldown_seconds + randf_range(0.0, retreat_cooldown_jitter_seconds)
+	_hide_timer.start(retreat_cooldown_seconds + randf_range(0.0, retreat_cooldown_jitter_seconds))
 	defeated.emit()
 
 
@@ -208,6 +198,7 @@ func _begin_jumpscare() -> void:
 	_fade_target = 0.0
 	_moving = false
 	visible = false
+	set_process(false)
 	escaped.emit()
 
 
@@ -256,10 +247,9 @@ func _path_to_player() -> Array[Vector3]:
 		return points
 	var from_id := _closest_id(Vector2(global_position.x, global_position.z))
 	var to_id := _closest_id(Vector2(camera.global_position.x, camera.global_position.z))
-	if from_id < 0 or to_id < 0:
+	if from_id.x < 0 or to_id.x < 0:
 		return points
-	for id in _astar.get_id_path(from_id, to_id):
-		var point := _astar.get_point_position(id)
+	for point in _astar.get_point_path(from_id, to_id):
 		points.append(Vector3(point.x, _base_y, point.y))
 	return points
 
@@ -327,7 +317,7 @@ func _is_seen() -> bool:
 func _update_flash(delta: float) -> void:
 	if _fade < 0.4:
 		return
-	var flashlight := get_tree().get_first_node_in_group("flashlight")
+	var flashlight := _get_flashlight()
 	if flashlight == null or not flashlight.has_method("is_on") or not flashlight.is_on():
 		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
 		return
@@ -337,6 +327,12 @@ func _update_flash(delta: float) -> void:
 			_retreat()
 	else:
 		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
+
+
+func _get_flashlight() -> Node:
+	if _flashlight == null or not is_instance_valid(_flashlight):
+		_flashlight = get_tree().get_first_node_in_group("flashlight")
+	return _flashlight
 
 
 func _is_lit(flashlight: Node) -> bool:
@@ -415,55 +411,36 @@ func _point_blocked(point: Vector2) -> bool:
 
 
 func _build_grid() -> void:
-	_astar = AStar2D.new()
 	_cols = int(round((grid_max.x - grid_min.x) / grid_cell)) + 1
 	_rows = int(round((grid_max.y - grid_min.y) / grid_cell)) + 1
+	_astar = AStarGrid2D.new()
+	_astar.region = Rect2i(0, 0, _cols, _rows)
+	_astar.cell_size = Vector2(grid_cell, grid_cell)
+	_astar.offset = grid_min
+	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_astar.update()
 	for z in _rows:
 		for x in _cols:
-			var center := _cell_center(x, z)
-			if not _point_blocked(center):
-				_astar.add_point(_cell_id(x, z), center)
-	for z in _rows:
-		for x in _cols:
-			var id := _cell_id(x, z)
-			if not _astar.has_point(id):
-				continue
-			for dz in [-1, 0, 1]:
-				for dx in [-1, 0, 1]:
-					if dx == 0 and dz == 0:
-						continue
-					var nx: int = x + dx
-					var nz: int = z + dz
-					if nx < 0 or nz < 0 or nx >= _cols or nz >= _rows:
-						continue
-					var next_id := _cell_id(nx, nz)
-					if not _astar.has_point(next_id):
-						continue
-					if dx != 0 and dz != 0:
-						if not _astar.has_point(_cell_id(x + dx, z)) or not _astar.has_point(_cell_id(x, z + dz)):
-							continue
-					_astar.connect_points(id, next_id)
+			if _point_blocked(_cell_center(x, z)):
+				_astar.set_point_solid(Vector2i(x, z), true)
+	_astar.update()
 
 
 func _cell_center(x: int, z: int) -> Vector2:
 	return Vector2(grid_min.x + float(x) * grid_cell, grid_min.y + float(z) * grid_cell)
 
 
-func _cell_id(x: int, z: int) -> int:
-	return z * _cols + x
-
-
-func _closest_id(point: Vector2) -> int:
-	var center_x := roundi((point.x - grid_min.x) / grid_cell)
-	var center_z := roundi((point.y - grid_min.y) / grid_cell)
-	for radius in range(0, 10):
-		for z in range(center_z - radius, center_z + radius + 1):
-			for x in range(center_x - radius, center_x + radius + 1):
-				if maxi(absi(x - center_x), absi(z - center_z)) != radius:
+func _closest_id(point: Vector2) -> Vector2i:
+	var center := Vector2i(
+		roundi((point.x - grid_min.x) / grid_cell),
+		roundi((point.y - grid_min.y) / grid_cell)
+	)
+	for radius in range(0, maxi(_cols, _rows)):
+		for z in range(center.y - radius, center.y + radius + 1):
+			for x in range(center.x - radius, center.x + radius + 1):
+				if maxi(absi(x - center.x), absi(z - center.y)) != radius:
 					continue
-				if x < 0 or z < 0 or x >= _cols or z >= _rows:
-					continue
-				var id := _cell_id(x, z)
-				if _astar.has_point(id):
-					return id
-	return -1
+				var cell := Vector2i(x, z)
+				if _astar.is_in_boundsv(cell) and not _astar.is_point_solid(cell):
+					return cell
+	return Vector2i(-1, -1)

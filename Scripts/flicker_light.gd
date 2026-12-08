@@ -16,6 +16,7 @@ var _hum: AudioStreamPlayer3D
 var _crackle: AudioStreamPlayer3D
 var _glow_materials: Array[StandardMaterial3D] = []
 var _glow_strength: float = 4.0
+var _glow_energy: float = -1.0
 
 func _ready() -> void:
 	light_energy = max_energy
@@ -78,5 +79,8 @@ func _update_glow() -> void:
 		return
 	var ratio := clampf(light_energy / max_energy, 0.0, 1.0)
 	var energy := _glow_strength * lerpf(0.12, 1.0, ratio)
+	if is_equal_approx(energy, _glow_energy):
+		return
+	_glow_energy = energy
 	for material in _glow_materials:
 		material.emission_energy_multiplier = energy

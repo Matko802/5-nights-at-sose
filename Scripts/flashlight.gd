@@ -39,6 +39,7 @@ var _flicker_left := 0.0
 var _flicker_energy := 1.0
 var _lens_materials: Array[BaseMaterial3D] = []
 var _lens_energy := 0.0
+var _lens_amount := -1.0
 
 
 func _ready() -> void:
@@ -54,12 +55,13 @@ func _ready() -> void:
 	_buzz.volume_db = flicker_volume_db
 	visible = false
 	_beam.visible = false
+	set_process(false)
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	_update_battery(delta)
-	var target := 1.0 if _requested_on else 0.0
+	var target := 1.0 if _requested_on and not _dead else 0.0
 	var speed := draw_speed if _requested_on else holster_speed
 	_draw = move_toward(_draw, target, delta * speed)
 	var raised := smoothstep(0.0, 1.0, _draw)
@@ -78,6 +80,8 @@ func _process(delta: float) -> void:
 	_model.rotation.z += sin(_time * idle_speed * 0.8) * 0.006 * raised
 	visible = _draw > 0.001
 	_update_flicker(delta)
+	if _draw <= 0.0 and not _on and (not _requested_on or _dead):
+		set_process(false)
 
 
 func _update_battery(delta: float) -> void:
@@ -130,6 +134,9 @@ func _update_flicker(delta: float) -> void:
 
 
 func _set_lens(amount: float) -> void:
+	if is_equal_approx(amount, _lens_amount):
+		return
+	_lens_amount = amount
 	for material in _lens_materials:
 		material.emission_energy_multiplier = _lens_energy * amount
 
@@ -138,9 +145,10 @@ func _die() -> void:
 	_dead = true
 	_set_on(false)
 	_requested_on = false
+	if _draw > 0.0:
+		set_process(true)
 	if _buzz.playing:
 		_buzz.stop()
-	battery_changed.emit(0)
 
 
 func battery_percent() -> int:
@@ -169,7 +177,14 @@ func _draw_kick(progress: float) -> float:
 
 
 func set_on(value: bool) -> void:
+	if value and not _dead and _battery > 0.0:
+		set_process(true)
+	elif not value and (_draw > 0.0 or _on):
+		set_process(true)
 	if value == _requested_on:
+		if value and not _on and not _dead and _battery > 0.0:
+			_set_on(true)
+			_play_click(false)
 		return
 	_requested_on = value
 	if value and (_dead or _battery <= 0.0):

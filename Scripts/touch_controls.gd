@@ -35,20 +35,28 @@ func _ready() -> void:
 	_pause.pressed.connect(_on_pause)
 	_active = DisplayServer.is_touchscreen_available()
 	visible = false
-	set_process(_active)
+	if _menu != null and _menu.has_signal("state_changed"):
+		_menu.connect("state_changed", _on_menu_state_changed)
+	_refresh_state()
 	_clear()
 
 
-func _process(delta: float) -> void:
-	if not _active:
-		return
-	var playing := _menu == null or bool(_menu.call("is_playing"))
+func _on_menu_state_changed(_state: int) -> void:
+	_refresh_state()
+
+
+func _refresh_state() -> void:
+	var playing := true
+	if _menu != null and _menu.has_method("is_playing"):
+		playing = bool(_menu.call("is_playing"))
 	if visible != playing:
 		visible = playing
 		if not playing:
 			_clear()
-	if not playing:
-		return
+	set_process(_active and playing)
+
+
+func _process(delta: float) -> void:
 	_left_linger = _tick_hint(_left_hint, _left_held, _left_linger, delta)
 	_right_linger = _tick_hint(_right_hint, _right_held, _right_linger, delta)
 	_center_linger = _tick_hint(_center_hint, false, _center_linger, delta)

@@ -12,8 +12,6 @@ const AA_MSAA := 3
 const AA_TAA := 4
 
 const MSAA_VALUES := [Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_8X]
-const PRESET_NAMES := ["Mobile", "Laptop", "PC", "Custom"]
-const SHADOW_NAMES := ["Off", "Low", "Medium", "High"]
 const CUSTOM_KEYS := [
 	"render_scale",
 	"max_fps",
@@ -309,7 +307,7 @@ func _apply_environment(scene: Node) -> void:
 	if sky != null:
 		var high_sky: bool = int(values["sky_detail"]) > 0
 		sky.radiance_size = Sky.RADIANCE_SIZE_256 if high_sky else Sky.RADIANCE_SIZE_64
-		sky.process_mode = Sky.PROCESS_MODE_AUTOMATIC if high_sky else Sky.PROCESS_MODE_INCREMENTAL
+		sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
 		if sky.sky_material is ShaderMaterial:
 			(sky.sky_material as ShaderMaterial).set_shader_parameter("simple_sky", not high_sky)
 
@@ -319,7 +317,7 @@ func _apply_lights(scene: Node) -> void:
 	var directional := scene.get_node_or_null("SchoolMap/Lights/Moonlight") as DirectionalLight3D
 	if directional != null:
 		directional.shadow_enabled = quality >= ShadowQuality.LOW
-		directional.directional_shadow_max_distance = [0.0, 30.0, 45.0, 60.0][quality]
+		directional.directional_shadow_max_distance = [0.0, 25.0, 35.0, 45.0][quality]
 		directional.directional_shadow_mode = (
 			DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
 			if quality <= ShadowQuality.MEDIUM
@@ -357,4 +355,4 @@ func _apply_light_specular(node: Node, enabled: bool) -> void:
 func _apply_clock(scene: Node) -> void:
 	var clock := scene.get_node_or_null("NightClock")
 	if clock != null and "apply_interval" in clock:
-		clock.set("apply_interval", 0.25 if int(values["sky_detail"]) == 0 else 0.05)
+		clock.set("apply_interval", 0.25 if int(values["sky_detail"]) == 0 else 0.1)

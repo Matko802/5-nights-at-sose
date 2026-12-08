@@ -90,7 +90,9 @@ func _update_view_cull() -> void:
 		var on_screen := true
 		if offset.length_squared() > 0.0001:
 			on_screen = forward.dot(offset.normalized()) >= limit
-		(entry["node"] as Node3D).visible = on_screen
+		var node := entry["node"] as Node3D
+		if node.visible != on_screen:
+			node.visible = on_screen
 
 
 func _node_box(node: Node) -> AABB:
@@ -150,14 +152,22 @@ func _batch_group(group: Node) -> void:
 			continue
 		if instance.mesh.get_surface_count() != 1:
 			continue
+		if not instance.is_visible_in_tree():
+			continue
 		var material := instance.get_active_material(0)
 		var material_id := material.get_instance_id() if material != null else 0
-		var key := "%d|%d|%d" % [instance.mesh.get_instance_id(), material_id, instance.cast_shadow]
+		var key := "%d|%d|%d|%d" % [
+			instance.mesh.get_instance_id(),
+			material_id,
+			instance.cast_shadow,
+			instance.layers,
+		]
 		if not buckets.has(key):
 			buckets[key] = {
 				"mesh": instance.mesh,
 				"material": material,
 				"cast_shadow": instance.cast_shadow,
+				"layers": instance.layers,
 				"instances": [],
 			}
 		buckets[key]["instances"].append(instance)
@@ -175,6 +185,7 @@ func _make_batch(group: Node, bucket: Dictionary) -> void:
 	var batch := MultiMeshInstance3D.new()
 	batch.name = "StaticBatch%d" % _batch_index
 	batch.cast_shadow = int(bucket["cast_shadow"])
+	batch.layers = int(bucket["layers"])
 	if material != null:
 		batch.material_override = material
 	group.add_child(batch)
@@ -183,9 +194,19 @@ func _make_batch(group: Node, bucket: Dictionary) -> void:
 	multimesh.transform_format = MultiMesh.TRANSFORM_3D
 	multimesh.mesh = mesh
 	multimesh.instance_count = instances.size()
+	var merged := AABB()
+	var has_bounds := false
 	for index in instances.size():
 		var instance: MeshInstance3D = instances[index]
-		multimesh.set_instance_transform(index, instance.global_transform)
+		var instance_transform := instance.global_transform
+		multimesh.set_instance_transform(index, instance_transform)
+		var instance_bounds := instance_transform * mesh.get_aabb()
+		merged = instance_bounds if not has_bounds else merged.merge(instance_bounds)
+		has_bounds = true
 		instance.visible = false
+		if instance.get_child_count() == 0:
+			instance.queue_free()
+	if has_bounds:
+		multimesh.custom_aabb = merged
 	batch.multimesh = multimesh
 	_batch_index += 1

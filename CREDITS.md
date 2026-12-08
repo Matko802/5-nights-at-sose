@@ -10,12 +10,12 @@ noted below.
 ## 3D models (`Assets/Models/`)
 
 The classroom furniture and plants started from these CC0 Poly Haven models and were
-remade as low-poly meshes. The classroom chairs are an original model made in Blockbench
-for this project. Models that the game no longer used were deleted.
+remade as low-poly meshes. The classroom chairs and desks are original models made in
+Blockbench for this project. Models that the game no longer used were deleted.
 
 | Asset | Source |
 | --- | --- |
-| SchoolDesk_01 | https://polyhaven.com/a/SchoolDesk_01 |
+| SchoolDesk_01 | Original Blockbench model made for this project |
 | metal_office_desk | https://polyhaven.com/a/metal_office_desk |
 | drawer_cabinet | https://polyhaven.com/a/drawer_cabinet |
 | potted_plant_01 | https://polyhaven.com/a/potted_plant_01 |

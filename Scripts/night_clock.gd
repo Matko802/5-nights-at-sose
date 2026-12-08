@@ -19,7 +19,7 @@ const HORIZON_GLOW := 0.0
 const HORIZON_GLOW_DAWN := 0.02
 
 @export var seconds_per_game_minute: float = 2.0
-@export var apply_interval: float = 0.05
+@export var apply_interval: float = 0.1
 @export var world_environment_path: NodePath = ^"../WorldEnvironment"
 @export var moonlight_path: NodePath = ^"../SchoolMap/Lights/Moonlight"
 @export var digital_clock_path: NodePath = ^"../SchoolMap/Props/Decor/DigitalClock"
@@ -33,6 +33,7 @@ var _moonlight: DirectionalLight3D = null
 var _clock_screen_material: ShaderMaterial = null
 var _last_hour: int = -1
 var _apply_accum: float = 0.0
+var _hours_per_second: float = 0.0
 
 var _base_ambient_energy: float = 0.09
 var _base_fog_color: Color = Color(0.014, 0.022, 0.04)
@@ -41,6 +42,7 @@ var _dawn_fog_color: Color = Color(0.02, 0.02, 0.022)
 
 
 func _ready() -> void:
+	_update_rate()
 	_resolve_nodes()
 	if _environment != null:
 		_base_ambient_energy = _environment.ambient_light_energy
@@ -52,10 +54,7 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if not running:
 		return
-	var game_minutes := (END_HOUR - START_HOUR) * 60.0
-	var night_length_seconds := game_minutes * maxf(seconds_per_game_minute, 0.001)
-	var hours_per_second := (END_HOUR - START_HOUR) / night_length_seconds
-	time_hours = minf(time_hours + delta * hours_per_second, END_HOUR)
+	time_hours = minf(time_hours + delta * _hours_per_second, END_HOUR)
 	_apply_accum += delta
 	if _apply_accum >= apply_interval:
 		_apply_accum = 0.0
@@ -66,7 +65,12 @@ func _process(delta: float) -> void:
 		night_finished.emit()
 
 
+func _update_rate() -> void:
+	_hours_per_second = 1.0 / maxf(60.0 * seconds_per_game_minute, 0.001)
+
+
 func start_night() -> void:
+	_update_rate()
 	time_hours = START_HOUR
 	_last_hour = -1
 	_apply_accum = 0.0

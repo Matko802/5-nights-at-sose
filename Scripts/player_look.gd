@@ -225,10 +225,6 @@ func is_walking() -> bool:
 	return _walking
 
 
-func is_flashlight_on() -> bool:
-	return _flashlight != null and _flashlight.has_method("is_on") and _flashlight.is_on()
-
-
 func _apply_walk_progress(value: float) -> void:
 	var travel := _walk_total * value
 	position = _walk_point(travel)

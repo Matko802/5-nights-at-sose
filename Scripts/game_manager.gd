@@ -28,6 +28,7 @@ var _finished: bool = false
 
 
 func _ready() -> void:
+	set_process(false)
 	_clock = get_node_or_null(clock_path)
 	var auto_threat := get_node_or_null(auto_threat_path)
 	if auto_threat != null:
@@ -65,6 +66,8 @@ func _process(_delta: float) -> void:
 		_active = threat
 		if threat.has_method("begin_encounter"):
 			threat.begin_encounter()
+		if _pending.is_empty():
+			set_process(false)
 		return
 
 
@@ -87,6 +90,7 @@ func _on_night_started() -> void:
 	_finished = false
 	_active = null
 	_build_schedule()
+	set_process(not _pending.is_empty())
 
 
 func _build_schedule() -> void:
@@ -125,6 +129,7 @@ func _on_threat_escaped(_threat: Node) -> void:
 		return
 	_finished = true
 	_running = false
+	set_process(false)
 	if _clock != null:
 		_clock.set("running", false)
 	lost.emit()
@@ -135,6 +140,7 @@ func _on_night_finished() -> void:
 		return
 	_finished = true
 	_running = false
+	set_process(false)
 	if _active != null and _active.has_method("cancel"):
 		_active.cancel()
 	_active = null

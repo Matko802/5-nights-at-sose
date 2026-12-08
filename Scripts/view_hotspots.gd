@@ -30,8 +30,10 @@ var _player: Node = null
 var _camera: Camera3D = null
 var _placed: Array[Rect2] = []
 var _big_labels: bool = false
-var _astar: AStar2D = null
+var _astar: AStarGrid2D = null
 var _obstacles: Array[Rect2] = []
+var _columns: int = 0
+var _rows: int = 0
 
 
 func _ready() -> void:
@@ -61,7 +63,9 @@ func _process(_delta: float) -> void:
 		and _player.has_method("is_walking")
 		and bool(_player.is_walking())
 	)
-	_root.visible = enabled and not walking
+	var should_show := enabled and not walking
+	if _root.visible != should_show:
+		_root.visible = should_show
 	if not enabled or walking:
 		return
 	var origin := _camera.global_position
@@ -106,9 +110,11 @@ func _place(hotspot: Button, spot: Node3D, blocked: bool, pin_to_edge: bool) -> 
 		return
 	var origin := _camera.global_position
 	if blocked or origin.distance_to(spot.global_position) <= hide_within_meters:
-		hotspot.visible = false
+		if hotspot.visible:
+			hotspot.visible = false
 		return
-	hotspot.visible = true
+	if not hotspot.visible:
+		hotspot.visible = true
 	var current: Vector2 = _player.get_view_angles()
 	var to_target := spot.global_position - origin
 	var yaw_to := rad_to_deg(atan2(-to_target.x, -to_target.z))
@@ -237,13 +243,13 @@ func _find_path(from: Vector3, to: Vector3) -> PackedVector3Array:
 	var start_id := _nearest_id(Vector2(from.x, from.z))
 	var end_id := _nearest_id(Vector2(to.x, to.z))
 	var cells := PackedVector2Array()
-	if start_id >= 0 and end_id >= 0:
+	if start_id.x >= 0 and end_id.x >= 0:
 		cells = _astar.get_point_path(start_id, end_id)
 	for cell in cells:
 		raw.append(Vector3(cell.x, from.y, cell.y))
 	if cells.is_empty():
 		push_warning("ViewHotspots: no clear route to %s, walking straight" % to)
-		if end_id >= 0:
+		if end_id.x >= 0:
 			var nearest := _astar.get_point_position(end_id)
 			raw.append(Vector3(nearest.x, from.y, nearest.y))
 	raw.append(to)
@@ -254,47 +260,39 @@ func _ensure_nav() -> void:
 	if _astar != null:
 		return
 	_obstacles = _collect_obstacles()
-	_astar = AStar2D.new()
-	var columns := int(floor((room_max.x - room_min.x) / path_step)) + 1
-	var rows := int(floor((room_max.y - room_min.y) / path_step)) + 1
-	var free := {}
-	for row in rows:
-		for column in columns:
+	_columns = int(floor((room_max.x - room_min.x) / path_step)) + 1
+	_rows = int(floor((room_max.y - room_min.y) / path_step)) + 1
+	_astar = AStarGrid2D.new()
+	_astar.region = Rect2i(0, 0, _columns, _rows)
+	_astar.cell_size = Vector2(path_step, path_step)
+	_astar.offset = room_min
+	_astar.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+	_astar.update()
+	for row in _rows:
+		for column in _columns:
 			var point := Vector2(
 				room_min.x + column * path_step,
 				room_min.y + row * path_step
 			)
 			if not _is_clear(point):
-				continue
-			var id := row * columns + column
-			_astar.add_point(id, point)
-			free[id] = true
-	for row in rows:
-		for column in columns:
-			var id := row * columns + column
-			if not free.has(id):
-				continue
-			var right := column + 1 < columns and free.has(id + 1)
-			var down := row + 1 < rows and free.has(id + columns)
-			if right:
-				_astar.connect_points(id, id + 1)
-			if down:
-				_astar.connect_points(id, id + columns)
-			if right and down and free.has(id + columns + 1):
-				_astar.connect_points(id, id + columns + 1)
-			if column > 0 and down and free.has(id + columns - 1) and free.has(id - 1):
-				_astar.connect_points(id, id + columns - 1)
+				_astar.set_point_solid(Vector2i(column, row), true)
+	_astar.update()
 
 
-func _nearest_id(point: Vector2) -> int:
-	var best := -1
-	var best_distance := INF
-	for id in _astar.get_point_ids():
-		var distance := _astar.get_point_position(id).distance_squared_to(point)
-		if distance < best_distance:
-			best_distance = distance
-			best = id
-	return best
+func _nearest_id(point: Vector2) -> Vector2i:
+	var center := Vector2i(
+		roundi((point.x - room_min.x) / path_step),
+		roundi((point.y - room_min.y) / path_step)
+	)
+	for radius in range(0, maxi(_columns, _rows)):
+		for row in range(center.y - radius, center.y + radius + 1):
+			for column in range(center.x - radius, center.x + radius + 1):
+				if maxi(absi(column - center.x), absi(row - center.y)) != radius:
+					continue
+				var cell := Vector2i(column, row)
+				if _astar.is_in_boundsv(cell) and not _astar.is_point_solid(cell):
+					return cell
+	return Vector2i(-1, -1)
 
 
 func _is_clear(point: Vector2) -> bool:

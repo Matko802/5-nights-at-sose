@@ -15,15 +15,16 @@ func _ready() -> void:
 	_menu = get_node_or_null(menu_path)
 	if _flashlight == null:
 		visible = false
-		set_process(false)
 		return
 	if _flashlight.has_signal("battery_changed"):
 		_flashlight.battery_changed.connect(_on_battery_changed)
 	_apply(int(_flashlight.call("battery_percent")))
+	if _menu != null and _menu.has_signal("state_changed"):
+		_menu.connect("state_changed", _on_menu_state_changed)
 	_update_visibility()
 
 
-func _process(_delta: float) -> void:
+func _on_menu_state_changed(_state: int) -> void:
 	_update_visibility()
 
 
