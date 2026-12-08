@@ -1,14 +1,16 @@
 extends CanvasLayer
 class_name DebugMenu
 
-const UPDATE_INTERVAL_USEC: int = 250000
+const UPDATE_INTERVAL_USEC: int = 500000
 const WINDOW_USEC: int = 5000000
 const RING_SIZE: int = 2048
 const HITCH_USEC: int = 100000
 
-@onready var label: RichTextLabel = $Panel/MarginContainer/Label
+@onready var label: Label = $Panel/MarginContainer/Label
 
 @export var verbose: bool = false
+
+var _measure_gpu: bool = not OS.has_feature("mobile") and not OS.has_feature("web")
 
 var _env_lines: String = ""
 var _gpu_line: String = ""
@@ -73,6 +75,10 @@ func _set_active(on: bool) -> void:
 
 
 func _set_measuring(on: bool) -> void:
+	if not _measure_gpu:
+		_measuring = false
+		_gpu_ms = 0.0
+		return
 	if on == _measuring:
 		return
 	_measuring = on

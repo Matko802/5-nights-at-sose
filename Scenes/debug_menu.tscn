@@ -26,14 +26,10 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_debug")
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Label" type="RichTextLabel" parent="Panel/MarginContainer"]
+[node name="Label" type="Label" parent="Panel/MarginContainer"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_colors/default_color = Color(1, 1, 1, 1)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 2
-bbcode_enabled = true
 text = "Debug overlay (F3)"
-fit_content = true
-scroll_active = false
-autowrap_mode = 0

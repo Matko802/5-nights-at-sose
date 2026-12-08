@@ -1,7 +1,8 @@
-# v0.1.3
+# v0.1.4
 
-Hotspot and touch-control spacing.
+Debug overlay performance.
 
+- The debug overlay no longer turns on GPU frame timing on phones and updates twice as often as before, so it does not drag the frame rate down.
 - The `Window` and `Hall` hotspot buttons are back; the touch-control spacing no longer hides them.
 - The `LEFT`, `RIGHT` and `FLASHLIGHT` buttons sit close to the screen edges again.
 - The main menu checks GitHub for a newer release and shows an `Update available` button that opens the latest release page.

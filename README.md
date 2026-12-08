@@ -10,8 +10,9 @@ A FNAF-style night horror game set in a Slovak school. Sit at the desk, watch th
 | Windows | [5-Nights-at-SOSE-Windows-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Windows-x86_64.zip) | Windows 10/11, x64 |
 | Linux | [5-Nights-at-SOSE-Linux-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Linux-x86_64.zip) | x86_64 Linux |
 
-## What's new in 0.1.3
+## What's new in 0.1.4
 
+- The debug overlay no longer turns on GPU frame timing on phones and updates twice as often as before, so it does not drag the frame rate down.
 - The `Window` and `Hall` hotspot buttons are back; the touch-control spacing no longer hides them.
 - The `LEFT`, `RIGHT` and `FLASHLIGHT` buttons sit close to the screen edges again.
 - The main menu checks GitHub for a newer release and shows an `Update available` button that opens the latest release page.
