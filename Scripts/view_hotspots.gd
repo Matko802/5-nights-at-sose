@@ -39,7 +39,7 @@ var _bottom_reserve: float = 0.0
 
 func _ready() -> void:
 	_player = get_node_or_null(player_path)
-	_bottom_reserve = 280.0 if DisplayServer.is_touchscreen_available() else 0.0
+	_bottom_reserve = 150.0 if DisplayServer.is_touchscreen_available() else 0.0
 	if _player != null:
 		_camera = _player.get_node_or_null("Head/Camera3D") as Camera3D
 	for hotspot in [_window_hotspot, _hall_hotspot]:

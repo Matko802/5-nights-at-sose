@@ -10,13 +10,14 @@ A FNAF-style night horror game set in a Slovak school. Sit at the desk, watch th
 | Windows | [5-Nights-at-SOSE-Windows-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Windows-x86_64.zip) | Windows 10/11, x64 |
 | Linux | [5-Nights-at-SOSE-Linux-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Linux-x86_64.zip) | x86_64 Linux |
 
-## What's new in 0.1.2
+## What's new in 0.1.3
 
-- The main menu now checks GitHub for a newer release and shows an `Update available` button that opens the latest release page.
-- `LEFT` and `RIGHT` are handled before the rest of the UI, so an invisible overlay or gesture area can no longer swallow the touch.
-- Sliding a finger from `LEFT` to `RIGHT` now switches the turn direction again.
-- Sliding onto `FLASHLIGHT` no longer turns it on. It only works while its own button is held.
-- The touch buttons and the in-game hotspots moved further from the screen edges and no longer overlap.
+- The `Window` and `Hall` hotspot buttons are back; the touch-control spacing no longer hides them.
+- The `LEFT`, `RIGHT` and `FLASHLIGHT` buttons sit close to the screen edges again.
+- The main menu checks GitHub for a newer release and shows an `Update available` button that opens the latest release page.
+- `LEFT` and `RIGHT` are handled before the rest of the UI, so an invisible overlay can no longer swallow the touch.
+- Sliding a finger from `LEFT` to `RIGHT` switches the turn direction.
+- Sliding onto `FLASHLIGHT` does not turn it on. It only works while its own button is held.
 - The mobile preset is lighter: shadows are off and the 3D render scale defaults to 80%.
 - The 3D render scale is no longer forced back to 100% on phones, so the lowest setting actually applies.
 - Periodic sky and view-culling updates were slowed down to remove the small stutters on phones.
