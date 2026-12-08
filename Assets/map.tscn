@@ -37,11 +37,11 @@ size = Vector3(12.217285, 0.2, 10)
 [sub_resource type="StandardMaterial3D" id="MatFloor"]
 albedo_color = Color(0.29, 0.3, 0.29, 1)
 albedo_texture = ExtResource("tex_floor")
-texture_filter = 0
 roughness = 0.9
 uv1_scale = Vector3(0.5, 0.5, 0.5)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_Ceiling"]
 size = Vector3(12, 0.2, 10)
@@ -49,11 +49,11 @@ size = Vector3(12, 0.2, 10)
 [sub_resource type="StandardMaterial3D" id="MatCeiling"]
 albedo_color = Color(0.95, 0.95, 0.93, 1)
 albedo_texture = ExtResource("tex_ceil")
-texture_filter = 0
 roughness = 0.95
 uv1_scale = Vector3(0.3, 0.3, 0.3)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_WallFront"]
 size = Vector3(12.6, 3.4, 0.3)
@@ -61,11 +61,11 @@ size = Vector3(12.6, 3.4, 0.3)
 [sub_resource type="StandardMaterial3D" id="MatWall"]
 albedo_color = Color(0.92, 0.98, 0.92, 1)
 albedo_texture = ExtResource("tex_wall")
-texture_filter = 0
 roughness = 0.85
 uv1_scale = Vector3(0.35, 0.35, 0.35)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_WallBack"]
 size = Vector3(12.6, 3.4, 0.3)
@@ -160,11 +160,11 @@ size = Vector3(11.95, 0.2, 3.05)
 [sub_resource type="StandardMaterial3D" id="MatHallFloor"]
 albedo_color = Color(0.2, 0.21, 0.22, 1)
 albedo_texture = ExtResource("tex_hall")
-texture_filter = 0
 roughness = 0.4
 uv1_scale = Vector3(0.45, 0.45, 0.45)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 0
 
 [sub_resource type="BoxMesh" id="BoxMesh_HallCeiling"]
 size = Vector3(12, 0.2, 3)
@@ -207,7 +207,7 @@ size = Vector3(0.02, 0.65000004, 2)
 
 [sub_resource type="StandardMaterial3D" id="MatGlass"]
 transparency = 1
-albedo_color = Color(0.88, 0.91, 0.94, 0.06)
+albedo_color = Color(0.07450981, 0.10980392, 0.14509805, 0.26666668)
 metallic_specular = 0.45
 roughness = 0.02
 
@@ -237,11 +237,11 @@ size = Vector3(80, 0.3, 90)
 
 [sub_resource type="StandardMaterial3D" id="MatGround"]
 albedo_texture = ExtResource("tex_ground")
-texture_filter = 0
 roughness = 0.92
 uv1_scale = Vector3(0.2, 0.2, 0.2)
 uv1_triplanar = true
 uv1_world_triplanar = true
+texture_filter = 0
 
 [sub_resource type="QuadMesh" id="QuadMesh_ForestBackdrop"]
 size = Vector2(90, 12)
