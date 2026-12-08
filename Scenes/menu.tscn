@@ -175,6 +175,15 @@ layout_mode = 2
 text = "Settings"
 alignment = 0
 
+[node name="Update" type="Button" parent="Root/Panel/Stack/MainButtons"]
+visible = false
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.55, 0.9, 0.45, 1)
+theme_override_colors/font_hover_color = Color(0.03, 0.031, 0.035, 1)
+text = "Update available"
+alignment = 0
+
 [node name="PauseButtons" type="VBoxContainer" parent="Root/Panel/Stack"]
 visible = false
 layout_mode = 2
@@ -387,6 +396,7 @@ bus = "Music"
 
 [connection signal="pressed" from="Root/Panel/Stack/MainButtons/Play" to="Root" method="_on_play_pressed"]
 [connection signal="pressed" from="Root/Panel/Stack/MainButtons/Settings" to="Root" method="_on_settings_pressed"]
+[connection signal="pressed" from="Root/Panel/Stack/MainButtons/Update" to="Root" method="_on_update_pressed"]
 [connection signal="pressed" from="Root/Panel/Stack/PauseButtons/Resume" to="Root" method="_on_resume_pressed"]
 [connection signal="pressed" from="Root/Panel/Stack/PauseButtons/Settings" to="Root" method="_on_settings_pressed"]
 [connection signal="pressed" from="Root/Panel/Stack/PauseButtons/MainMenu" to="Root" method="_on_main_menu_pressed"]

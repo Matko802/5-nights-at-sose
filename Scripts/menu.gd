@@ -44,6 +44,7 @@ var _onset: float = 0.0
 var _analysis_accum: float = 0.0
 var _last_back_ms: int = -1000
 var _custom_option_buttons: Dictionary = {}
+var _update_url: String = ""
 
 @onready var _title_a: Label = $Panel/Stack/TitleA
 @onready var _title_b: Label = $Panel/Stack/TitleB
@@ -60,6 +61,7 @@ var _custom_option_buttons: Dictionary = {}
 @onready var _debug_toggle: CheckButton = $Panel/Stack/Settings/List/Debug/Value
 @onready var _panel: Panel = $Panel
 @onready var _version: Label = $Panel/Version
+@onready var _update_button: Button = $Panel/Stack/MainButtons/Update
 @onready var _music: AudioStreamPlayer = $MenuMusic
 
 
@@ -83,6 +85,9 @@ func _ready() -> void:
 	_sync_settings()
 	QualitySettings.call_deferred("apply")
 	_version.text = "v%s" % str(ProjectSettings.get_setting("application/config/version", ""))
+	UpdateChecker.update_available.connect(_on_update_available)
+	if UpdateChecker.has_update():
+		_on_update_available(UpdateChecker.latest_version, UpdateChecker.latest_url)
 	_show_main()
 
 
@@ -134,6 +139,7 @@ func is_playing() -> bool:
 func _set_state(value: State) -> void:
 	state = value
 	_version.visible = value == State.MAIN
+	_update_button.visible = value == State.MAIN and not _update_url.is_empty()
 	state_changed.emit(int(value))
 
 
@@ -524,6 +530,17 @@ func _on_play_pressed() -> void:
 
 func _on_settings_pressed() -> void:
 	_show_settings()
+
+
+func _on_update_pressed() -> void:
+	if not _update_url.is_empty():
+		OS.shell_open(_update_url)
+
+
+func _on_update_available(version: String, url: String) -> void:
+	_update_url = url
+	_update_button.text = "Update available: v%s" % version
+	_update_button.visible = state == State.MAIN
 
 
 func _on_back_pressed() -> void:
