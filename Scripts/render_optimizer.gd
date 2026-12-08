@@ -32,7 +32,8 @@ const HALL_LAYER := 1 << 1
 ]
 @export_range(2, 64, 1) var min_batch_instances: int = 4
 @export_range(45.0, 179.0, 1.0) var view_cull_angle_degrees: float = 100.0
-@export_range(0.02, 0.5, 0.01) var view_cull_interval: float = 0.1
+@export_range(0.0, 45.0, 1.0) var view_cull_hysteresis_degrees: float = 12.0
+@export_range(0.05, 1.0, 0.01) var view_cull_interval: float = 0.2
 
 var _batch_index: int = 0
 var _view_cull: Array[Dictionary] = []
@@ -83,13 +84,20 @@ func _update_view_cull() -> void:
 	if camera == null:
 		return
 	var forward := -camera.global_transform.basis.z
-	var limit := cos(deg_to_rad(view_cull_angle_degrees))
 	for entry in _view_cull:
+		var node := entry["node"] as Node3D
+		if node == null:
+			continue
 		var offset: Vector3 = (entry["center"] as Vector3) - camera.global_position
 		var on_screen := true
 		if offset.length_squared() > 0.0001:
-			on_screen = forward.dot(offset.normalized()) >= limit
-		var node := entry["node"] as Node3D
+			var angle := deg_to_rad(view_cull_angle_degrees)
+			var hysteresis := deg_to_rad(view_cull_hysteresis_degrees)
+			if node.visible:
+				angle = minf(angle + hysteresis, deg_to_rad(179.0))
+			else:
+				angle = maxf(angle - hysteresis, 0.0)
+			on_screen = forward.dot(offset.normalized()) >= cos(angle)
 		if node.visible != on_screen:
 			node.visible = on_screen
 

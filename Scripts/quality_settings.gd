@@ -75,9 +75,9 @@ const OPTIONS := {
 const PRESETS := {
 	Preset.MOBILE: {
 		"ui_scale": 1.0,
-		"render_scale": 1.0,
+		"render_scale": 0.8,
 		"max_fps": 30,
-		"shadows": ShadowQuality.LOW,
+		"shadows": ShadowQuality.OFF,
 		"glow": false,
 		"fog": true,
 		"reflections": false,
@@ -255,7 +255,6 @@ func _sanitize() -> void:
 	values["aa_mode"] = clampi(int(values.get("aa_mode", AA_OFF)), AA_OFF, AA_TAA)
 	values["msaa"] = clampi(int(values.get("msaa", 0)), 0, MSAA_VALUES.size() - 1)
 	if is_mobile():
-		values["render_scale"] = 1.0
 		if int(values["aa_mode"]) < AA_FXAA or int(values["aa_mode"]) == AA_TAA:
 			values["aa_mode"] = AA_FXAA
 		if int(values["msaa"]) > 1:
@@ -372,7 +371,7 @@ func _apply_light_specular(node: Node, enabled: bool) -> void:
 func _apply_clock(scene: Node) -> void:
 	var clock := scene.get_node_or_null("NightClock")
 	if clock != null and "apply_interval" in clock:
-		clock.set("apply_interval", 0.25 if int(values["sky_detail"]) == 0 else 0.1)
+		clock.set("apply_interval", 0.75 if int(values["sky_detail"]) == 0 else 0.1)
 
 
 func default_ui_scale() -> float:

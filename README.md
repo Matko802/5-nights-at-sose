@@ -10,14 +10,15 @@ A FNAF-style night horror game set in a Slovak school. Sit at the desk, watch th
 | Windows | [5-Nights-at-SOSE-Windows-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Windows-x86_64.zip) | Windows 10/11, x64 |
 | Linux | [5-Nights-at-SOSE-Linux-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Linux-x86_64.zip) | x86_64 Linux |
 
-## What's new in 0.1.0
+## What's new in 0.1.1
 
-- The touch controls now have a much larger hit area, so taps on the screen edges register reliably.
-- Sliding a finger from `LEFT` to `RIGHT` (or to `FLASHLIGHT`) switches the held action immediately instead of sticking to the button where the touch started.
-- The in-game `Back` button is anchored at the bottom centre as a normal 2D UI element again.
-- Jumpscares now vibrate the device.
-- The jumpscare freezes on its final frame and the `You Lost` text is drawn directly over it. The dark backdrop and the boxed panel are gone from the loss screen.
-- Refined the flashlight viewmodel scale and brightness, and cleaned up the desk model.
+- The in-game touch buttons are now real GUI controls that sit above the rest of the UI, so `LEFT` registers every press.
+- `LEFT` and `RIGHT` are larger and sit further away from the screen edges.
+- Sliding no longer switches the flashlight. It stays on only while its own button is held.
+- The mobile preset is lighter: shadows are off and the 3D render scale defaults to 80%.
+- The 3D render scale is no longer forced back to 100% on phones, so the lowest setting actually applies.
+- Periodic sky and view-culling updates were slowed down to remove the small stutters on phones.
+- Physics ticks run at 30 Hz because the game does not use physics bodies.
 
 ## Controls
 
