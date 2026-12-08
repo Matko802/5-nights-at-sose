@@ -184,7 +184,7 @@ func _make_batch(group: Node, bucket: Dictionary) -> void:
 	var material: Material = bucket["material"]
 	var batch := MultiMeshInstance3D.new()
 	batch.name = "StaticBatch%d" % _batch_index
-	batch.cast_shadow = int(bucket["cast_shadow"])
+	batch.cast_shadow = bucket["cast_shadow"] as GeometryInstance3D.ShadowCastingSetting
 	batch.layers = int(bucket["layers"])
 	if material != null:
 		batch.material_override = material
