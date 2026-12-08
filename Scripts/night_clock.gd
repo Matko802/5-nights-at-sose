@@ -20,6 +20,7 @@ const HORIZON_GLOW_DAWN := 0.02
 
 @export var seconds_per_game_minute: float = 2.0
 @export var apply_interval: float = 0.1
+@export_range(0.0, 30.0, 0.5) var sky_update_interval: float = 0.0
 @export var world_environment_path: NodePath = ^"../WorldEnvironment"
 @export var moonlight_path: NodePath = ^"../SchoolMap/Lights/Moonlight"
 @export var digital_clock_path: NodePath = ^"../SchoolMap/Props/Decor/DigitalClock"
@@ -33,6 +34,7 @@ var _moonlight: DirectionalLight3D = null
 var _clock_screen_material: ShaderMaterial = null
 var _last_hour: int = -1
 var _apply_accum: float = 0.0
+var _sky_accum: float = 0.0
 var _hours_per_second: float = 0.0
 
 var _base_ambient_energy: float = 0.09
@@ -48,7 +50,7 @@ func _ready() -> void:
 		_base_ambient_energy = _environment.ambient_light_energy
 		_base_fog_color = _environment.fog_light_color
 		_base_fog_energy = _environment.fog_light_energy
-	_apply()
+	_apply(true)
 	set_process(false)
 
 
@@ -57,13 +59,14 @@ func _process(delta: float) -> void:
 		return
 	time_hours = minf(time_hours + delta * _hours_per_second, END_HOUR)
 	_apply_accum += delta
+	_sky_accum += delta
 	if _apply_accum >= apply_interval:
 		_apply_accum = 0.0
 		_apply()
 	if time_hours >= END_HOUR - 0.0001:
 		running = false
 		set_process(false)
-		_apply()
+		_apply(true)
 		night_finished.emit()
 
 
@@ -76,9 +79,10 @@ func start_night() -> void:
 	time_hours = START_HOUR
 	_last_hour = -1
 	_apply_accum = 0.0
+	_sky_accum = 0.0
 	running = true
 	set_process(true)
-	_apply()
+	_apply(true)
 	night_started.emit()
 
 
@@ -88,14 +92,15 @@ func reset_night() -> void:
 	time_hours = START_HOUR
 	_last_hour = -1
 	_apply_accum = 0.0
-	_apply()
+	_sky_accum = 0.0
+	_apply(true)
 	night_started.emit()
 
 
 func set_time(hours: float) -> void:
 	time_hours = clampf(hours, START_HOUR, END_HOUR)
 	_apply_accum = 0.0
-	_apply()
+	_apply(true)
 
 
 func _resolve_nodes() -> void:
@@ -113,17 +118,20 @@ func _resolve_nodes() -> void:
 			_clock_screen_material = screen.material_override as ShaderMaterial
 
 
-func _apply() -> void:
+func _apply(force_sky: bool = false) -> void:
 	var t := clampf(time_hours, START_HOUR, END_HOUR)
 	var dawn := smoothstep(DAWN_START_HOUR, END_HOUR, t)
 	var moon_direction := _moon_direction(t)
 	var elapsed := t - START_HOUR
 
-	if _sky_material != null:
-		_sky_material.set_shader_parameter("sky_rotation", deg_to_rad(SKY_DEGREES_PER_HOUR * elapsed))
-		_sky_material.set_shader_parameter("moon_direction", moon_direction)
-		_sky_material.set_shader_parameter("dawn_strength", dawn * DAWN_MAX_STRENGTH)
-		_sky_material.set_shader_parameter("horizon_glow", lerpf(HORIZON_GLOW, HORIZON_GLOW_DAWN, dawn))
+	var apply_sky := force_sky or sky_update_interval <= 0.0 or _sky_accum >= sky_update_interval
+	if apply_sky:
+		_sky_accum = 0.0
+		if _sky_material != null:
+			_sky_material.set_shader_parameter("sky_rotation", deg_to_rad(SKY_DEGREES_PER_HOUR * elapsed))
+			_sky_material.set_shader_parameter("moon_direction", moon_direction)
+			_sky_material.set_shader_parameter("dawn_strength", dawn * DAWN_MAX_STRENGTH)
+			_sky_material.set_shader_parameter("horizon_glow", lerpf(HORIZON_GLOW, HORIZON_GLOW_DAWN, dawn))
 
 	if _environment != null:
 		_environment.ambient_light_energy = lerpf(_base_ambient_energy, _base_ambient_energy * 1.35, dawn)

@@ -85,20 +85,20 @@ func _layout_buttons() -> void:
 
 
 func _edge_insets(viewport_size: Vector2, window_size: Vector2, safe: Rect2, cutouts: Array) -> Vector4:
-	var scale := viewport_size / window_size
+	var viewport_scale := viewport_size / window_size
 	var left := 0.0
 	var top := 0.0
 	var right := 0.0
 	var bottom := 0.0
 	if safe.size.x > 0.0 and safe.size.y > 0.0:
-		var scaled_safe := Rect2(safe.position * scale, safe.size * scale)
+		var scaled_safe := Rect2(safe.position * viewport_scale, safe.size * viewport_scale)
 		left = clampf(scaled_safe.position.x, 0.0, viewport_size.x)
 		top = clampf(scaled_safe.position.y, 0.0, viewport_size.y)
 		right = clampf(viewport_size.x - scaled_safe.end.x, 0.0, viewport_size.x)
 		bottom = clampf(viewport_size.y - scaled_safe.end.y, 0.0, viewport_size.y)
 	for cutout in cutouts:
 		var rect: Rect2 = cutout
-		var scaled := Rect2(rect.position * scale, rect.size * scale)
+		var scaled := Rect2(rect.position * viewport_scale, rect.size * viewport_scale)
 		if scaled.position.x <= 1.0:
 			left = maxf(left, scaled.end.x)
 		elif scaled.end.x >= viewport_size.x - 1.0:

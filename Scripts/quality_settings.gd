@@ -21,7 +21,11 @@ const CUSTOM_KEYS := [
 	"fog",
 	"reflections",
 	"sky_detail",
+	"texture_scale",
+	"normal_maps",
 	"debanding",
+	"vignette",
+	"menu_effect",
 ]
 
 const OPTIONS := {
@@ -65,8 +69,28 @@ const OPTIONS := {
 		"names": ["Low", "High"],
 		"values": [0, 1],
 	},
+	"texture_scale": {
+		"label": "Texture Quality",
+		"names": ["25%", "50%", "75%", "100%"],
+		"values": [0.25, 0.5, 0.75, 1.0],
+	},
+	"normal_maps": {
+		"label": "Normal Maps",
+		"names": ["Off", "On"],
+		"values": [false, true],
+	},
 	"debanding": {
 		"label": "Debanding",
+		"names": ["Off", "On"],
+		"values": [false, true],
+	},
+	"vignette": {
+		"label": "Vignette",
+		"names": ["Off", "On"],
+		"values": [false, true],
+	},
+	"menu_effect": {
+		"label": "Menu Effect",
 		"names": ["Off", "On"],
 		"values": [false, true],
 	},
@@ -75,15 +99,19 @@ const OPTIONS := {
 const PRESETS := {
 	Preset.MOBILE: {
 		"ui_scale": 1.0,
-		"render_scale": 0.8,
+		"render_scale": 0.6,
 		"max_fps": 30,
 		"shadows": ShadowQuality.OFF,
 		"glow": false,
 		"fog": true,
 		"reflections": false,
 		"sky_detail": 0,
+		"texture_scale": 0.5,
+		"normal_maps": false,
 		"debanding": false,
-		"aa_mode": AA_FXAA,
+		"vignette": true,
+		"menu_effect": true,
+		"aa_mode": AA_OFF,
 		"msaa": 1,
 	},
 	Preset.LAPTOP: {
@@ -95,7 +123,11 @@ const PRESETS := {
 		"fog": true,
 		"reflections": false,
 		"sky_detail": 1,
+		"texture_scale": 1.0,
+		"normal_maps": true,
 		"debanding": true,
+		"vignette": true,
+		"menu_effect": true,
 		"aa_mode": AA_FXAA,
 		"msaa": 1,
 	},
@@ -108,7 +140,11 @@ const PRESETS := {
 		"fog": true,
 		"reflections": true,
 		"sky_detail": 1,
+		"texture_scale": 1.0,
+		"normal_maps": true,
 		"debanding": true,
+		"vignette": true,
+		"menu_effect": true,
 		"aa_mode": AA_MSAA,
 		"msaa": 1,
 	},
@@ -121,6 +157,19 @@ var values: Dictionary = {}
 func _ready() -> void:
 	reset_to_default()
 	_apply_ui_scale()
+	var window_size := DisplayServer.window_get_size()
+	var screen_size := DisplayServer.screen_get_size()
+	print(
+		"5 Nights | gpu=%s | window=%s | screen=%s | dpi=%d | scale=%.2f | mobile=%s"
+		% [
+			RenderingServer.get_video_adapter_name(),
+			str(window_size),
+			str(screen_size),
+			DisplayServer.screen_get_dpi(),
+			DisplayServer.screen_get_scale(),
+			str(is_mobile()),
+		]
+	)
 
 
 func is_mobile() -> bool:
@@ -210,6 +259,7 @@ func apply() -> void:
 	_apply_environment(scene)
 	_apply_lights(scene)
 	_apply_clock(scene)
+	_apply_effects(scene)
 
 
 func load_from_config(config: ConfigFile) -> void:
@@ -251,14 +301,14 @@ func _sanitize() -> void:
 	values["fog"] = bool(values.get("fog", true))
 	values["reflections"] = bool(values.get("reflections", true))
 	values["sky_detail"] = clampi(int(values.get("sky_detail", 1)), 0, 1)
+	values["texture_scale"] = _closest_option(
+		"texture_scale", float(values.get("texture_scale", 1.0)))
+	values["normal_maps"] = bool(values.get("normal_maps", true))
 	values["debanding"] = bool(values.get("debanding", true))
+	values["vignette"] = bool(values.get("vignette", true))
+	values["menu_effect"] = bool(values.get("menu_effect", true))
 	values["aa_mode"] = clampi(int(values.get("aa_mode", AA_OFF)), AA_OFF, AA_TAA)
 	values["msaa"] = clampi(int(values.get("msaa", 0)), 0, MSAA_VALUES.size() - 1)
-	if is_mobile():
-		if int(values["aa_mode"]) == AA_TAA:
-			values["aa_mode"] = AA_OFF
-		if int(values["msaa"]) > 1:
-			values["msaa"] = 1
 
 
 func _closest_option(key: String, value: float) -> float:
@@ -370,8 +420,23 @@ func _apply_light_specular(node: Node, enabled: bool) -> void:
 
 func _apply_clock(scene: Node) -> void:
 	var clock := scene.get_node_or_null("NightClock")
-	if clock != null and "apply_interval" in clock:
+	if clock == null:
+		return
+	if "apply_interval" in clock:
 		clock.set("apply_interval", 0.75 if int(values["sky_detail"]) == 0 else 0.1)
+	if "sky_update_interval" in clock:
+		clock.set("sky_update_interval", 6.0 if int(values["sky_detail"]) == 0 else 0.1)
+
+
+func _apply_effects(scene: Node) -> void:
+	var vignette := scene.get_node_or_null("UI/Vignette")
+	if vignette is CanvasItem:
+		(vignette as CanvasItem).visible = bool(values["vignette"])
+	var menu := scene.get_node_or_null("Menu/Root")
+	if menu == null:
+		menu = scene.get_node_or_null("Menu")
+	if menu != null and menu.has_method("set_menu_effect"):
+		menu.call("set_menu_effect", bool(values["menu_effect"]))
 
 
 func default_ui_scale() -> float:

@@ -30,10 +30,14 @@ const HALL_LAYER := 1 << 1
 	NodePath("SchoolMap/Exterior"),
 	NodePath("SchoolMap/Architecture/Hallway"),
 ]
+@export var fixture_batch_groups: Array[NodePath] = [
+	NodePath("SchoolMap/Props/Fixtures"),
+]
 @export_range(2, 64, 1) var min_batch_instances: int = 4
 @export_range(45.0, 179.0, 1.0) var view_cull_angle_degrees: float = 100.0
 @export_range(0.0, 45.0, 1.0) var view_cull_hysteresis_degrees: float = 12.0
 @export_range(0.05, 1.0, 0.01) var view_cull_interval: float = 0.2
+@export_range(512, 4096, 256) var texture_min_size: int = 2048
 
 var _batch_index: int = 0
 var _view_cull: Array[Dictionary] = []
@@ -42,7 +46,13 @@ var _view_cull_clock: float = 0.0
 
 func _ready() -> void:
 	set_process(false)
+	if QualitySettings.has_signal("changed"):
+		QualitySettings.changed.connect(_on_quality_changed)
 	call_deferred("_optimize")
+
+
+func _on_quality_changed() -> void:
+	_apply_material_settings()
 
 
 func _optimize() -> void:
@@ -56,6 +66,11 @@ func _optimize() -> void:
 		var group := get_node_or_null(path)
 		if group != null:
 			_batch_group(group)
+	for path in fixture_batch_groups:
+		var fixtures := get_node_or_null(path)
+		if fixtures != null:
+			_batch_multi_surface(fixtures)
+	_apply_material_settings()
 	_aim_moonlight()
 	set_process(not _view_cull.is_empty())
 
@@ -217,3 +232,137 @@ func _make_batch(group: Node, bucket: Dictionary) -> void:
 		multimesh.custom_aabb = merged
 	batch.multimesh = multimesh
 	_batch_index += 1
+
+
+func _batch_multi_surface(group: Node) -> void:
+	var buckets := {}
+	for entry in group.find_children("*", "MeshInstance3D", true, false):
+		var instance := entry as MeshInstance3D
+		if instance == null or instance.mesh == null:
+			continue
+		if not instance.is_visible_in_tree():
+			continue
+		if instance.material_override != null:
+			continue
+		if _has_surface_override(instance):
+			continue
+		var key := "%d|%d|%d" % [
+			instance.mesh.get_instance_id(),
+			instance.cast_shadow,
+			instance.layers,
+		]
+		if not buckets.has(key):
+			buckets[key] = {
+				"mesh": instance.mesh,
+				"cast_shadow": instance.cast_shadow,
+				"layers": instance.layers,
+				"instances": [],
+			}
+		buckets[key]["instances"].append(instance)
+	for bucket in buckets.values():
+		_make_multi_surface_batch(group, bucket)
+
+
+func _has_surface_override(instance: MeshInstance3D) -> bool:
+	for index in instance.mesh.get_surface_count():
+		if instance.get_surface_override_material(index) != null:
+			return true
+	return false
+
+
+func _make_multi_surface_batch(group: Node, bucket: Dictionary) -> void:
+	var instances: Array = bucket["instances"]
+	if instances.is_empty():
+		return
+	var mesh: Mesh = bucket["mesh"]
+	var batch := MultiMeshInstance3D.new()
+	batch.name = "StaticBatch%d" % _batch_index
+	batch.cast_shadow = bucket["cast_shadow"] as GeometryInstance3D.ShadowCastingSetting
+	batch.layers = int(bucket["layers"])
+	group.add_child(batch)
+	batch.global_transform = Transform3D.IDENTITY
+	var multimesh := MultiMesh.new()
+	multimesh.transform_format = MultiMesh.TRANSFORM_3D
+	multimesh.mesh = mesh
+	multimesh.instance_count = instances.size()
+	var merged := AABB()
+	var has_bounds := false
+	for index in instances.size():
+		var instance: MeshInstance3D = instances[index]
+		var instance_transform := instance.global_transform
+		multimesh.set_instance_transform(index, instance_transform)
+		var instance_bounds := instance_transform * mesh.get_aabb()
+		merged = instance_bounds if not has_bounds else merged.merge(instance_bounds)
+		has_bounds = true
+		instance.visible = false
+		instance.queue_free()
+	if has_bounds:
+		multimesh.custom_aabb = merged
+	batch.multimesh = multimesh
+	_batch_index += 1
+
+
+func _apply_material_settings() -> void:
+	var scene := get_tree().current_scene
+	if scene == null:
+		scene = get_parent()
+	if scene == null:
+		return
+	var texture_scale := float(QualitySettings.values.get("texture_scale", 1.0))
+	var normal_maps := bool(QualitySettings.values.get("normal_maps", true))
+	var materials := {}
+	var textures := {}
+	for entry in scene.find_children("*", "GeometryInstance3D", true, false):
+		if entry is MeshInstance3D:
+			var instance := entry as MeshInstance3D
+			if instance.mesh == null:
+				continue
+			if instance.material_override != null:
+				materials[instance.material_override.get_instance_id()] = instance.material_override
+			for index in instance.mesh.get_surface_count():
+				var override := instance.get_surface_override_material(index)
+				if override != null:
+					materials[override.get_instance_id()] = override
+				var material := instance.mesh.surface_get_material(index)
+				if material != null:
+					materials[material.get_instance_id()] = material
+		elif entry is MultiMeshInstance3D:
+			var multi := entry as MultiMeshInstance3D
+			if multi.multimesh == null or multi.multimesh.mesh == null:
+				continue
+			if multi.material_override != null:
+				materials[multi.material_override.get_instance_id()] = multi.material_override
+			for index in multi.multimesh.mesh.get_surface_count():
+				var material := multi.multimesh.mesh.surface_get_material(index)
+				if material != null:
+					materials[material.get_instance_id()] = material
+	for material in materials.values():
+		if not (material is BaseMaterial3D):
+			continue
+		var base := material as BaseMaterial3D
+		if not base.has_meta("original_normal_enabled"):
+			base.set_meta("original_normal_enabled", base.normal_enabled)
+		base.normal_enabled = bool(base.get_meta("original_normal_enabled")) and normal_maps
+		for texture in [
+			base.albedo_texture,
+			base.normal_texture,
+			base.roughness_texture,
+			base.metallic_texture,
+			base.emission_texture,
+		]:
+			if texture != null and texture.resource_path != "":
+				textures[texture.get_instance_id()] = texture
+	for texture in textures.values():
+		var rid: RID = texture.get_rid()
+		var width: int = texture.get_width()
+		var height: int = texture.get_height()
+		if texture_scale >= 1.0:
+			RenderingServer.texture_set_size_override(rid, width, height)
+			continue
+		if width < texture_min_size or height < texture_min_size:
+			continue
+		RenderingServer.texture_set_size_override(
+			rid,
+			maxi(1, int(float(width) * texture_scale)),
+			maxi(1, int(float(height) * texture_scale))
+		)

@@ -63,6 +63,8 @@ var _update_url: String = ""
 @onready var _version: Label = $Panel/Version
 @onready var _update_button: Button = $Panel/Stack/MainButtons/Update
 @onready var _music: AudioStreamPlayer = $MenuMusic
+@onready var _back_buffer: BackBufferCopy = $BackBuffer
+@onready var _red_overlay: ColorRect = $RedOverlay
 
 
 func _ready() -> void:
@@ -73,7 +75,6 @@ func _ready() -> void:
 	if _player != null:
 		_player_camera = _player.get_node_or_null("Head/Camera3D") as Camera3D
 	_build_custom_rows()
-	_configure_platform()
 	_debug_toggle.toggled.connect(_on_debug_toggled)
 	_ensure_buses()
 	_route_audio(get_tree().root)
@@ -167,13 +168,11 @@ func _build_custom_rows() -> void:
 		_custom_option_buttons[key] = value
 
 
-func _configure_platform() -> void:
-	var mobile := QualitySettings.is_mobile()
-	_display_value.get_parent().visible = not mobile
-	if not mobile:
-		return
-	_aa_value.set_item_disabled(QualitySettings.AA_TAA, true)
-	_samples_value.set_item_disabled(2, true)
+func set_menu_effect(enabled: bool) -> void:
+	if _back_buffer != null:
+		_back_buffer.visible = enabled
+	if _red_overlay != null:
+		_red_overlay.visible = enabled
 
 
 func _keep_audio_playing(node: Node) -> void:

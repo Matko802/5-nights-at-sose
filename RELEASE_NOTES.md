@@ -1,14 +1,10 @@
-# v0.1.5
+# v0.1.6
 
-Mobile settings, notch-safe buttons, and monster sound timing.
+Mobile performance and a fully open settings menu.
 
-- Phones can now pick any render scale from 30% to 100%; the smaller options are no longer greyed out.
-- Anti-aliasing can be turned off on phones, which helps low-end devices keep a steady frame rate.
-- The `LEFT`, `RIGHT`, `FLASHLIGHT` and `Pause` buttons move clear of notches, camera cutouts and system bars, and stay close to the edges when there is no cutout.
-- Watok and Stefos now play their sound when they disappear, not the instant the flashlight hits them.
-- The debug overlay no longer turns on GPU frame timing on phones and updates twice as often as before, so it does not drag the frame rate down.
-- The `Window` and `Hall` hotspot buttons are back; the touch-control spacing no longer hides them.
-- The main menu checks GitHub for a newer release and shows an `Update available` button that opens the latest release page.
-- Sliding a finger from `LEFT` to `RIGHT` switches the turn direction.
-- Sliding onto `FLASHLIGHT` does not turn it on. It only works while its own button is held.
-- The mobile preset keeps shadows off and the 3D render scale at 80% by default.
+- Added Texture Quality (25%, 50%, 75%, 100%), Normal Maps, Vignette and Menu Effect settings. Every option stays available on phones, so you can tune the game to your device instead of having features hidden from you.
+- The mobile preset now starts at 60% render scale, anti-aliasing off, 50% textures and normal maps off. Raise any of them on a stronger phone.
+- Sky updates are throttled separately from the clock, so the procedural sky no longer rebuilds its lighting map several times per second.
+- Ceiling light fixtures are batched into a handful of draw calls instead of 88.
+- TAA, MSAA, 60 FPS and Unlimited are no longer locked or removed on mobile.
+- Fixed a script warning caused by a variable in the touch controls.
