@@ -45,6 +45,18 @@ func _unhandled_input(event: InputEvent) -> void:
 			_set_active(not visible)
 
 
+func toggle() -> void:
+	_set_active(not visible)
+
+
+func set_active(on: bool) -> void:
+	_set_active(on)
+
+
+func is_active() -> bool:
+	return visible
+
+
 func _set_active(on: bool) -> void:
 	visible = on
 	set_process(on)

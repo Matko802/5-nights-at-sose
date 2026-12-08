@@ -18,6 +18,7 @@ const ANALYSIS_INTERVAL := 1.0 / 30.0
 @export var player_path: NodePath = ^"../../Player"
 @export var menu_camera_path: NodePath = ^"../../MenuCamera"
 @export var night_clock_path: NodePath = ^"../../NightClock"
+@export var debug_menu_path: NodePath = ^"../../DebugMenu"
 @export_range(0.0, 12.0, 0.1) var music_fov_zoom: float = 6.0
 @export_range(0.0, 0.2, 0.001) var music_ui_zoom: float = 0.07
 
@@ -27,6 +28,7 @@ var _player: Node = null
 var _player_camera: Camera3D = null
 var _menu_camera: Camera3D = null
 var _night_clock: Node = null
+var _debug_menu: Node = null
 
 var _return_state: State = State.MAIN
 var _fullscreen: bool = false
@@ -55,6 +57,7 @@ var _custom_option_buttons: Dictionary = {}
 @onready var _aa_value: OptionButton = $Panel/Stack/Settings/List/Aa/Value
 @onready var _aa_options: MarginContainer = $Panel/Stack/Settings/List/AaOptions
 @onready var _samples_value: OptionButton = $Panel/Stack/Settings/List/AaOptions/Samples/Value
+@onready var _debug_toggle: CheckButton = $Panel/Stack/Settings/List/Debug/Value
 @onready var _panel: Panel = $Panel
 @onready var _music: AudioStreamPlayer = $MenuMusic
 
@@ -63,10 +66,12 @@ func _ready() -> void:
 	_player = get_node_or_null(player_path)
 	_menu_camera = get_node_or_null(menu_camera_path) as Camera3D
 	_night_clock = get_node_or_null(night_clock_path)
+	_debug_menu = get_node_or_null(debug_menu_path)
 	if _player != null:
 		_player_camera = _player.get_node_or_null("Head/Camera3D") as Camera3D
 	_build_custom_rows()
 	_configure_platform()
+	_debug_toggle.toggled.connect(_on_debug_toggled)
 	_ensure_buses()
 	_route_audio(get_tree().root)
 	_keep_audio_playing(get_tree().root)
@@ -420,9 +425,16 @@ func _sync_settings() -> void:
 	_samples_value.select(samples)
 	_aa_options.visible = aa_mode == QualitySettings.AA_MSAA
 	_custom_rows.visible = true
+	if _debug_menu != null and _debug_menu.has_method("is_active"):
+		_debug_toggle.set_pressed_no_signal(bool(_debug_menu.call("is_active")))
 	for key in _custom_option_buttons.keys():
 		var value: OptionButton = _custom_option_buttons[key]
 		value.select(QualitySettings.option_index(key))
+
+
+func _on_debug_toggled(pressed: bool) -> void:
+	if _debug_menu != null and _debug_menu.has_method("set_active"):
+		_debug_menu.call("set_active", pressed)
 
 
 func _apply_window_mode() -> void:
