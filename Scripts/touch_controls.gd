@@ -34,6 +34,7 @@ func _ready() -> void:
 	_flashlight_zone.button_up.connect(_on_flashlight_up)
 	_pause.pressed.connect(_on_pause)
 	_active = DisplayServer.is_touchscreen_available()
+	_pause.visible = QualitySettings.is_mobile()
 	visible = false
 	if _menu != null and _menu.has_signal("state_changed"):
 		_menu.connect("state_changed", _on_menu_state_changed)
@@ -49,9 +50,10 @@ func _refresh_state() -> void:
 	var playing := true
 	if _menu != null and _menu.has_method("is_playing"):
 		playing = bool(_menu.call("is_playing"))
-	if visible != playing:
-		visible = playing
-		if not playing:
+	var shown := playing and _active
+	if visible != shown:
+		visible = shown
+		if not shown:
 			_clear()
 	set_process(_active and playing)
 
