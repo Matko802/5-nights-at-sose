@@ -13,6 +13,7 @@ const AA_TAA := 4
 
 const MSAA_VALUES := [Viewport.MSAA_2X, Viewport.MSAA_4X, Viewport.MSAA_8X]
 const CUSTOM_KEYS := [
+	"ui_scale",
 	"render_scale",
 	"max_fps",
 	"shadows",
@@ -24,6 +25,11 @@ const CUSTOM_KEYS := [
 ]
 
 const OPTIONS := {
+	"ui_scale": {
+		"label": "UI Scale",
+		"names": ["80%", "90%", "100%", "110%", "125%", "150%", "175%", "200%"],
+		"values": [0.8, 0.9, 1.0, 1.1, 1.25, 1.5, 1.75, 2.0],
+	},
 	"render_scale": {
 		"label": "Render Scale",
 		"names": ["50%", "60%", "70%", "80%", "90%", "100%"],
@@ -68,7 +74,8 @@ const OPTIONS := {
 
 const PRESETS := {
 	Preset.MOBILE: {
-		"render_scale": 0.7,
+		"ui_scale": 1.0,
+		"render_scale": 1.0,
 		"max_fps": 30,
 		"shadows": ShadowQuality.LOW,
 		"glow": false,
@@ -76,10 +83,11 @@ const PRESETS := {
 		"reflections": false,
 		"sky_detail": 0,
 		"debanding": false,
-		"aa_mode": AA_OFF,
+		"aa_mode": AA_FXAA,
 		"msaa": 1,
 	},
 	Preset.LAPTOP: {
+		"ui_scale": 1.0,
 		"render_scale": 0.85,
 		"max_fps": 60,
 		"shadows": ShadowQuality.MEDIUM,
@@ -92,6 +100,7 @@ const PRESETS := {
 		"msaa": 1,
 	},
 	Preset.PC: {
+		"ui_scale": 1.0,
 		"render_scale": 1.0,
 		"max_fps": 0,
 		"shadows": ShadowQuality.HIGH,
@@ -111,6 +120,7 @@ var values: Dictionary = {}
 
 func _ready() -> void:
 	reset_to_default()
+	_apply_ui_scale()
 
 
 func is_mobile() -> bool:
@@ -124,13 +134,16 @@ func default_preset() -> int:
 func reset_to_default() -> void:
 	preset = default_preset()
 	values = PRESETS[preset].duplicate(true)
+	values["ui_scale"] = default_ui_scale()
 	_sanitize()
 
 
 func select_preset(index: int) -> void:
 	preset = clampi(index, Preset.MOBILE, Preset.CUSTOM)
+	var keep_ui_scale := float(values.get("ui_scale", default_ui_scale()))
 	if preset != Preset.CUSTOM:
 		values = PRESETS[preset].duplicate(true)
+	values["ui_scale"] = keep_ui_scale
 	_sanitize()
 	apply()
 	changed.emit()
@@ -186,6 +199,7 @@ func apply() -> void:
 		if "positional_shadow_atlas_16_bits" in viewport:
 			viewport.positional_shadow_atlas_16_bits = int(values["shadows"]) <= ShadowQuality.MEDIUM
 	Engine.max_fps = int(values["max_fps"])
+	_apply_ui_scale()
 	_apply_shadow_atlas()
 	var tree := get_tree()
 	if tree == null:
@@ -203,6 +217,7 @@ func load_from_config(config: ConfigFile) -> void:
 		preset = clampi(int(config.get_value("quality", "preset", default_preset())), Preset.MOBILE, Preset.CUSTOM)
 		var base_preset: int = preset if preset != Preset.CUSTOM else Preset.PC
 		values = PRESETS[base_preset].duplicate(true)
+		values["ui_scale"] = default_ui_scale()
 		for key in values.keys():
 			if config.has_section_key("quality", str(key)):
 				values[key] = config.get_value("quality", key)
@@ -227,6 +242,8 @@ func save_to_config(config: ConfigFile) -> void:
 func _sanitize() -> void:
 	if values.is_empty():
 		values = PRESETS[Preset.PC].duplicate(true)
+	values["ui_scale"] = _closest_option(
+		"ui_scale", float(values.get("ui_scale", default_ui_scale())))
 	values["render_scale"] = _closest_option("render_scale", float(values.get("render_scale", 0.7)))
 	values["max_fps"] = int(_closest_option("max_fps", float(values.get("max_fps", 60))))
 	values["shadows"] = clampi(int(values.get("shadows", ShadowQuality.HIGH)), ShadowQuality.OFF, ShadowQuality.HIGH)
@@ -238,9 +255,9 @@ func _sanitize() -> void:
 	values["aa_mode"] = clampi(int(values.get("aa_mode", AA_OFF)), AA_OFF, AA_TAA)
 	values["msaa"] = clampi(int(values.get("msaa", 0)), 0, MSAA_VALUES.size() - 1)
 	if is_mobile():
-		values["reflections"] = false
-		if int(values["aa_mode"]) == AA_TAA:
-			values["aa_mode"] = AA_OFF
+		values["render_scale"] = 1.0
+		if int(values["aa_mode"]) < AA_FXAA or int(values["aa_mode"]) == AA_TAA:
+			values["aa_mode"] = AA_FXAA
 		if int(values["msaa"]) > 1:
 			values["msaa"] = 1
 
@@ -288,7 +305,7 @@ func _apply_environment(scene: Node) -> void:
 	var environment := world.environment
 	environment.glow_enabled = bool(values["glow"])
 	environment.fog_enabled = bool(values["fog"])
-	var reflections: bool = bool(values["reflections"]) and not is_mobile()
+	var reflections: bool = bool(values["reflections"])
 	environment.ssr_enabled = reflections
 	environment.reflected_light_source = (
 		Environment.REFLECTION_SOURCE_SKY
@@ -339,7 +356,7 @@ func _apply_lights(scene: Node) -> void:
 		var beam := flashlight.get_beam() as SpotLight3D
 		if beam != null:
 			beam.shadow_enabled = quality >= ShadowQuality.MEDIUM
-	_apply_light_specular(scene, bool(values["reflections"]) and not is_mobile())
+	_apply_light_specular(scene, bool(values["reflections"]))
 
 
 func _apply_light_specular(node: Node, enabled: bool) -> void:
@@ -356,3 +373,21 @@ func _apply_clock(scene: Node) -> void:
 	var clock := scene.get_node_or_null("NightClock")
 	if clock != null and "apply_interval" in clock:
 		clock.set("apply_interval", 0.25 if int(values["sky_detail"]) == 0 else 0.1)
+
+
+func default_ui_scale() -> float:
+	if not is_mobile():
+		return 1.0
+	var dpi := DisplayServer.screen_get_dpi()
+	if dpi <= 0:
+		dpi = int(roundf(DisplayServer.screen_get_scale() * 160.0))
+	if dpi <= 0:
+		return 1.0
+	return _closest_option("ui_scale", clampf(float(dpi) / 250.0, 1.0, 2.0))
+
+
+func _apply_ui_scale() -> void:
+	var window := get_window()
+	if window == null:
+		return
+	window.content_scale_factor = clampf(float(values.get("ui_scale", 1.0)), 0.5, 3.0)
