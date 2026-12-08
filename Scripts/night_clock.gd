@@ -49,6 +49,7 @@ func _ready() -> void:
 		_base_fog_color = _environment.fog_light_color
 		_base_fog_energy = _environment.fog_light_energy
 	_apply()
+	set_process(false)
 
 
 func _process(delta: float) -> void:
@@ -61,6 +62,7 @@ func _process(delta: float) -> void:
 		_apply()
 	if time_hours >= END_HOUR - 0.0001:
 		running = false
+		set_process(false)
 		_apply()
 		night_finished.emit()
 
@@ -75,12 +77,14 @@ func start_night() -> void:
 	_last_hour = -1
 	_apply_accum = 0.0
 	running = true
+	set_process(true)
 	_apply()
 	night_started.emit()
 
 
 func reset_night() -> void:
 	running = false
+	set_process(false)
 	time_hours = START_HOUR
 	_last_hour = -1
 	_apply_accum = 0.0
