@@ -54,7 +54,9 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if _jumpscaring:
 		return
-	if not _resolved and not _waiting:
+	if _waiting:
+		_update_wait_visual()
+	elif not _resolved:
 		_update_flash()
 	if _resolved or _advancing or _waiting:
 		return
@@ -150,6 +152,12 @@ func _hide_visual() -> void:
 	modulate.a = 0.0
 
 
+func _update_wait_visual() -> void:
+	var flashlight := _get_flashlight()
+	if flashlight == null or not flashlight.has_method("is_on") or not flashlight.is_on():
+		_hide_visual()
+
+
 func _retreat() -> void:
 	if _jumpscaring or _resolved:
 		return
@@ -160,7 +168,7 @@ func _retreat() -> void:
 	_step_index = 0
 	_step_timer.stop()
 	_place_at_spawn()
-	_hide()
+	_show_visual()
 	_resume_timer.start(retreat_seconds)
 
 
