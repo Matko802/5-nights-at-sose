@@ -8,11 +8,9 @@ signal threat_started(location: String)
 @export var auto_threat_path: NodePath = ^"../Watok"
 @export var self_managed_threat_paths: Array[NodePath] = [
 	^"../Stefos",
-]
-@export var scheduled_threat_paths: Array[NodePath] = [
 	^"../HallFigure",
-	^"../ShadeFigure",
 ]
+@export var scheduled_threat_paths: Array[NodePath] = []
 @export_range(0.0, 6.0, 0.05) var first_hour: float = 2.15
 @export_range(0.0, 6.0, 0.05) var last_hour: float = 4.95
 @export_range(0.0, 6.0, 0.05) var night_end_hour: float = 6.0

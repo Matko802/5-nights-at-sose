@@ -14,6 +14,7 @@ signal escaped
 @export var approach_footsteps: Array[AudioStream] = []
 @export_range(0.0, 30.0, 0.1) var approach_lead_seconds: float = 5.0
 @export_range(0.1, 2.0, 0.01) var approach_step_seconds: float = 0.5
+@export_range(0.1, 3.0, 0.01) var presence_step_seconds: float = 0.8
 @export_range(-40.0, 12.0, 0.5) var approach_volume_db: float = -4.0
 @export var auto_start: bool = false
 @export var repeat_auto: bool = false
@@ -30,6 +31,7 @@ signal escaped
 @export_range(1.0, 20.0, 0.5) var flash_max_distance: float = 5.0
 @export_range(0.0, 15.0, 0.5) var flash_angle_slack: float = 4.0
 @export_range(0.01, 2.0, 0.01) var flash_seconds: float = 0.25
+@export_range(0.1, 5.0, 0.05) var reveal_seconds: float = 1.0
 @export_range(0.5, 10.0, 0.1) var flash_fade_speed: float = 4.0
 @export_range(0.5, 30.0, 0.1) var jumpscare_seconds: float = 5.0
 
@@ -46,18 +48,20 @@ var _base_scale: Vector3 = Vector3.ONE
 var _phase: float = 0.0
 var _spawn_hour: float = 1.0
 var _deadline_hour: float = 0.0
-var _fade_in: float = 0.0
 var _flash_exposure: float = 0.0
 var _flash_fade: float = 1.0
 var _started: bool = false
 var _defeated: bool = false
 var _resolved: bool = false
+var _revealed: bool = false
+var _reveal_timer: float = 0.0
 var _jumpscaring: bool = false
 var _jumpscare_timer: float = 0.0
 var _flashlight: Node = null
 var _approach_started: bool = false
 var _approach_timer: float = 0.0
 var _approach_step: int = 0
+var _presence_timer: float = 0.0
 var _flash_sound_played: bool = false
 
 
@@ -96,9 +100,17 @@ func _process(delta: float) -> void:
 		if _flash_fade <= 0.001:
 			_started = false
 			_defeated = false
+			_revealed = false
 			_hide()
 			_schedule_repeat()
 			_update_processing()
+		return
+	if _revealed:
+		_reveal_timer = maxf(0.0, _reveal_timer - delta)
+		_apply_amount(1.0)
+		_animate(delta, 1.0)
+		if _reveal_timer <= 0.0:
+			_defeat()
 		return
 	if hours >= _deadline_hour:
 		_begin_jumpscare()
@@ -107,11 +119,8 @@ func _process(delta: float) -> void:
 	if _jumpscare_timer <= 0.0:
 		_begin_jumpscare()
 		return
-	_fade_in = minf(1.0, _fade_in + delta / maxf(fade_seconds, 0.01))
-	var amount := smoothstep(0.0, 1.0, _fade_in)
-	_apply_amount(amount)
-	_update_flash(delta, amount)
-	_animate(delta, amount)
+	_update_flash(delta)
+	_update_presence_steps(delta)
 
 
 func begin_encounter() -> void:
@@ -122,16 +131,18 @@ func begin_encounter() -> void:
 	_started = true
 	_defeated = false
 	_resolved = false
-	_fade_in = 0.0
+	_revealed = false
+	_reveal_timer = 0.0
 	_flash_exposure = 0.0
 	_flash_fade = 1.0
 	_phase = 0.0
 	_jumpscaring = false
 	_jumpscare_timer = jumpscare_seconds
+	_presence_timer = maxf(presence_step_seconds, 0.05)
 	_stop_flash_sound()
+	_hide_visual()
 	var hours := float(_clock.get("time_hours")) if _clock != null else 0.0
 	_deadline_hour = hours + life_hours
-	_apply_amount(0.0)
 	if _appear_player != null and _appear_player.stream != null:
 		_appear_player.play()
 	_update_processing()
@@ -146,7 +157,10 @@ func cancel() -> void:
 	_started = false
 	_resolved = true
 	_defeated = false
+	_revealed = false
+	_reveal_timer = 0.0
 	_stop_approach()
+	_stop_presence_steps()
 	_stop_flash_sound()
 	_hide()
 	_update_processing()
@@ -156,13 +170,15 @@ func _on_night_started() -> void:
 	_started = false
 	_defeated = false
 	_resolved = false
+	_revealed = false
+	_reveal_timer = 0.0
 	_jumpscaring = false
 	_jumpscare_timer = 0.0
-	_fade_in = 0.0
 	_flash_exposure = 0.0
 	_flash_fade = 1.0
 	_phase = 0.0
 	_stop_approach()
+	_stop_presence_steps()
 	_stop_flash_sound()
 	_place_at_spawn()
 	_roll_spawn()
@@ -202,6 +218,16 @@ func _update_approach(delta: float) -> void:
 	_play_approach_step()
 
 
+func _update_presence_steps(delta: float) -> void:
+	if _approach_player == null or approach_footsteps.is_empty():
+		return
+	_presence_timer -= delta
+	if _presence_timer > 0.0:
+		return
+	_presence_timer += maxf(presence_step_seconds, 0.05)
+	_play_approach_step()
+
+
 func _approach_lead_hours() -> float:
 	var seconds_per_hour := float(_clock.get("seconds_per_game_minute")) * 60.0
 	if seconds_per_hour <= 0.0:
@@ -226,6 +252,12 @@ func _stop_approach() -> void:
 		_approach_player.stop()
 
 
+func _stop_presence_steps() -> void:
+	_presence_timer = 0.0
+	if _approach_player != null:
+		_approach_player.stop()
+
+
 func _place_at_spawn() -> void:
 	if _spot == null:
 		_base_y = position.y
@@ -234,11 +266,15 @@ func _place_at_spawn() -> void:
 	_base_y = position.y
 
 
+func _hide_visual() -> void:
+	visible = false
+	modulate.a = 0.0
+
+
 func _hide() -> void:
 	if _appear_player != null:
 		_appear_player.stop()
-	visible = false
-	modulate.a = 0.0
+	_hide_visual()
 	position.y = _base_y
 	scale = _base_scale
 
@@ -259,9 +295,7 @@ func _animate(delta: float, amount: float) -> void:
 	scale = Vector3(_base_scale.x * breath, _base_scale.y, _base_scale.z)
 
 
-func _update_flash(delta: float, amount: float) -> void:
-	if amount < 0.5:
-		return
+func _update_flash(delta: float) -> void:
 	var flashlight := _get_flashlight()
 	if flashlight == null or not flashlight.has_method("is_on") or not flashlight.is_on():
 		_flash_sound_played = false
@@ -274,10 +308,20 @@ func _update_flash(delta: float, amount: float) -> void:
 				_flash_player.play()
 		_flash_exposure += delta
 		if _flash_exposure >= flash_seconds:
-			_defeat()
+			_reveal()
 	else:
 		_flash_sound_played = false
 		_flash_exposure = maxf(0.0, _flash_exposure - delta * 2.0)
+
+
+func _reveal() -> void:
+	if _revealed or _defeated or _resolved:
+		return
+	_revealed = true
+	_reveal_timer = reveal_seconds
+	_flash_exposure = 0.0
+	_stop_presence_steps()
+	_apply_amount(1.0)
 
 
 func _stop_flash_sound() -> void:
@@ -320,8 +364,11 @@ func _defeat() -> void:
 		return
 	_defeated = true
 	_resolved = true
+	_revealed = false
 	_flash_exposure = 0.0
 	_flash_fade = clampf(modulate.a / maxf(peak_alpha, 0.001), 0.0, 1.0)
+	_stop_presence_steps()
+	_stop_flash_sound()
 	defeated.emit()
 
 
@@ -330,6 +377,7 @@ func _begin_jumpscare() -> void:
 		return
 	_jumpscaring = true
 	_resolved = true
+	_stop_presence_steps()
 	_apply_amount(1.0)
 	var overlay := get_tree().get_first_node_in_group("jumpscare")
 	if overlay != null and overlay.has_method("flash"):
@@ -337,6 +385,7 @@ func _begin_jumpscare() -> void:
 	await JumpscareCamera.run(self, get_viewport().get_camera_3d())
 	_started = false
 	_jumpscaring = false
+	_revealed = false
 	_hide()
 	_update_processing()
 	escaped.emit()

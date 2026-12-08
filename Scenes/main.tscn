@@ -16,7 +16,6 @@
 [ext_resource type="PackedScene" uid="uid://b5ydt1mnwoi47" path="res://Scenes/Monsters/watok.tscn" id="21_watok"]
 [ext_resource type="PackedScene" uid="uid://n7kdfjtn5nly" path="res://Scenes/Monsters/stefos.tscn" id="22_stefos"]
 [ext_resource type="PackedScene" uid="uid://cnjrxp5208xpw" path="res://Scenes/Monsters/hall_figure.tscn" id="23_hall"]
-[ext_resource type="PackedScene" uid="uid://clofnamikqxya" path="res://Scenes/Monsters/shade_figure.tscn" id="24_shade"]
 [ext_resource type="PackedScene" path="res://Scenes/touch_controls.tscn" id="25_touch"]
 [ext_resource type="PackedScene" path="res://Scenes/battery_hud.tscn" id="26_battery"]
 
@@ -151,10 +150,10 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 1.1, -2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.94, -4.1)
 
 [node name="HallSpawn" type="Marker3D" parent="." unique_id=2100000003]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 1.05, 2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 1.05, -4.4)
 
-[node name="ShadeSpawn" type="Marker3D" parent="." unique_id=2100000006]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.02, -4.1)
+[node name="HallDoor" type="Marker3D" parent="." unique_id=2100000007]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.75, 1.05, 2.2)
 
 [node name="Watok" parent="." unique_id=1493375126 instance=ExtResource("21_watok")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 1.1, -2)
@@ -163,10 +162,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.3, 1.1, -2)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 3.4, 0.94, -4.1)
 
 [node name="HallFigure" parent="." unique_id=2100000011 instance=ExtResource("23_hall")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.6, 1.05, 2)
-
-[node name="ShadeFigure" parent="." unique_id=2100000012 instance=ExtResource("24_shade")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.9, 1.02, -4.1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.9, 1.05, -4.4)
 
 [node name="Player" parent="." unique_id=1321565116 instance=ExtResource("2_player")]
 process_mode = 4
