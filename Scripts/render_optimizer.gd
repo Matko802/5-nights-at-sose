@@ -6,6 +6,7 @@ const HALL_LAYER := 1 << 1
 	NodePath("SchoolMap/Exterior"),
 	NodePath("SchoolMap/Props/Fixtures"),
 	NodePath("SchoolMap/Props/Furniture"),
+	NodePath("SchoolMap/Props/Decor"),
 ]
 @export var hall_darkness_groups: Array[NodePath] = [
 	NodePath("SchoolMap/Architecture/Hallway"),
@@ -310,6 +311,9 @@ func _apply_material_settings() -> void:
 		return
 	var texture_scale := float(QualitySettings.values.get("texture_scale", 1.0))
 	var normal_maps := bool(QualitySettings.values.get("normal_maps", true))
+	var mesh_detail := float(QualitySettings.values.get("mesh_detail", 1.0))
+	for entry in scene.find_children("*", "GeometryInstance3D", true, false):
+		(entry as GeometryInstance3D).lod_bias = mesh_detail
 	var materials := {}
 	var textures := {}
 	for entry in scene.find_children("*", "GeometryInstance3D", true, false):

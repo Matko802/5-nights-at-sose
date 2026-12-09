@@ -1,8 +1,9 @@
-# v0.1.7
+# v0.1.8
 
-Smoother motion at a lower CPU cost.
+Hotspot buttons now follow the rendered camera, plus more low-end headroom.
 
-- Physics interpolation is now enabled. The player camera, walk animation and monsters update on the 30 Hz physics tick, so movement stays smooth while rendering at any frame rate.
-- Teleports, respawns and jumpscare camera cuts reset interpolation, so they no longer streak between positions.
-- The held flashlight keeps its per-frame sway without interpolation, so it stays responsive in your hand.
-- Restored the mobile renderer setting to the project configuration.
+- The Desk, Window and Hall hotspot buttons use the interpolated camera transform instead of the 30 Hz physics pose. They now track the camera every rendered frame instead of stepping between physics ticks.
+- Added a **Mesh Detail** setting (Low, Medium, High) that raises or lowers mesh LOD bias. The mobile preset starts on Low, desktop presets start on High.
+- Ceiling-light flicker updates are capped at 30 Hz, cutting repeated light and emission-material updates on high-refresh displays.
+- Small decor no longer casts shadows, trimming the shadow pass when shadows are enabled.
+- All new and existing quality settings remain available on phones and adjustable from the settings menu.

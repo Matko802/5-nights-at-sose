@@ -23,6 +23,7 @@ const CUSTOM_KEYS := [
 	"sky_detail",
 	"texture_scale",
 	"normal_maps",
+	"mesh_detail",
 	"debanding",
 	"vignette",
 	"menu_effect",
@@ -79,6 +80,11 @@ const OPTIONS := {
 		"names": ["Off", "On"],
 		"values": [false, true],
 	},
+	"mesh_detail": {
+		"label": "Mesh Detail",
+		"names": ["Low", "Medium", "High"],
+		"values": [2.0, 1.4, 1.0],
+	},
 	"debanding": {
 		"label": "Debanding",
 		"names": ["Off", "On"],
@@ -108,6 +114,7 @@ const PRESETS := {
 		"sky_detail": 0,
 		"texture_scale": 0.5,
 		"normal_maps": false,
+		"mesh_detail": 2.0,
 		"debanding": false,
 		"vignette": true,
 		"menu_effect": true,
@@ -125,6 +132,7 @@ const PRESETS := {
 		"sky_detail": 1,
 		"texture_scale": 1.0,
 		"normal_maps": true,
+		"mesh_detail": 1.0,
 		"debanding": true,
 		"vignette": true,
 		"menu_effect": true,
@@ -142,6 +150,7 @@ const PRESETS := {
 		"sky_detail": 1,
 		"texture_scale": 1.0,
 		"normal_maps": true,
+		"mesh_detail": 1.0,
 		"debanding": true,
 		"vignette": true,
 		"menu_effect": true,
@@ -304,6 +313,8 @@ func _sanitize() -> void:
 	values["texture_scale"] = _closest_option(
 		"texture_scale", float(values.get("texture_scale", 1.0)))
 	values["normal_maps"] = bool(values.get("normal_maps", true))
+	values["mesh_detail"] = _closest_option(
+		"mesh_detail", float(values.get("mesh_detail", 1.0)))
 	values["debanding"] = bool(values.get("debanding", true))
 	values["vignette"] = bool(values.get("vignette", true))
 	values["menu_effect"] = bool(values.get("menu_effect", true))

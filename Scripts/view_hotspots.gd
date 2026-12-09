@@ -35,6 +35,9 @@ var _obstacles: Array[Rect2] = []
 var _columns: int = 0
 var _rows: int = 0
 var _bottom_reserve: float = 0.0
+var _view_origin: Vector3 = Vector3.ZERO
+var _view_yaw: float = 0.0
+var _view_pitch: float = 0.0
 
 
 func _ready() -> void:
@@ -70,7 +73,8 @@ func _process(_delta: float) -> void:
 		_root.visible = should_show
 	if not enabled or walking:
 		return
-	var origin := _camera.global_position
+	_update_view()
+	var origin := _view_origin
 	var at_desk := origin.distance_to(_desk_spot.global_position) <= hide_within_meters
 	var at_window := origin.distance_to(_window_spot.global_position) <= hide_within_meters
 	var at_hall := origin.distance_to(_hall_spot.global_position) <= hide_within_meters
@@ -90,6 +94,14 @@ func _place_back() -> void:
 	_placed.append(Rect2(_desk_hotspot.position, _desk_hotspot.size))
 
 
+func _update_view() -> void:
+	var view := _camera.get_global_transform_interpolated()
+	_view_origin = view.origin
+	var forward := -view.basis.z
+	_view_yaw = rad_to_deg(atan2(-forward.x, -forward.z))
+	_view_pitch = rad_to_deg(atan2(forward.y, Vector2(forward.x, forward.z).length()))
+
+
 func _apply_font(at_desk: bool) -> void:
 	if at_desk == _big_labels:
 		return
@@ -103,14 +115,14 @@ func _place(hotspot: Button, spot: Node3D, blocked: bool, pin_to_edge: bool) -> 
 	var screen := _root.size
 	if screen.x <= 0.0 or screen.y <= 0.0:
 		return
-	var origin := _camera.global_position
+	var origin := _view_origin
 	if blocked or origin.distance_to(spot.global_position) <= hide_within_meters:
 		if hotspot.visible:
 			hotspot.visible = false
 		return
 	if not hotspot.visible:
 		hotspot.visible = true
-	var current: Vector2 = _player.get_view_angles()
+	var current := Vector2(_view_yaw, _view_pitch)
 	var to_target := spot.global_position - origin
 	var yaw_to := rad_to_deg(atan2(-to_target.x, -to_target.z))
 	var pitch_to := rad_to_deg(atan2(to_target.y, Vector2(to_target.x, to_target.z).length()))
