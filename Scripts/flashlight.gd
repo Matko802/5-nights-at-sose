@@ -101,8 +101,8 @@ func _update_flicker(delta: float) -> void:
 	if not _on:
 		_flicker_energy = 1.0
 		_flicker_left = 0.0
-		_beam.light_energy = _base_beam_energy
-		_beam.visible = false
+		_set_beam_energy(_base_beam_energy)
+		_set_beam_visible(false)
 		_set_lens(0.0)
 		if _buzz.playing:
 			_buzz.stop()
@@ -110,8 +110,8 @@ func _update_flicker(delta: float) -> void:
 	var ratio := _battery / 100.0
 	if ratio > flicker_threshold:
 		_flicker_energy = 1.0
-		_beam.light_energy = _base_beam_energy
-		_beam.visible = true
+		_set_beam_energy(_base_beam_energy)
+		_set_beam_visible(true)
 		_set_lens(1.0)
 		if _buzz.playing:
 			_buzz.stop()
@@ -129,9 +129,19 @@ func _update_flicker(delta: float) -> void:
 			_flicker_energy = 0.0
 		else:
 			_flicker_energy = randf_range(flicker_min_energy, 1.0)
-	_beam.light_energy = _base_beam_energy * _flicker_energy
-	_beam.visible = _flicker_energy > 0.001
+	_set_beam_energy(_base_beam_energy * _flicker_energy)
+	_set_beam_visible(_flicker_energy > 0.001)
 	_set_lens(_flicker_energy)
+
+
+func _set_beam_energy(value: float) -> void:
+	if not is_equal_approx(_beam.light_energy, value):
+		_beam.light_energy = value
+
+
+func _set_beam_visible(value: bool) -> void:
+	if _beam.visible != value:
+		_beam.visible = value
 
 
 func _set_lens(amount: float) -> void:

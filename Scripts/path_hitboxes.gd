@@ -5,6 +5,8 @@ const MAP_SCENE := "res://Assets/map.tscn"
 const PREVIEW_NAME := "MapPreview"
 
 var _map_preview: Node = null
+var _cached_rects: Array[Rect2] = []
+var _cache_ready: bool = false
 
 
 func _ready() -> void:
@@ -24,6 +26,14 @@ func _process(_delta: float) -> void:
 
 
 func get_rects() -> Array[Rect2]:
+	if _cache_ready:
+		return _cached_rects.duplicate()
+	_cached_rects = _scan_rects()
+	_cache_ready = not Engine.is_editor_hint()
+	return _cached_rects.duplicate()
+
+
+func _scan_rects() -> Array[Rect2]:
 	var rects: Array[Rect2] = []
 	for entry in find_children("*", "Node3D", true, false):
 		var node := entry as Node3D

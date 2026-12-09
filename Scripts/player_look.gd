@@ -76,14 +76,17 @@ func _ready() -> void:
 	_touch_look = DisplayServer.is_touchscreen_available()
 	_apply_rotation()
 	reset_physics_interpolation()
+	set_physics_process(look_enabled)
 	if look_enabled:
 		set_look_enabled(true)
 
 
 func _physics_process(delta: float) -> void:
+	if not look_enabled:
+		return
 	_update_flashlight()
 
-	if not look_enabled or _walking or _view_locked:
+	if _walking or _view_locked:
 		return
 
 	var turn := 0.0
@@ -145,6 +148,7 @@ func set_look_enabled(value: bool) -> void:
 		_stop_walk()
 		_touch_turn = 0.0
 	look_enabled = value
+	set_physics_process(value)
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if value:
 		_lock_pan()

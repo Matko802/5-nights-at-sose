@@ -1,9 +1,11 @@
-# v0.1.8
+# v0.1.9
 
-Hotspot buttons now follow the rendered camera, plus more low-end headroom.
+Lower CPU cost per frame with no visual or gameplay changes.
 
-- The Desk, Window and Hall hotspot buttons use the interpolated camera transform instead of the 30 Hz physics pose. They now track the camera every rendered frame instead of stepping between physics ticks.
-- Added a **Mesh Detail** setting (Low, Medium, High) that raises or lowers mesh LOD bias. The mobile preset starts on Low, desktop presets start on High.
-- Ceiling-light flicker updates are capped at 30 Hz, cutting repeated light and emission-material updates on high-refresh displays.
-- Small decor no longer casts shadows, trimming the shadow pass when shadows are enabled.
-- All new and existing quality settings remain available on phones and adjustable from the settings menu.
+- The player, Watok, Stefos and the hall figure now disable their physics tick whenever they are idle or hidden. The player only ticks while look is enabled, and each monster only ticks while it has work to do.
+- The hall figure runs on the 30 Hz physics tick with interpolated movement, and its step and resume timers fire on physics frames instead of idle frames.
+- Flashlight cone checks now use dot-product thresholds and squared distances instead of per-sample angle and square-root work in all three monster scripts.
+- Monster alpha and visibility writes only happen when they change, so hidden sprites stop touching their material state every tick.
+- The flashlight beam skips redundant light-energy and visibility writes while the battery is healthy.
+- Map hitboxes are cached after the first scan, so the two navigation builders no longer walk the entire map twice at startup.
+- All quality settings remain available and adjustable on phones and desktop.

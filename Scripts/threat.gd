@@ -277,8 +277,12 @@ func _hide() -> void:
 
 
 func _apply_amount(amount: float) -> void:
-	modulate.a = clampf(amount, 0.0, 1.0) * peak_alpha
-	visible = amount > 0.001
+	var alpha := clampf(amount, 0.0, 1.0) * peak_alpha
+	if not is_equal_approx(modulate.a, alpha):
+		modulate.a = alpha
+	var shown := amount > 0.001
+	if visible != shown:
+		visible = shown
 
 
 func _animate(delta: float, amount: float) -> void:
@@ -332,18 +336,22 @@ func _is_lit(flashlight: Node) -> bool:
 	if beam == null or not beam.visible:
 		return false
 	var camera := get_viewport().get_camera_3d()
-	if camera != null and camera.global_position.distance_to(global_position) > flash_max_distance:
+	var max_distance := flash_max_distance
+	if camera != null and camera.global_position.distance_squared_to(global_position) > max_distance * max_distance:
 		return false
 	var forward := -beam.global_basis.z
-	var max_angle := deg_to_rad(beam.spot_angle * 0.5 + flash_angle_slack)
+	var min_dot := cos(deg_to_rad(beam.spot_angle * 0.5 + flash_angle_slack))
+	var beam_position := beam.global_position
+	var max_distance_squared := max_distance * max_distance
+	var beam_range_squared := beam.spot_range * beam.spot_range
 	for sample_y in FLASH_SAMPLES:
-		var focus := global_position + Vector3(0.0, sample_y, 0.0)
-		var to_focus := focus - beam.global_position
-		var distance := to_focus.length()
-		if distance <= 0.001 or distance > flash_max_distance or distance > beam.spot_range:
+		var to_focus := global_position + Vector3(0.0, sample_y, 0.0) - beam_position
+		var distance_squared := to_focus.length_squared()
+		if distance_squared <= 0.000001 or distance_squared > max_distance_squared:
 			continue
-		var direction := to_focus / distance
-		if forward.angle_to(direction) <= max_angle:
+		if distance_squared > beam_range_squared:
+			continue
+		if forward.dot(to_focus / sqrt(distance_squared)) >= min_dot:
 			return true
 	return false
 

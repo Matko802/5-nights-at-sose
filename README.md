@@ -10,6 +10,14 @@ A FNAF-style night horror game set in a Slovak school. Sit at the desk, watch th
 | Windows | [5-Nights-at-SOSE-Windows-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Windows-x86_64.zip) | Windows 10/11, x64 |
 | Linux | [5-Nights-at-SOSE-Linux-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Linux-x86_64.zip) | x86_64 Linux |
 
+## What's new in 0.1.9
+
+- Monsters and the player stop ticking when idle, so hidden or disabled actors cost no physics time.
+- The hall figure runs on the 30 Hz tick with smooth interpolated movement, and its timers fire on physics frames.
+- Flashlight cone checks use cheaper dot-product math and skip unchanged light and alpha writes.
+- Cached map hitboxes remove the duplicate full-map scan when navigation is first built.
+- No visual or gameplay changes; all quality settings remain available on phones and desktop.
+
 ## What's new in 0.1.8
 
 - Hotspot buttons now follow the interpolated rendered camera instead of stepping at the 30 Hz physics rate.

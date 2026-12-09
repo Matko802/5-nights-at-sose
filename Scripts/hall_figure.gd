@@ -41,6 +41,8 @@ func _ready() -> void:
 	_spawn = get_node_or_null(spawn_spot_path)
 	_door = get_node_or_null(door_spot_path)
 	_base_scale = scale
+	_step_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
+	_resume_timer.process_callback = Timer.TIMER_PROCESS_PHYSICS
 	_step_timer.timeout.connect(_on_step_timer_timeout)
 	_resume_timer.timeout.connect(_on_resume_timer_timeout)
 	if _clock != null:
@@ -51,7 +53,7 @@ func _ready() -> void:
 	_on_night_started()
 
 
-func _process(_delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	if _jumpscaring:
 		return
 	if _resolved:
@@ -81,7 +83,7 @@ func _on_night_started() -> void:
 	_flash_latched = false
 	_place_at_spawn()
 	_hide()
-	set_process(true)
+	set_physics_process(true)
 
 
 func _on_night_finished() -> void:
@@ -92,7 +94,7 @@ func _on_night_finished() -> void:
 	_advancing = false
 	_waiting = false
 	_hide()
-	set_process(false)
+	set_physics_process(false)
 
 
 func _begin_advance() -> void:
@@ -155,13 +157,17 @@ func _update_wait_visual() -> void:
 
 
 func _show_visual() -> void:
-	modulate.a = peak_alpha
-	visible = true
+	if not visible:
+		visible = true
+	if not is_equal_approx(modulate.a, peak_alpha):
+		modulate.a = peak_alpha
 
 
 func _hide_visual() -> void:
-	visible = false
-	modulate.a = 0.0
+	if visible:
+		visible = false
+	if modulate.a != 0.0:
+		modulate.a = 0.0
 
 
 func _retreat() -> void:
@@ -194,7 +200,7 @@ func _begin_jumpscare() -> void:
 		overlay.flash()
 	await JumpscareCamera.run(self, get_viewport().get_camera_3d())
 	_jumpscaring = true
-	set_process(false)
+	set_physics_process(false)
 	escaped.emit()
 
 
@@ -211,18 +217,22 @@ func _is_lit(flashlight: Node) -> bool:
 	if beam == null or not beam.visible:
 		return false
 	var camera := get_viewport().get_camera_3d()
-	if camera != null and camera.global_position.distance_to(global_position) > flash_max_distance:
+	var max_distance := flash_max_distance
+	if camera != null and camera.global_position.distance_squared_to(global_position) > max_distance * max_distance:
 		return false
 	var forward := -beam.global_basis.z
-	var max_angle := deg_to_rad(beam.spot_angle * 0.5 + flash_angle_slack)
+	var min_dot := cos(deg_to_rad(beam.spot_angle * 0.5 + flash_angle_slack))
+	var beam_position := beam.global_position
+	var max_distance_squared := max_distance * max_distance
+	var beam_range_squared := beam.spot_range * beam.spot_range
 	for sample_y in FLASH_SAMPLES:
-		var focus := global_position + Vector3(0.0, sample_y, 0.0)
-		var to_focus := focus - beam.global_position
-		var distance := to_focus.length()
-		if distance <= 0.001 or distance > flash_max_distance or distance > beam.spot_range:
+		var to_focus := global_position + Vector3(0.0, sample_y, 0.0) - beam_position
+		var distance_squared := to_focus.length_squared()
+		if distance_squared <= 0.000001 or distance_squared > max_distance_squared:
 			continue
-		var direction := to_focus / distance
-		if forward.angle_to(direction) <= max_angle:
+		if distance_squared > beam_range_squared:
+			continue
+		if forward.dot(to_focus / sqrt(distance_squared)) >= min_dot:
 			return true
 	return false
 
