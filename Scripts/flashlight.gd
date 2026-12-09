@@ -50,6 +50,7 @@ func _ready() -> void:
 	for material in _lens_materials:
 		_lens_energy = material.emission_energy_multiplier
 		break
+	_model.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_model.position = _base_position + holster_offset
 	_model.rotation = _base_rotation + holster_rotation
 	_buzz.volume_db = flicker_volume_db

@@ -99,13 +99,13 @@ func _ready() -> void:
 	_on_night_started()
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _clock == null:
 		return
 	_update_fade(delta)
 	if _state != State.ROAMING:
 		if _fade <= 0.001 and _fade_target <= 0.0:
-			set_process(false)
+			set_physics_process(false)
 		return
 	_roam_elapsed += delta
 	_animate(delta)
@@ -143,7 +143,7 @@ func _on_night_started() -> void:
 	_hide_timer.start(first_delay_seconds + randf_range(0.0, first_delay_jitter_seconds))
 	_stop_flash_sound()
 	_apply_alpha()
-	set_process(false)
+	set_physics_process(false)
 
 
 func _on_night_finished() -> void:
@@ -153,16 +153,17 @@ func _on_night_finished() -> void:
 	_hide_timer.stop()
 	_stop_flash_sound()
 	visible = false
-	set_process(false)
+	set_physics_process(false)
 
 
 func _appear() -> void:
 	if _spawn == null:
 		return
-	set_process(true)
+	set_physics_process(true)
 	_hide_timer.stop()
 	_state = State.ROAMING
 	global_position = _spawn.global_position
+	reset_physics_interpolation()
 	_base_y = position.y
 	_fade = 0.0
 	_fade_target = 1.0
@@ -205,7 +206,7 @@ func _begin_jumpscare() -> void:
 		overlay.flash()
 	await JumpscareCamera.run(self, get_viewport().get_camera_3d())
 	_moving = false
-	set_process(false)
+	set_physics_process(false)
 	escaped.emit()
 
 
@@ -399,6 +400,7 @@ func _animate(delta: float) -> void:
 func _place_at_spawn() -> void:
 	if _spawn != null:
 		global_position = _spawn.global_position
+		reset_physics_interpolation()
 	_base_y = position.y
 
 

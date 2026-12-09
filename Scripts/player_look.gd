@@ -75,11 +75,12 @@ func _ready() -> void:
 	_pitch_limit = deg_to_rad(pitch_limit_degrees)
 	_touch_look = DisplayServer.is_touchscreen_available()
 	_apply_rotation()
+	reset_physics_interpolation()
 	if look_enabled:
 		set_look_enabled(true)
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	_update_flashlight()
 
 	if not look_enabled or _walking or _view_locked:
@@ -206,6 +207,7 @@ func reset_view() -> void:
 	_view_locked = false
 	_lock_pan()
 	_apply_rotation()
+	reset_physics_interpolation()
 	if look_enabled:
 		_play_breath()
 
@@ -219,6 +221,7 @@ func set_view_angles(yaw_degrees: float, pitch_degrees: float) -> void:
 	_pitch = deg_to_rad(pitch_degrees)
 	_clamp_rotation()
 	_apply_rotation()
+	reset_physics_interpolation()
 
 
 func is_walking() -> bool:
@@ -379,6 +382,7 @@ func _finish_walk() -> void:
 	_yaw = _walk_target_view.x
 	_pitch = _walk_target_view.y
 	_apply_rotation()
+	reset_physics_interpolation()
 	_view_locked = _walk_lock_after
 	_lock_pan()
 	_reset_head()
@@ -406,6 +410,7 @@ func _stop_walk() -> void:
 func _reset_head() -> void:
 	_head.position = Vector3.ZERO
 	_head.rotation = Vector3.ZERO
+	_head.reset_physics_interpolation()
 	_camera.fov = _base_fov
 
 

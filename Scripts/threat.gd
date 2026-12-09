@@ -83,7 +83,7 @@ func _ready() -> void:
 	_on_night_started()
 
 
-func _process(delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	if _clock == null or _jumpscaring:
 		return
 	var hours := float(_clock.get("time_hours"))
@@ -259,6 +259,7 @@ func _place_at_spawn() -> void:
 		_base_y = position.y
 		return
 	global_position = _spot.global_position
+	reset_physics_interpolation()
 	_base_y = position.y
 
 
@@ -373,9 +374,9 @@ func _begin_jumpscare() -> void:
 	_started = false
 	_jumpscaring = false
 	_revealed = false
-	set_process(false)
+	set_physics_process(false)
 	escaped.emit()
 
 
 func _update_processing() -> void:
-	set_process(auto_start or repeat_auto or _started or _jumpscaring)
+	set_physics_process(auto_start or repeat_auto or _started or _jumpscaring)

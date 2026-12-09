@@ -108,6 +108,7 @@ func _take_step() -> void:
 	_step_index += 1
 	var ratio := clampf(float(_step_index) / float(maxi(step_count, 1)), 0.0, 1.0)
 	global_position = _spawn.global_position.lerp(_door.global_position, ratio)
+	reset_physics_interpolation()
 	if _step_index >= step_count:
 		_begin_jumpscare()
 
@@ -238,4 +239,5 @@ func _place_at_spawn() -> void:
 		_base_y = position.y
 		return
 	global_position = _spawn.global_position
+	reset_physics_interpolation()
 	_base_y = position.y

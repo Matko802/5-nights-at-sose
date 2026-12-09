@@ -16,6 +16,7 @@ static func run(sprite: Sprite3D, player_camera: Camera3D) -> void:
 	var camera := tree.get_first_node_in_group("jumpscare_camera") as Camera3D
 	if camera == null:
 		camera = player_camera
+	camera.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_freeze_look(player_camera)
 	sprite.visible = true
 	sprite.modulate.a = 1.0

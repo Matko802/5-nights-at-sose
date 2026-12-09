@@ -10,6 +10,13 @@ A FNAF-style night horror game set in a Slovak school. Sit at the desk, watch th
 | Windows | [5-Nights-at-SOSE-Windows-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Windows-x86_64.zip) | Windows 10/11, x64 |
 | Linux | [5-Nights-at-SOSE-Linux-x86_64.zip](https://github.com/Matko802/5-nights-at-sose/releases/latest/download/5-Nights-at-SOSE-Linux-x86_64.zip) | x86_64 Linux |
 
+## What's new in 0.1.7
+
+- Physics interpolation is enabled and movement now runs on the 30 Hz physics tick, so the camera, player walk and monsters stay smooth while rendering at any frame rate.
+- Teleports, respawns and jumpscare cuts reset interpolation, avoiding streaks between positions.
+- The flashlight keeps its responsive per-frame sway without being interpolated.
+- Restored the mobile renderer setting.
+
 ## What's new in 0.1.6
 
 - Added Texture Quality (25%, 50%, 75%, 100%), Normal Maps, Vignette and Menu Effect settings, all available on phones.

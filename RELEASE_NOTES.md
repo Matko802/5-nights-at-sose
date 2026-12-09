@@ -1,10 +1,8 @@
-# v0.1.6
+# v0.1.7
 
-Mobile performance and a fully open settings menu.
+Smoother motion at a lower CPU cost.
 
-- Added Texture Quality (25%, 50%, 75%, 100%), Normal Maps, Vignette and Menu Effect settings. Every option stays available on phones, so you can tune the game to your device instead of having features hidden from you.
-- The mobile preset now starts at 60% render scale, anti-aliasing off, 50% textures and normal maps off. Raise any of them on a stronger phone.
-- Sky updates are throttled separately from the clock, so the procedural sky no longer rebuilds its lighting map several times per second.
-- Ceiling light fixtures are batched into a handful of draw calls instead of 88.
-- TAA, MSAA, 60 FPS and Unlimited are no longer locked or removed on mobile.
-- Fixed a script warning caused by a variable in the touch controls.
+- Physics interpolation is now enabled. The player camera, walk animation and monsters update on the 30 Hz physics tick, so movement stays smooth while rendering at any frame rate.
+- Teleports, respawns and jumpscare camera cuts reset interpolation, so they no longer streak between positions.
+- The held flashlight keeps its per-frame sway without interpolation, so it stays responsive in your hand.
+- Restored the mobile renderer setting to the project configuration.

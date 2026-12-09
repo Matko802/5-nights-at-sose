@@ -111,6 +111,8 @@ func _resolve_nodes() -> void:
 		if sky != null:
 			_sky_material = sky.sky_material as ShaderMaterial
 	_moonlight = get_node_or_null(moonlight_path) as DirectionalLight3D
+	if _moonlight != null:
+		_moonlight.physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	var digital_clock := get_node_or_null(digital_clock_path)
 	if digital_clock != null:
 		var screen := digital_clock.get_node_or_null("Screen") as MeshInstance3D
